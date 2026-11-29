@@ -126,12 +126,22 @@ const cards = [...document.querySelectorAll('canvas[data-preview]')];
 const STILL_AT = 3.3;
 const drawCard = (cv, sec) => { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); previews[cv.dataset.preview]?.(c, cv.width, cv.height, sec); };
 // newer pages keep their card preview in web/<slug>/preview.js (default export (c, w, h, sec) => void), loaded here
-const loaded = CONCEPTS.filter(c => c.status === 'live' && c.previewFile).map(c => import(`./${c.slug}/preview.js`).then(m => { previews[c.slug] = m.default; }).catch(e => console.warn('preview', c.slug, e)));
-cards.forEach(cv => drawCard(cv, STILL_AT));
-Promise.all(loaded).then(() => cards.forEach(cv => drawCard(cv, STILL_AT)));
+const drawn = new Set();
+// a card is drawn when it comes near the screen, so opening the page doesn't draw every card at once
+const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { drawCard(e.target, STILL_AT); drawn.add(e.target); near.unobserve(e.target); } }, { rootMargin: '400px' });
+cards.forEach(cv => near.observe(cv));
+for (const c of CONCEPTS) if (c.status === 'live' && c.previewFile) import(`./${c.slug}/preview.js`).then(m => {
+  previews[c.slug] = m.default;
+  for (const cv of drawn) if (cv.dataset.preview === c.slug) drawCard(cv, STILL_AT);   // drawn before its picture code arrived
+}).catch(e => console.warn('preview', c.slug, e));
 
 // the hero: the heart, finished (the circles at the end of their turn)
-for (let i = 0; i <= 400; i++) { t = 2 * Math.PI * i / 400; drawHero(0); }
+{
+  // the path the circles' tip traces, laid down at once, then one picture with the circles at the end
+  const W = hero.width, S = W * 0.36, tr = fits[which].fit.trace(30, 400);
+  trail = []; for (let i = 0; i < tr.length; i += 2) trail.push([W / 2 + S * tr[i], W / 2 + S * tr[i + 1]]);
+  t = 2 * Math.PI; drawHero(0);
+}
 
 // a card under the mouse plays from where its still picture is, and goes back to it when the mouse leaves
 let playing = null, start = 0;

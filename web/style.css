@@ -45,7 +45,11 @@ section[id] { scroll-margin-top: 4rem; }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
 .layout aside { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; align-self: start; }
 .stage { position: relative; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.12); }
-canvas { display: block; width: 100%; height: auto; touch-action: none; }
+canvas { display: block; width: 100%; height: auto; }
+/* A swipe that starts on a picture scrolls the page (the person's report, 2026-11-29), except on the pictures
+   you draw on or drag. A new page whose picture takes drags sets touch-action in its page.css: pan-y when
+   sideways drags are enough, none when you draw on it. */
+#canvas, #g-s, #g-v, #g-a, #plane, #track, #line, #sky { touch-action: none; }
 .stage canvas.draw { cursor: crosshair; }
 .hint { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #999; pointer-events: none; text-align: center; }
 .hint.hidden { display: none; }
@@ -88,9 +92,7 @@ ul.mixups strong:first-child { color: #b91c1c; } ul.mixups strong:nth-of-type(2)
 .facts article::before { content: "✦"; color: var(--accent); position: absolute; right: 1rem; top: .8rem; }
 .facts article h4 { margin-bottom: .35rem; font-size: 1.1rem; padding-right: 1.2rem; }
 .facts article p { margin: 0; font-size: .93rem; color: var(--ink-2); }
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
-.reveal.seen { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+/* sections are simply there: nothing slides or fades in while you scroll (the person's report, 2026-11-29) */
 
 /* concept cards: home page and Next */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; }
@@ -192,7 +194,7 @@ a.gh:hover { color: var(--accent); }
 .ccard .cname { font-size: .78rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); margin: -.1rem 0 .4rem; }
 
 /* the guessing game (nash-equilibrium): a wide number line, the guess row under it, the table */
-.toy .viewer canvas.wide { width: 100%; touch-action: none; }
+.toy .viewer canvas.wide { width: 100%; }
 .guessrow { display: flex; align-items: center; gap: .4rem .8rem; flex-wrap: wrap; width: 100%; }
 .guessrow label { margin: 0; font-size: .9rem; white-space: nowrap; }
 .guessrow input[type=range] { flex: 1; min-width: 8rem; margin: 0; }

@@ -52,6 +52,10 @@ Notes for anyone (person or AI agent) adding to or changing this site.
   `preview.js` is drawn once as a still picture (at 3.3 s into its animation, so make that moment show the idea) and
   plays only while a mouse rests on the card; the hero is drawn finished. Don't add scroll-driven or always-running
   animation to the home page.
+- **Pictures scroll the page (the person's report, 2026-11-29):** on phones a swipe that starts on a canvas must scroll
+  the page. Canvases default to the browser's normal touch handling; only a canvas you draw on or drag sets
+  `touch-action` in its page.css (`pan-y` when sideways drags are enough, `none` to draw). Nothing slides or fades
+  in while you scroll.
 - **Planned concepts (the person's list, 2026-11-25):** the `soon` entries in `web/concepts.js` are the
   queue, in the person's order: Monty Hall, brachistochrone, chaos, three-body, topology, fourth dimension,
   double slit, then Riemann sums and Taylor series. Polygon meshes was added on request (2026-11-28).
