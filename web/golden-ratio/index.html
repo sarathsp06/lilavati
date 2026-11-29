@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The golden ratio · Why a sunflower has 34 and 55 spirals · Lilavati</title>
+  <meta name="description" content="The golden ratio φ = 1.618… is the number with φ·φ = φ + 1. Grow a sunflower seed by seed, turn the angle off 137.5° and watch the spirals break, and see where the golden ratio really is in nature and where it is a myth.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/golden-ratio/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="The golden ratio · Why a sunflower has 34 and 55 spirals">
+  <meta property="og:description" content="The golden ratio φ = 1.618… is the number with φ·φ = φ + 1. Grow a sunflower seed by seed, turn the angle off 137.5° and watch the spirals break, and see where the golden ratio really is in nature and where it is a myth.">
+  <meta property="og:url" content="https://lilavati.pages.dev/golden-ratio/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/golden-ratio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The golden ratio: Why a sunflower has 34 and 55 spirals">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The golden ratio · Why a sunflower has 34 and 55 spirals">
+  <meta name="twitter:description" content="The golden ratio φ = 1.618… is the number with φ·φ = φ + 1. Grow a sunflower seed by seed, turn the angle off 137.5° and watch the spirals break, and see where the golden ratio really is in nature and where it is a myth.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/golden-ratio.png">
+  <meta name="twitter:image:alt" content="The golden ratio: Why a sunflower has 34 and 55 spirals">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="golden-ratio">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>The golden ratio</h1>
+      <p class="hook">Why a sunflower has 34 and 55 spirals</p>
+      <p class="idea">Turn by the same angle for every new seed and the most irrational number on earth packs them perfectly.</p>
+      <p>A sunflower adds its seeds one at a time, each turned the same angle round from the last. Below you can grow a head seed by seed, change that angle by a fraction of a degree, and watch the even packing and the spirals fall apart. Then look at real sunflowers, pine cones and leaves, and at the famous golden ratio claims that turn out to be false.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What the golden ratio is</h2>
+      <p>The <strong>golden ratio</strong>, written φ (the Greek letter phi) and equal to 1.6180339…, is the one way to cut a length into two parts so that <strong>the whole is to the longer part as the longer part is to the shorter</strong>.</p>
+      <ul>
+        <li><strong>Its rule:</strong> φ·φ = φ + 1 (φ times φ is φ plus one): 1.618 × 1.618 = 2.618. That one rule gives everything else on this page.</li>
+        <li><strong>Fibonacci numbers:</strong> 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, …, each the two before added up. Divide one by the one before it, 2/1, 3/2, 5/3, 8/5, …, and the answers close in on φ.</li>
+        <li><strong>The golden angle:</strong> cut a full turn in the golden ratio and the smaller part is 360° ÷ φ² = 137.5°. Many plants turn by this angle from one seed or leaf to the next.</li>
+      </ul>
+      <p>On this page the sunflower is the example: each new seed turns 137.5° from the last, and the spirals you see come in Fibonacci numbers.</p>
+    </section>
+
+    <section id="idea" data-label="The idea" class="block reveal">
+      <h2>The idea with squares</h2>
+      <p class="lead">Start with two squares of side 1. Each new square has the two before it added up as its side, and goes along the long side of the rectangle so far: 1, 1, 2, 3, 5, 8, 13, … The rectangle grows, and its shape (long side ÷ short side) settles down to φ.</p>
+      <figure class="idea-fig"><canvas id="ideaCanvas" width="900" height="420" aria-label="Fibonacci squares tiling a growing rectangle with a spiral through them, and the ratios of neighbouring Fibonacci numbers zig-zagging in on 1.618"></canvas>
+        <figcaption id="ideaCap"></figcaption></figure>
+      <div class="idea-controls">
+        <label>Squares: <b id="ideaVal">6</b><input id="ideaK" type="range" min="1" max="12" step="1" value="6"></label>
+        <button id="ideaPlay" class="outline">■ Stop</button>
+      </div>
+      <p class="formula" id="ideaFormula"></p>
+      <p>Read it as: the new number is the last two added; divided by the one before, it is a little over φ, then a little under, then over again, each time closer. A sunflower does not draw squares, but it uses the same number in the angle it turns between seeds, and that is what the picture below grows.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" width="720" height="720" aria-label="A sunflower head of seeds, each turned the chosen angle from the last, with its two families of spirals in orange and blue"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label class="tlab">Turn <b id="tVal">137.51°</b><input id="turn" type="range" min="90" max="180" step="0.01" value="137.508"></label>
+            </div>
+            <div class="row">
+              <button id="minus" class="outline secondary" aria-label="0.1 degree less">−0.1°</button>
+              <button id="plus" class="outline secondary" aria-label="0.1 degree more">+0.1°</button>
+              <button id="golden" class="outline">Golden angle</button>
+              <button id="grow" class="outline secondary">▶ Grow seed by seed</button>
+              <label class="chk"><input id="spirals" type="checkbox" checked> Show spirals</label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <div class="views"><button data-view="model" class="outline">The model</button><button data-view="photo" class="outline secondary">A real sunflower</button></div>
+          <h4>This head</h4>
+          <table class="tally"><tbody>
+            <tr><td>Turn per seed</td><td id="tVal2"><span id="frac"></span> of a turn</td></tr>
+            <tr><td></td><td id="offG"></td></tr>
+            <tr><td>Spirals</td><td id="fam"></td></tr>
+            <tr><td>Packed</td><td id="even"></td></tr>
+          </tbody></table>
+          <div class="meter"><span id="evenBar"></span></div>
+          <label class="nlab">Seeds <b id="nVal">600</b><input id="n" type="range" min="30" max="1500" step="10" value="600"></label>
+          <p class="hint-s">Seed k sits at angle k × turn and at a distance √k from the middle, so every seed gets the same room (Helmut Vogel's model, 1979). "Packed" compares the gap from each seed to its nearest neighbour with a perfect honeycomb of the same seeds: 100% would be a honeycomb.</p>
+          <p class="hint-s">Orange and blue join seeds that sit next to each other and are a fixed number apart. If the gap is m seeds, there are m spirals.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Grow a head seed by seed.</strong> <span>Each seed turns 137.5° from the last (the gold arc). The first few look scattered; after a hundred or so, spirals appear on their own, though nothing in the rule mentions spirals.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Set the turn to 144°, two-fifths of a turn.</strong> <span>Every fifth seed points the same way, so the seeds line up in 5 straight arms with empty wedges between. Packed drops from about 89% to under 10%.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Now try 137.3°, just 0.2° off.</strong> <span>The seeds bend into 21 curved arms with gaps between them, and packing falls to about 70%. Only the golden angle stays even everywhere.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Change the number of seeds.</strong> <span>200 seeds show 21 and 34 spirals, 600 show 34 and 55, 1,000 show 55 and 89: always two neighbouring Fibonacci numbers, bigger ones further out.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Switch to a real sunflower.</strong> <span>Pick one row of seeds curving out from the middle and follow it; then find the rows curving the other way. Real heads are not perfect, so do not expect the model's lines to sit on every seed.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="find" data-label="Find it yourself" class="block reveal">
+      <h2>Find it yourself</h2>
+      <p class="lead">Where the golden ratio and Fibonacci numbers really turn up, and where they are only a story. Count for yourself: real things are messy, and the counts are often, not always, Fibonacci numbers.</p>
+      <div class="gallery">
+        <figure><img src="img/pinecone.jpg" loading="lazy" width="797" height="800" alt="A pine cone seen from its base, scales in spiral rows"><figcaption><span class="badge real">Real</span> <strong>Pine cone, from below.</strong> Follow the rows of scales curving left, then those curving right, and count each. Pine cones usually show 5 and 8 or 8 and 13: in 4,290 cones of ten pine species, Brousseau (1969) found only 74 that did not. <small>Photo: Bubba73, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Top_of_a_pine_cone.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption></figure>
+        <figure><img src="img/pineapple.jpg" loading="lazy" width="760" height="739" alt="A pineapple growing on its plant, the scales of its skin in diagonal rows"><figcaption><span class="badge real">Real</span> <strong>Pineapple.</strong> Each scale on the skin is one fruitlet. They line up in three sets of diagonal rows, at three different slants; count the rows of one slant all the way round the fruit. <small>Photo: Craig Franklin, <a href="https://creativecommons.org/licenses/by-sa/3.0/au/deed.en" target="_blank" rel="noopener">CC BY-SA 3.0 AU</a>, <a href="https://commons.wikimedia.org/wiki/File:Ananas_comosus_fruit.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption></figure>
+        <figure><img src="img/romanesco.jpg" loading="lazy" width="800" height="640" alt="A romanesco cauliflower: spiral cones made of smaller spiral cones"><figcaption><span class="badge real">Real</span> <strong>Romanesco.</strong> The big cones sit in spirals round the head, and every cone is made of smaller cones in spirals, and so on down. Count the spirals of buds on one cone. <small>Photo: Ivar Leidus, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Romanesco_broccoli_(Brassica_oleracea).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption></figure>
+        <figure><img src="img/daisy.jpg" loading="lazy" width="800" height="600" alt="An ox-eye daisy held between fingers, white petals round a yellow centre of tiny florets"><figcaption><span class="badge real">Real</span> <strong>Daisy centre.</strong> The yellow middle is hundreds of tiny flowers packed exactly like the sunflower's seeds. Zoom in and look for the two sets of spirals. <small>Photo: Harry Rose, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Leucanthemum_vulgare_head1_(14446568647).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption></figure>
+        <figure><img src="img/aloe.jpg" loading="lazy" width="533" height="800" alt="A spiral aloe seen from above, its leaves arranged in a tight spiral"><figcaption><span class="badge real">Real</span> <strong>Leaves round a stem, from above.</strong> The spiral aloe (<em>Aloe polyphylla</em>) shows the turn from leaf to leaf plainly: its leaves sit in 5 spiral rows. Step 4 below draws why a turn like this keeps lower leaves out of the shade. <small>Photo: Pseudopanax, public domain, <a href="https://commons.wikimedia.org/wiki/File:Spiral_aloe_spirals_from_top.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption></figure>
+        <figure><img src="img/trillium.jpg" loading="lazy" width="800" height="600" alt="A trillium flower with three pale pink petals"><figcaption><span class="badge real">Often</span> <strong>3 petals: trillium.</strong> Petal counts are often Fibonacci numbers: 3, 5, 8, 13, 21. Often, not always: plenty of flowers have 4 or 6. <small>Photo: Cbaile19, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>, <a href="https://commons.wikimedia.org/wiki/File:Trillium_grandiflorum_aging_to_pink,_2024-04-29,_Trillium_Trail,_02.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption></figure>
+        <figure><img src="img/buttercup.jpg" loading="lazy" width="640" height="800" alt="A meadow buttercup with five yellow petals"><figcaption><span class="badge real">Often</span> <strong>5 petals: buttercup.</strong> Buttercups and wild roses have 5 petals. <small>Photo: Dominicus Johannes Bergsma, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Scherpe_boterbloem_(Ranunculus_acris)_01.JPG" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption></figure>
+        <figure><img class="whole" src="img/cosmos.jpg" loading="lazy" width="600" height="800" alt="Two cosmos flowers, one white and one pink, each with eight petals"><figcaption><span class="badge real">Often</span> <strong>8 petals: cosmos.</strong> Count them: the white flower and the pink one both have 8. <small>Photo: Kryesmin, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>, <a href="https://commons.wikimedia.org/wiki/File:Cosmos_bipinnatus_(flowers)_03.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption></figure>
+        <figure><img src="img/hand.jpg" loading="lazy" width="471" height="738" alt="An early X-ray of a hand with a ring on one finger, showing the finger bones"><figcaption><span class="badge myth">Myth</span> <strong>The bones of your fingers.</strong> A popular claim says each finger bone is φ times the next. Park and colleagues X-rayed 100 hands in 2003: of 12 bone-length ratios, only 1 was consistent with φ. <small>X-ray: Wilhelm Röntgen, 1896, public domain, <a href="https://commons.wikimedia.org/wiki/File:X-ray_by_Wilhelm_R%C3%B6ntgen_of_Albert_von_K%C3%B6lliker%27s_hand_-_18960123-02.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption></figure>
+      </div>
+      <div class="naut">
+        <figure><canvas id="naut" width="800" height="531" aria-label="A nautilus shell cut in half, with the spiral of its outer edge drawn in yellow and a golden spiral in red that flies far outside the shell"></canvas>
+          <figcaption><span class="badge myth">Myth</span> <strong>The nautilus shell is not a golden spiral.</strong> The yellow spiral follows the shell's edge: it grows about 3 times wider each full turn. A golden spiral (red, started at the same place) grows φ times every quarter turn, 6.85 times a turn, and leaves the shell at once. Clement Falbo measured shells at the California Academy of Sciences and found ratios from 1.24 to 1.43, around 1.33, not 1.618. <small>Photo: Philippe Alès, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Inside_Nautilus_Pompilius.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>; spirals drawn by Lilavati</small></figcaption></figure>
+        <label class="chk"><input id="nautG" type="checkbox" checked data-local> Show the golden spiral</label>
+      </div>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>From the squares to the sunflower, step by step</h2>
+      <p class="lead">These pictures use the squares, the turn and the seeds you chose above.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>Why the ratios close in on φ</h3>
+          <p>Call the ratio of two neighbouring Fibonacci numbers x, for example 8/5. The next ratio is 13/8 = (8 + 5)/8 = 1 + 5/8, which is 1 + 1/x. So every ratio comes from the one before by the rule <strong>x → 1 + 1/x</strong>.</p>
+          <p>The picture plays that rule: up to the gold curve y = 1 + 1/x, across to the line y = x, and again. The steps spiral in on the point where the two lines cross, where x = 1 + 1/x. Multiply by x: x·x = x + 1. That number is φ.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Cut a square off a golden rectangle</h3>
+          <p>Take a rectangle φ long and 1 high and cut a 1 by 1 square off one end. The piece left is 1 by φ − 1. It is the same shape as the whole when long ÷ short is the same: φ ÷ 1 = 1 ÷ (φ − 1).</p>
+          <p>Multiply both sides by φ − 1: φ·φ − φ = 1, so <strong>φ·φ = φ + 1</strong>. Solving it gives φ = (1 + √5) ÷ 2 = 1.618…. Slide the width to see that any other rectangle leaves a piece of a different shape.</p>
+          <div class="figctl"><label for="wPick">Width <strong id="wVal"></strong></label><input type="range" id="wPick" min="1.2" max="2.2" step="0.01" value="1.618"><button id="wGold" class="outline">φ</button></div></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>The hardest number to write as a fraction</h3>
+          <p>Peel a number: keep its whole part, flip what is left over (1 ÷ it), and repeat. The whole parts are its <strong>continued fraction</strong>; stopping early gives the best fractions for their size. π peels to 3, 7, 15, 1, 292, …: the big 292 is why 355/113 is so close.</p>
+          <p>φ peels to 1, 1, 1, 1, … for ever, since φ = 1 + 1/φ. A 1 is the smallest whole part there is, so no fraction ever gets lucky: every fraction for φ misses by about 0.447 ÷ (bottom number)², the worst of any number (Hurwitz, 1891). This is why mathematicians call φ the "most irrational" number.</p>
+          <div class="figctl pick"><button class="outline" data-cf data-v="0">φ</button><button class="outline secondary" data-cf data-v="1">π</button><button class="outline secondary" data-cf data-v="2">√2</button><button class="outline secondary" data-cf data-v="3">e</button><button class="outline secondary" data-cf data-v="4">your turn ÷ 360°</button></div></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>Why the golden angle never lines up</h3>
+          <p>Look down on a stem. Turn 2/5 of a turn (144°) per leaf and leaf 6 lands exactly over leaf 1, leaf 7 over leaf 2, and so on: only 5 directions are ever used, and lower leaves sit in the shade. 5/13 of a turn (138.5°) is better but leaf 14 still lands on leaf 1.</p>
+          <p>Any fraction of a turn repeats after its bottom number of leaves. The golden angle is no fraction at all, and the worst one to approximate (step 3), so every new leaf finds the biggest gap left. Many plants use 1/2, 1/3, 2/5, 3/8 or 5/13 of a turn: ratios of Fibonacci numbers, the steps on the way to the golden turn.</p>
+          <div class="figctl pick"><button class="outline secondary" data-leaf data-v="0">½ turn</button><button class="outline secondary" data-leaf data-v="1">2/5</button><button class="outline secondary" data-leaf data-v="2">5/13</button><button class="outline" data-leaf data-v="3">golden</button><button class="outline secondary" data-leaf data-v="4">your turn</button></div></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>Why the spirals come in Fibonacci numbers</h3>
+          <p>Seed k + m points almost the same way as seed k when m turns of 137.5° come close to a whole number of turns. The bars show how far off they are, for m = 1 to 60. The record-setters are 1, 2, 3, 5, 8, 13, 21, 34, 55: 34 × 137.5° = 4675.3°, just 4.7° short of 13 full turns.</p>
+          <p>That is the fraction 13/34 = 0.3824 sitting next to the golden turn 0.3820. So seeds 34 apart sit side by side, slightly turned, and seeds k, k + 34, k + 68, … make one spiral; there are 34 of them. Further out the seeds are further apart in angle terms, so the next record, 55, takes over.</p></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>A matrix that jumps to the 100th number</h3>
+          <p>The matrix M = [[1, 1], [1, 0]] turns a pair of neighbours (8, 5) into (8 + 5, 8) = (13, 8): one Fibonacci step. So Mⁿ (M multiplied by itself n times) holds F(n + 1), F(n) and F(n − 1). Square M again and again, M², M⁴, M⁸, …, and 100 = 64 + 32 + 4 needs only 6 squarings and 2 more multiplications.</p>
+          <p>M only stretches two directions (its <a href="../eigenvectors/">eigenvectors</a>): (φ, 1) by φ and (1, −φ) by −1/φ. So F(n) = (φⁿ − (−1/φ)ⁿ) ÷ √5, and since (1/φ)ⁿ shrinks fast, F(n) is φⁿ ÷ √5 rounded to the nearest whole number.</p>
+          <div class="figctl"><label for="mPick">n = <strong id="mVal"></strong></label><input type="range" id="mPick" min="10" max="180" step="1" value="100"></div></div>
+        <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>φ</strong> (phi) is the golden ratio. <strong>F(n)</strong> is the n-th Fibonacci number, with F(1) = F(2) = 1. <strong>√5</strong> is the square root of 5, 2.236…. A turn is 360°.</p>
+      <div class="symbols">
+        <div><code class="formula">φ = (1 + √5) ÷ 2 = 1.6180339…,   φ·φ = φ + 1,   1 ÷ φ = φ − 1 = 0.618…</code><p>In words: the golden ratio squared is itself plus one, and one over it is itself minus one.</p></div>
+        <div><code class="formula">F(n + 1) = F(n) + F(n − 1),   F(n + 1) ÷ F(n) → φ</code><p>In words: each Fibonacci number is the two before added up, and the ratio of neighbours closes in on φ.</p></div>
+        <div><code class="formula">golden angle = 360° ÷ φ² = 137.5077…°;   seed k: angle k × 137.5°, distance c·√k</code><p>In words: each seed turns 137.5° more than the one before and sits a little further out, so that every seed gets the same area (Vogel's model).</p></div>
+        <div><code class="formula">F(n) = (φⁿ − (−1/φ)ⁿ) ÷ √5   (Binet's formula)</code><p>In words: the n-th Fibonacci number, straight from φ; the second part shrinks so fast that φⁿ ÷ √5, rounded, is enough.</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Plants.</strong> Sunflowers, daisies, pine cones, pineapples and many succulents place each new seed, scale or leaf about 137.5° round from the last. Plant biologists explain it by each new bud forming where there is most room, away from the ones before; the golden angle is what that rule settles into.</li>
+        <li><strong>Hash tables.</strong> Computers spread keys over a table by multiplying them by 0.618… of a big power of two ("Fibonacci hashing", in Knuth's <em>The Art of Computer Programming</em>), for the same reason the seeds spread: the multiples of φ never bunch up.</li>
+        <li><strong>Searching.</strong> Golden-section search finds the lowest point of a curve by narrowing an interval in the golden ratio, reusing one point each step.</li>
+        <li><strong>Points on a sphere.</strong> Graphics and science programs spread points evenly over a globe with the "Fibonacci sphere" (the golden angle round, even steps up): the sunflower wrapped onto a ball.</li>
+        <li><strong>Miles and kilometres.</strong> A mile is 1.609 km, close to φ, so neighbouring Fibonacci numbers convert roughly: 5 miles ≈ 8 km, 8 miles ≈ 13 km. A handy trick, and a coincidence.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Indian poets got there first</h4><p>Counting the rhythms that fill a line of verse with short (1 beat) and long (2 beat) syllables gives 1, 2, 3, 5, 8, 13, …. Virahanka wrote this down around 700, and Gopala (before 1135) and Hemachandra (about 1150) after him, long before Leonardo of Pisa's rabbits in <em>Liber Abaci</em> (1202).</p></article>
+        <article><h4>Euclid's "extreme and mean ratio"</h4><p>Euclid defined the cut in Book VI of the <em>Elements</em>, around 300 BC. The name "golden section" is first found in print in Martin Ohm's 1835 textbook, and the letter φ was chosen around 1910 by the inventor Mark Barr.</p></article>
+        <article><h4>One in five is not Fibonacci</h4><p>In 2016, a citizen science project (Swinton, Ochu and others, for Alan Turing's centenary) photographed 657 sunflowers. Of 768 spiral counts they could check, 565 were Fibonacci numbers and nearly 20% had no Fibonacci pattern at all.</p></article>
+        <article><h4>Lucas sunflowers</h4><p>Some of those heads had 47 and 76 spirals: Lucas numbers, 1, 3, 4, 7, 11, 18, 29, 47, 76, which follow the same add-the-two-before rule from a different start. Set the turn above to 99.5° to grow one.</p></article>
+        <article><h4>Every number is a sum of Fibonacci numbers</h4><p>Every whole number is a sum of Fibonacci numbers with no two neighbours, in exactly one way: 100 = 89 + 8 + 3. This is Zeckendorf's theorem, published by Édouard Zeckendorf in 1972.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "The Parthenon and the Mona Lisa are built on the golden ratio." <strong>But:</strong> you can find 1.6 in any picture if you choose where to measure. George Markowsky's 1992 article "Misconceptions about the golden ratio" shows there is no good evidence for either.</li>
+        <li><strong>Not:</strong> "The perfect face follows the golden ratio." <strong>But:</strong> in a 2010 study (Pallett, Link and Lee) faces looked most attractive with the eyes about 46% of the face's width apart and 36% of its length above the mouth: the proportions of an average face, not φ.</li>
+        <li><strong>Not:</strong> "A nautilus shell is a golden spiral." <strong>But:</strong> it is a spiral that grows by the same factor each turn, about 3, not the golden spiral's 6.85 (see the shell above).</li>
+        <li><strong>Not:</strong> "Every sunflower has Fibonacci spirals." <strong>But:</strong> most do; nearly a fifth of the counts in the 2016 survey did not. The golden angle is what a growing plant tends to settle into, not a law.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://en.wikipedia.org/wiki/Golden_ratio" target="_blank" rel="noopener">Golden ratio (Wikipedia)</a><span>The maths, the history of the name and the symbol, and which claims hold up.</span></li>
+        <li><a href="https://r-knott.surrey.ac.uk/Fibonacci/fibnat.html" target="_blank" rel="noopener">Ron Knott: Fibonacci numbers and nature</a><span>Seeds, petals, pine cones and leaves, with pictures and things to count.</span></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4892450/" target="_blank" rel="noopener">Swinton, Ochu et al. (2016): Novel Fibonacci and non-Fibonacci structure in the sunflower</a><span>The 657-sunflower survey: how often the counts are Fibonacci numbers, and what the rest are.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Phyllotaxis" target="_blank" rel="noopener">Phyllotaxis (Wikipedia)</a><span>How plants arrange leaves and seeds, and the models that explain the golden angle.</span></li>
+        <li><a href="https://www.youtube.com/watch?v=sj8Sg8qnjOg" target="_blank" rel="noopener">Numberphile: The golden ratio (why it is so irrational)</a><span>A video on continued fractions and the sunflower, the same story as steps 3 to 5.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>

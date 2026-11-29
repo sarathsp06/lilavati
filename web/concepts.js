@@ -57,8 +57,10 @@ export const CONCEPTS = [
     idea: 'A curve near one point, rebuilt from its height, slope, bend and so on there.',
     blurb: 'Add terms one at a time and watch a polynomial hug sin, eˣ or ln(1 + x) further and further out, and see where some series stop working however many terms you take.',
     related: ['derivatives', 'riemann-sums', 'fourier-series'] },
-  { slug: 'golden-ratio', title: 'The golden ratio', hook: 'Why a sunflower has 34 and 55 spirals', tagline: 'Turn by the same angle for every new seed and the most irrational number on earth packs them perfectly.', name: 'The golden ratio', status: 'soon', topic: 'Numbers and nature', level: 'Starter', color: '#ca8a04',
-    idea: 'φ = 1.618…, the number with φ·φ = φ + 1, which Fibonacci ratios close in on and sunflowers use to pack their seeds.', related: ['eigenvectors', 'taylor-series'] },
+  { slug: 'golden-ratio', title: 'The golden ratio', hook: 'Why a sunflower has 34 and 55 spirals', tagline: 'Turn by the same angle for every new seed and the most irrational number on earth packs them perfectly.', name: 'The golden ratio', status: 'live', topic: 'Numbers and nature', level: 'Starter', color: '#ca8a04', previewFile: true,
+    idea: 'φ = 1.618…, the number with φ·φ = φ + 1, which Fibonacci ratios close in on and sunflowers use to pack their seeds.',
+    blurb: 'Grow a sunflower seed by seed, nudge the angle off 137.5° and watch the spirals break, then count spirals in real pine cones and petals, and see which golden ratio claims are myths.',
+    related: ['eigenvectors', 'taylor-series'] },
   // the person's list of 2026-11-25, in their order; each page gets its preview from web/<slug>/preview.js
   { slug: 'monty-hall', title: 'The Monty Hall problem', hook: 'Why you should always switch doors', tagline: 'Three doors, one car, one goat revealed. Switching wins twice as often, and you can prove it by playing.', name: 'The Monty Hall problem', status: 'live', topic: 'Probability', level: 'Starter', color: '#b45309', previewFile: true,
     idea: 'Your first pick is right one time in three; the host\u2019s reveal moves the other two-thirds onto one door.',
