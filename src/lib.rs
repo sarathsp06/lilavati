@@ -8,6 +8,7 @@
 //! - `waves`: adding waves: cancelling, beats, harmonics.
 //! - `games`: guess two-thirds of the average: levels of thinking, best replies, the Nash equilibrium.
 //! - `monty`: the Monty Hall game: dealing games, the host's move, many games at once, the exact chances.
+//! - `pythagoras`: a² + b² = c², proved by sliding four triangles and by Bhāskara's "Behold!" pieces.
 //! - `riemann`: the area under a curve from thin rectangles: left, right, middle and trapezoid sums.
 //! - `mesh`: curved surfaces drawn with flat triangles (polygon meshes), and Archimedes' polygons round a circle.
 //! - `taylor`: Taylor series: a curve near one point rebuilt from its derivatives there.
@@ -29,4 +30,5 @@ pub mod slits;
 pub mod riemann;
 pub mod mesh;
 pub mod taylor;
+pub mod pythagoras;
 pub mod golden;

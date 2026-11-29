@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pythagoras' theorem · Why a builder's 3-4-5 rope makes a perfect corner · Lilavati</title>
+  <meta name="description" content="For every right-angled triangle, the squares on the two short sides add up to the square on the long side. Count the squares, then watch two proofs move: four triangles sliding inside a square, and Bhāskara's “Behold!”.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/pythagoras/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="Pythagoras' theorem · Why a builder's 3-4-5 rope makes a perfect corner">
+  <meta property="og:description" content="For every right-angled triangle, the squares on the two short sides add up to the square on the long side. Count the squares, then watch two proofs move: four triangles sliding inside a square, and Bhāskara's “Behold!”.">
+  <meta property="og:url" content="https://lilavati.pages.dev/pythagoras/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/pythagoras.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pythagoras' theorem: Why a builder's 3-4-5 rope makes a perfect corner">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pythagoras' theorem · Why a builder's 3-4-5 rope makes a perfect corner">
+  <meta name="twitter:description" content="For every right-angled triangle, the squares on the two short sides add up to the square on the long side. Count the squares, then watch two proofs move: four triangles sliding inside a square, and Bhāskara's “Behold!”.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/pythagoras.png">
+  <meta name="twitter:image:alt" content="Pythagoras' theorem: Why a builder's 3-4-5 rope makes a perfect corner">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="pythagoras">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>Pythagoras' theorem</h1>
+      <p class="hook">Why a builder's 3-4-5 rope makes a perfect corner</p>
+      <p class="idea">The squares on the two short sides of a right-angled triangle add up to the square on the long side, and you can watch why.</p>
+      <p>Below you can build squares on the sides of a triangle and count them, then watch two proofs that need no algebra at all: four triangles sliding around inside a square, and the "Behold!" picture of Bhāskara, who also wrote <em>Līlāvatī</em>, the book this site is named after.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What Pythagoras' theorem says</h2>
+      <p>In every right-angled triangle, <strong>a² + b² = c²</strong>: the square on the long side has exactly the area of the squares on the two short sides together.</p>
+      <ul>
+        <li><strong>The sides:</strong> a and b are the two sides that meet at the right angle; c, the longest, is the side facing it (the <em>hypotenuse</em>).</li>
+        <li><strong>The squares:</strong> a² is the area of a square with side a, and so on. So the theorem is about areas you can draw and cut.</li>
+        <li><strong>Only right angles:</strong> open the corner wider than 90° and c² is more than a² + b²; close it and c² is less.</li>
+        <li><strong>Backwards too:</strong> if a² + b² = c², the corner is a right angle. That is why a rope with sides 3, 4 and 5 makes a square corner: 9 + 16 = 25.</li>
+      </ul>
+      <p>It turns lengths across into lengths along: the straight-line distance between two points, on a map, a screen or in space, comes from it.</p>
+    </section>
+
+    <section id="idea" data-label="The idea" class="block reveal">
+      <h2>The idea on one triangle</h2>
+      <p class="lead">A triangle with a square on each side, drawn on a grid of unit squares. With sides 3, 4 and 5 you can count them: 9 and 16 make 25. Change the sides or the corner angle and watch the sums.</p>
+      <figure class="idea-fig"><canvas id="ideaCv" width="900" height="520" aria-label="A triangle with a square built outward on each of its three sides, with unit grid squares to count"></canvas>
+        <figcaption id="ideaCap"></figcaption></figure>
+      <div class="idea-controls">
+        <label>a <b id="iaV"></b><input id="ia" type="range" min="1" max="6" step="0.5" value="3"></label>
+        <label>b <b id="ibV"></b><input id="ib" type="range" min="1" max="6" step="0.5" value="4"></label>
+        <label>angle between them <b id="igV"></b><input id="ig" type="range" min="40" max="140" step="1" value="90"></label>
+      </div>
+      <p class="formula" id="ideaFormula"></p>
+      <p id="ideaSay"></p>
+      <p>Counting works for 3, 4, 5, but not for every triangle. The proofs below show why the areas match for every right-angled triangle, whatever its sides.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="560" aria-label="The pieces of a proof of Pythagoras' theorem, moving from one arrangement to another"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label class="nlab">Move the pieces <input id="t" type="range" min="0" max="1" step="0.01" value="0"></label>
+              <button id="auto" class="outline secondary" data-local>■ Stop</button>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <label>Proof <select id="proof">
+            <option value="0" selected>Four triangles in a square</option>
+            <option value="1">Bhāskara's "Behold!"</option>
+          </select></label>
+          <label>a <b id="aV"></b><input id="a" type="range" min="1" max="12" step="0.5" value="3"></label>
+          <label>b <b id="bV"></b><input id="b" type="range" min="1" max="12" step="0.5" value="4"></label>
+          <h4>The numbers</h4>
+          <table class="tally"><tbody id="tbody"></tbody></table>
+          <p class="hint-s" id="note"></p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Slide the 3-4-5 triangles.</strong> <span>The square has side 7, area 49. The four triangles cover 4 × 6 = 24 either way, so what is left is 25 both times: one 5 × 5 square, or a 3 × 3 and a 4 × 4.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Try 5-12-13.</strong> <span>Another whole-number right triangle: 25 + 144 = 169 = 13 × 13. There are 16 such triangles with no common factor and a long side up to 100.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Make a and b equal in Bhāskara's proof.</strong> <span>The little square in the middle, (b − a)², shrinks to nothing: four triangles alone make the square on c. Its side is a × 1.414…, the diagonal of a square.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Make a very thin triangle, a = 1 and b = 8.</strong> <span>c is 8.06, hardly longer than b: the a² square is tiny, so c² is only 1 more than 64.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Open the corner to 120°.</strong> <span>In the picture at the top, c² is now 37 for sides 3 and 4: 12 more than 9 + 16. The theorem only holds at exactly 90°.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>Why the squares add up, step by step</h2>
+      <p class="lead">These pictures use the a and b you chose above, so the numbers are yours.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>A square of side a + b, cut in four</h3>
+          <p>Draw a square with side a + b and cut each side at the point a along. The cuts make four pieces: a square a × a, a square b × b and two rectangles a × b.</p>
+          <p>So (a + b)² = a² + 2·a·b + b². This is the picture behind the algebra rule, and it shows why (a + b)² is not a² + b²: the two rectangles are left over.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Cut the rectangles into four triangles</h3>
+          <p>Cut each a × b rectangle along its diagonal. Each half is a right-angled triangle with short sides a and b, so its long side is c, and its area is half of a·b.</p>
+          <p>Now the square of side a + b holds four copies of our triangle, covering 2·a·b, and leaves the squares a² and b² uncovered.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Slide them into the corners: the hole is a square</h3>
+          <p>Slide the four triangles into the four corners of the same square. The uncovered part in the middle has four sides of length c, the long sides of the triangles.</p>
+          <p>Its corners are right angles too. Along each side of the big square, the two triangle corners that meet there, α and β, add up to 90° (the angles of a triangle add up to 180°, and one is 90°). The straight side is 180°, so the hole's corner is 180° − 90° = 90°.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>Same square, same triangles: same leftover</h3>
+          <p>Both pictures are the square of side a + b with the same four triangles in it. Take the triangles away and the uncovered area is the same: (a + b)² − 2·a·b.</p>
+          <p>On the left that leftover is one square, c². On the right it is two squares, a² + b². So c² = a² + b², for any right-angled triangle.</p></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>Bhāskara's "Behold!"</h3>
+          <p>Bhāskara put four copies of the triangle inside the square on c, their right angles pointing inwards. They leave a small square in the middle with side b − a.</p>
+          <p>So c² = 4 × ½·a·b + (b − a)². Multiply out: (b − a)² = b² − 2·a·b + a², and the 2·a·b cancels, leaving c² = a² + b². Swing two triangles a quarter turn and the same pieces make the two squares side by side.</p></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>The rope trick: the theorem backwards</h3>
+          <p>Tie 12 knots evenly round a loop of rope and pull it tight with corners at knots 0, 3 and 7. The sides are 3, 4 and 5, and since 9 + 16 = 25, the corner between 3 and 4 is a right angle.</p>
+          <p>The same works for any whole-number triangle with a² + b² = c². Euclid's recipe makes them all: pick whole numbers m > n and use m² − n², 2·m·n and m² + n².</p></div>
+        <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>a</strong> and <strong>b</strong> are the two sides at the right angle, <strong>c</strong> the long side facing it. <strong>a²</strong> (a squared) is a × a, the area of a square with side a. <strong>a·b</strong> means a times b. <strong>γ</strong> (gamma) is the angle between sides a and b, and <strong>√</strong> is the square root.</p>
+      <div class="symbols">
+        <div><code class="formula">a² + b² = c²,   so   c = √(a² + b²)</code><p>In words: in a right-angled triangle, the two small squares add up to the big one; take the square root to get the long side.</p></div>
+        <div><code class="formula">(a + b)² = a² + 2·a·b + b²</code><p>In words: a square of side a + b is two squares and two a × b rectangles. The proof swaps the rectangles for four triangles.</p></div>
+        <div><code class="formula">c² = 4 × ½·a·b + (b − a)² = a² + b²</code><p>In words: Bhāskara's square on c is four triangles and a small square; multiplying out gives the theorem again.</p></div>
+        <div><code class="formula">c² = a² + b² − 2·a·b·cos γ</code><p>In words: for any angle γ the cosine rule fixes the sum; at 90°, cos γ = 0 and it is Pythagoras. Wider than 90° the last term adds, narrower it takes away.</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Building.</strong> Builders still check corners with 3, 4 and 5: measure 3 along one wall, 4 along the other, and the corner is square when the gap between the marks is 5 (or 6, 8 and 10 for a bigger corner).</li>
+        <li><strong>TV and phone sizes.</strong> A screen's size is its diagonal. A 55-inch TV shaped 16 by 9 is 47.9 inches wide and 27.0 inches tall, because 47.9² + 27.0² = 55².</li>
+        <li><strong>Distances on maps and screens.</strong> "As the crow flies" between two points is √(across² + up²). Every game works out how far apart two things are this way, many times a second.</li>
+        <li><strong>Ladders.</strong> A 5 m ladder with its foot 1.5 m from a wall reaches √(25 − 2.25) = 4.77 m up it.</li>
+        <li><strong>AI.</strong> How alike two sentences or pictures are is often measured as the distance between two long lists of numbers: Pythagoras in hundreds of dimensions, adding up the square of every difference.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>1,000 years before Pythagoras</h4><p>A Babylonian clay tablet, Plimpton 322 (about 1800 BC), lists numbers that belong to right-angled triangles with whole-number sides, such as 119 and 169, whose third side is 120.</p></article>
+        <article><h4>India's altar builders</h4><p>The Baudhāyana Śulbasūtra, a manual for building fire altars from about 800–500 BC, says the diagonal of a rectangle "produces both areas which its length and breadth produce separately".</p></article>
+        <article><h4>"Behold!"</h4><p>Bhāskara II gave the four-triangles-and-a-small-square proof in his <em>Bījagaṇita</em> (1150), the companion to <em>Līlāvatī</em>. The story goes that his whole explanation was one word: "Behold!"</p></article>
+        <article><h4>A president's proof</h4><p>James Garfield published a proof using a trapezium made of three triangles in 1876, while he was a member of Congress, five years before he became President of the United States.</p></article>
+        <article><h4>370 proofs and counting</h4><p>Elisha Loomis collected 370 different proofs in <em>The Pythagorean Proposition</em> (1940). In 2023 two New Orleans high-school students, Calcea Johnson and Ne'Kiya Jackson, presented a new one using trigonometry.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "(a + b)² = a² + b²." <strong>But:</strong> it is a² + 2·a·b + b². Step 1 shows the two a × b rectangles that the short version forgets.</li>
+        <li><strong>Not:</strong> "a + b = c." <strong>But:</strong> the lengths don't add; their squares do. For 3, 4 and 5, 3 + 4 is 7, not 5.</li>
+        <li><strong>Not:</strong> "It works for any triangle." <strong>But:</strong> only for a right angle. Open the corner wider and c² is bigger than a² + b²; close it and c² is smaller.</li>
+        <li><strong>Not:</strong> "Pythagoras discovered it." <strong>But:</strong> it was known in Babylon and India long before him, and no proof written by Pythagoras himself survives.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://en.wikipedia.org/wiki/Pythagorean_theorem" target="_blank" rel="noopener">Pythagorean theorem (Wikipedia)</a><span>The statement, many proofs with pictures, and the history.</span></li>
+        <li><a href="https://www.cut-the-knot.org/pythagoras/" target="_blank" rel="noopener">Cut the Knot: Pythagorean theorem</a><span>More than 100 proofs collected by Alexander Bogomolny, many of them pictures.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Plimpton_322" target="_blank" rel="noopener">Plimpton 322 (Wikipedia)</a><span>The Babylonian tablet of whole-number triangles, and what it may have been for.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Pythagorean_triple" target="_blank" rel="noopener">Pythagorean triple (Wikipedia)</a><span>All the whole-number right triangles, and Euclid's recipe that makes them.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
