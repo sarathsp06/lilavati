@@ -61,6 +61,16 @@ export const CONCEPTS = [
     idea: 'φ = 1.618…, the number with φ·φ = φ + 1, which Fibonacci ratios close in on and sunflowers use to pack their seeds.',
     blurb: 'Grow a sunflower seed by seed, nudge the angle off 137.5° and watch the spirals break, then count spirals in real pine cones and petals, and see which golden ratio claims are myths.',
     related: ['eigenvectors', 'taylor-series'] },
+  // Plan agreed with the person (2026-11-29): The idea = a right triangle with squares on its sides and a draggable
+  // corner (unit squares to count 9 + 16 = 25; off 90° the sum breaks). Play = the proofs as moving pictures with a, b
+  // sliders: four triangles sliding inside a square of side a + b (tilted c² hole vs a² and b² holes), and Bhāskara's
+  // "Behold!" (c² = four triangles + (b − a)², two triangles swing round into the a² + b² chair). Steps: (a + b)² =
+  // a² + 2ab + b² cut from a square; the rectangles cut into four triangles; why the middle hole is a square (the two
+  // acute angles add to 90°); so c² = (a + b)² − 2ab = a² + b², with the reader's numbers; Bhāskara's algebra; the
+  // 12-knot 3-4-5 rope and what happens off 90°. Facts: Plimpton 322, Baudhāyana Śulbasūtra, Zhoubi Suanjing,
+  // Bhāskara II (Bījagaṇita, 1150), Garfield 1876, Loomis's 370 proofs (1940). Mix-ups: (a + b)² ≠ a² + b².
+  { slug: 'pythagoras', title: "Pythagoras' theorem", hook: "Why a builder's 3-4-5 rope makes a perfect corner", tagline: 'The squares on the two short sides of a right-angled triangle add up to the square on the long side, and you can watch why.', name: "Pythagoras' theorem", status: 'soon', topic: 'Shapes', level: 'Starter', color: '#0f766e',
+    idea: 'a² + b² = c² for every right-angled triangle, seen by sliding four copies of it inside a square.', related: ['golden-ratio', 'dot-product'] },
   // the person's list of 2026-11-25, in their order; each page gets its preview from web/<slug>/preview.js
   { slug: 'monty-hall', title: 'The Monty Hall problem', hook: 'Why you should always switch doors', tagline: 'Three doors, one car, one goat revealed. Switching wins twice as often, and you can prove it by playing.', name: 'The Monty Hall problem', status: 'live', topic: 'Probability', level: 'Starter', color: '#b45309', previewFile: true,
     idea: 'Your first pick is right one time in three; the host\u2019s reveal moves the other two-thirds onto one door.',
