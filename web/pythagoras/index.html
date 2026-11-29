@@ -40,7 +40,7 @@
       <h1>Pythagoras' theorem</h1>
       <p class="hook">Why a builder's 3-4-5 rope makes a perfect corner</p>
       <p class="idea">The squares on the two short sides of a right-angled triangle add up to the square on the long side, and you can watch why.</p>
-      <p>Below you can build squares on the sides of a triangle and count them, then watch two proofs that need no algebra at all: four triangles sliding around inside a square, and the "Behold!" picture of Bhāskara, who also wrote <em>Līlāvatī</em>, the book this site is named after.</p>
+      <p>Below you can build squares on the sides of a triangle and count them, then step through two proofs that need no algebra at all, one labelled picture at a time: four triangles sliding around inside a square, and the "Behold!" picture of Bhāskara, who also wrote <em>Līlāvatī</em>, the book this site is named after.</p>
     </header>
 
     <section id="what" data-label="What it is" class="block what reveal">
@@ -73,12 +73,13 @@
     <section id="play" data-label="Play">
       <div class="toy">
         <div class="viewer">
-          <canvas id="stage" class="wide" width="900" height="560" aria-label="The pieces of a proof of Pythagoras' theorem, moving from one arrangement to another"></canvas>
+          <canvas id="stage" class="wide" width="900" height="560" aria-label="A proof of Pythagoras' theorem drawn one step at a time, with each side labelled and the areas shown as bars"></canvas>
           <div class="under">
-            <p class="say" id="say"></p>
+            <p class="say proofsay" id="say" aria-live="polite"></p>
             <div class="row">
-              <label class="nlab">Move the pieces <input id="t" type="range" min="0" max="1" step="0.01" value="0"></label>
-              <button id="auto" class="outline secondary" data-local>■ Stop</button>
+              <button id="back" class="outline secondary" type="button">← Back</button>
+              <span id="stepNo" class="stepno"></span>
+              <button id="next" type="button">Next →</button>
             </div>
           </div>
         </div>
@@ -99,7 +100,7 @@
     <section id="try" data-label="Try this" class="block reveal">
       <h2>Try this</h2>
       <ol class="try">
-        <li><strong>Slide the 3-4-5 triangles.</strong> <span>The square has side 7, area 49. The four triangles cover 4 × 6 = 24 either way, so what is left is 25 both times: one 5 × 5 square, or a 3 × 3 and a 4 × 4.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Watch the 3-4-5 triangles slide.</strong> <span>The square has side 7, area 49. The four triangles cover 4 × 6 = 24 either way, so what is left is 25 both times: one 5 × 5 square, or a 3 × 3 and a 4 × 4.</span><button class="outline" data-try="0">Show me</button></li>
         <li><strong>Try 5-12-13.</strong> <span>Another whole-number right triangle: 25 + 144 = 169 = 13 × 13. There are 16 such triangles with no common factor and a long side up to 100.</span><button class="outline" data-try="1">Show me</button></li>
         <li><strong>Make a and b equal in Bhāskara's proof.</strong> <span>The little square in the middle, (b − a)², shrinks to nothing: four triangles alone make the square on c. Its side is a × 1.414…, the diagonal of a square.</span><button class="outline" data-try="2">Show me</button></li>
         <li><strong>Make a very thin triangle, a = 1 and b = 8.</strong> <span>c is 8.06, hardly longer than b: the a² square is tiny, so c² is only 1 more than 64.</span><button class="outline" data-try="3">Show me</button></li>
