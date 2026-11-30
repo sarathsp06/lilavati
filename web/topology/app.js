@@ -169,6 +169,7 @@ $('cut').addEventListener('click', () => { sheet.set_cut(!sheet.is_cut()); rebui
 $('punch').addEventListener('click', () => { sheet.set_punched(!sheet.is_punched()); rebuild(); changed(); });
 for (const b of document.querySelectorAll('[data-drag]')) b.addEventListener('click', () => {
   dragMode = b.dataset.drag; for (const x of document.querySelectorAll('[data-drag]')) x.classList.toggle('on', x === b);
+  cv.classList.toggle('pull', dragMode === 'pull');
 });
 
 // pulling like rubber: the dots near the one you grab follow it (near along the sheet, not on screen), less
