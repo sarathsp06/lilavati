@@ -14,6 +14,7 @@
 //! - `taylor`: Taylor series: a curve near one point rebuilt from its derivatives there.
 //! - `golden`: the golden ratio: Fibonacci numbers, Vogel's sunflower, continued fractions, the Fibonacci matrix.
 //! - `lstsq`: least squares: the line whose squared misses add up least, the normal equations, the pseudoinverse.
+//! - `descent`: gradients and gradient descent: steepest uphill, steps downhill, learning rates, fitting a line.
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
 pub mod fourier;
 pub mod motion;
@@ -34,3 +35,4 @@ pub mod taylor;
 pub mod pythagoras;
 pub mod golden;
 pub mod lstsq;
+pub mod descent;

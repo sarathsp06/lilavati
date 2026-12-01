@@ -1,0 +1,30 @@
+/* Gradient descent: the landscape map and its controls, the one-curve idea figure */
+#stage { cursor: crosshair; }
+.idea-fig { margin: .8rem 0 .4rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+.idea-fig canvas { display: block; width: 100%; height: auto; }
+.idea-fig figcaption { padding: .4rem .8rem .6rem; font-size: .85rem; color: var(--ink-2); border-top: 1px solid var(--line); font-family: var(--pico-font-family-monospace); }
+.idea-controls { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; align-items: center; margin-bottom: .6rem; }
+.idea-controls label { display: flex; gap: .5rem; align-items: center; margin: 0; flex: 1; min-width: 14rem; }
+.idea-controls label b { font-family: var(--pico-font-family-monospace); }
+.idea-controls input { margin: 0; }
+.idea-controls button { width: auto; margin: 0; padding: .35rem .8rem; font-size: .88rem; }
+.under .row { display: flex; gap: .4rem .9rem; flex-wrap: wrap; align-items: center; width: 100%; }
+.under .say { margin: 0; }
+.views { display: flex; gap: .4rem; }
+.views button { margin: 0; width: auto; padding: .3rem .8rem; font-size: .88rem; }
+.rate { display: flex; gap: .5rem; align-items: center; margin: 0; flex: 1; min-width: 10rem; font-size: .88rem; }
+.rate b { font-family: var(--pico-font-family-monospace); min-width: 2.6em; }
+.rate input { margin: 0; }
+.chk { display: flex; gap: .4rem; align-items: center; margin: .7rem 0 0; font-size: .88rem; }
+.chk input { margin: 0; }
+table.tally { font-size: .88rem; margin: 0 0 .6rem; }
+table.tally td { padding: .25rem .4rem; }
+table.tally td:last-child { text-align: right; font-family: var(--pico-font-family-monospace); white-space: nowrap; }
+.panel .btns { display: flex; gap: .4rem; flex-wrap: wrap; }
+.panel .btns button { width: auto; margin: 0; padding: .35rem .7rem; font-size: .85rem; }
+.figctl { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .5rem; font-size: .85rem; }
+.figctl button { margin: 0; width: auto; padding: .3rem .8rem; font-size: .85rem; }
+@media (max-width: 900px) {
+  .views button { padding: .22rem .55rem; font-size: .78rem; }
+  .rate { font-size: .78rem; }
+}

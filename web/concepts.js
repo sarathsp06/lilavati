@@ -1,7 +1,7 @@
 // The list of concepts, and the parts every concept page shares (docs/CONCEPT_PAGE.md): the top bar,
 // the topic and level chips, the "On this page" bar built from the sections, the Next cards, the
 // fade-in on scroll. The home page uses the same list for its cards.
-const SERIES = { name: 'Linear algebra for AI', slugs: ['dot-product', 'linear-transformations', 'determinant', 'eigenvectors', 'svd', 'least-squares'] };
+const SERIES = { name: 'Linear algebra for AI', slugs: ['dot-product', 'linear-transformations', 'determinant', 'eigenvectors', 'svd', 'least-squares', 'gradient-descent'] };
 export const CHAPTERS = [SERIES];
 export const CONCEPTS = [
   { slug: 'fourier-series', hook: 'How to draw anything with circles', tagline: 'Every shape you can trace is just circles spinning on circles.', name: 'Fourier series', status: 'live', topic: 'Waves and signals', level: 'Curious', color: '#2563eb',
@@ -41,6 +41,10 @@ export const CONCEPTS = [
     idea: 'The best line through scattered points is the one whose misses, squared and added up, are smallest.',
     blurb: 'Drag the points and watch the best line and its squares, try to beat it by hand, and see why the misses balance out.',
     related: ['svd', 'dot-product'] },
+  { slug: 'gradient-descent', hook: 'How a machine learns from its mistakes', tagline: 'Feel which way is uphill, take a small step the other way, and do it again, millions of times.', name: 'Gradients and gradient descent', status: 'live', topic: 'Linear algebra', level: 'Curious', color: '#c026d3', series: SERIES, previewFile: true,
+    idea: 'The gradient is the arrow pointing the steepest way uphill; step against it, again and again, to reach the bottom.',
+    blurb: 'Drop a ball on a landscape and watch it walk downhill, set the step size until it crawls, zig-zags or flies off, and see a line learn its data.',
+    related: ['least-squares', 'derivatives', 'dot-product'] },
   { slug: 'nash-equilibrium', title: 'Nash equilibrium', hook: 'Why the stock market is a guessing game about guesses', tagline: 'Everyone picks a number from 0 to 100. Whoever is closest to two-thirds of the average wins.', name: 'Nash equilibrium', status: 'live', topic: 'Games and decisions', level: 'Starter', color: '#be123c',
     idea: 'When everyone guesses what everyone else will guess, the group settles where nobody gains by changing alone.',
     blurb: 'Play guess two-thirds of the average against computer players or friends, and watch levels of thinking lead to the equilibrium.',

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How a machine learns from its mistakes · Gradients and gradient descent · Lilavati</title>
+  <meta name="description" content="Drop a ball on a landscape and watch gradient descent walk it downhill: the gradient points the steepest way up, each step goes the other way. Set the learning rate until it crawls, zig-zags or flies off, and watch a line learn its data.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/gradient-descent/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="How a machine learns from its mistakes · Gradients and gradient descent">
+  <meta property="og:description" content="Drop a ball on a landscape and watch gradient descent walk it downhill: the gradient points the steepest way up, each step goes the other way. Set the learning rate until it crawls, zig-zags or flies off, and watch a line learn its data.">
+  <meta property="og:url" content="https://lilavati.pages.dev/gradient-descent/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/gradient-descent.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How a machine learns from its mistakes: Feel which way is uphill, take a small step the other way, and do it again, millions of times.">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How a machine learns from its mistakes · Gradients and gradient descent">
+  <meta name="twitter:description" content="Drop a ball on a landscape and watch gradient descent walk it downhill: the gradient points the steepest way up, each step goes the other way. Set the learning rate until it crawls, zig-zags or flies off, and watch a line learn its data.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/gradient-descent.png">
+  <meta name="twitter:image:alt" content="How a machine learns from its mistakes: Feel which way is uphill, take a small step the other way, and do it again, millions of times.">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="gradient-descent">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>How a machine learns from its mistakes</h1>
+      <p class="idea">Feel which way is uphill, take a small step the other way, and do it again, millions of times.</p>
+      <p>A neural network learns by measuring how wrong it is and nudging every one of its numbers a little in the direction that makes it less wrong. That direction is the gradient. Below, the "how wrong" is the height of a landscape: drop a ball anywhere, and watch it feel the slope and walk downhill, one step at a time. Then make the steps too small, too big, and just right.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What a gradient and gradient descent are</h2>
+      <p>The <strong>gradient</strong> of a function of several numbers is an arrow that points the steepest way uphill, and whose length says how steep it is there. <strong>Gradient descent</strong> finds a low point by stepping against that arrow, over and over.</p>
+      <ul>
+        <li><strong>The function:</strong> here f(x, y), the height of a landscape above each spot (x, y) on a map. In AI it is the <em>error</em> (the "loss") of a model, and the spot is the model's settings, its weights.</li>
+        <li><strong>The gradient ∇f</strong> ("del f", or "grad f"): the slope in the x direction and the slope in the y direction, put together as one arrow.</li>
+        <li><strong>A step:</strong> move from where you are by minus the gradient times a small number η (eta), the <em>learning rate</em>.</li>
+        <li><strong>Repeat:</strong> where the ground is steep the steps are long, where it flattens they shrink, and at the bottom the gradient is zero and you stop.</li>
+      </ul>
+      <p>On this page the landscape has two numbers, so you can see it as a map. A network such as GPT-3 does exactly the same with 175 billion numbers at once.</p>
+    </section>
+
+    <section id="idea" data-label="The idea" class="block reveal">
+      <h2>The idea on one curve</h2>
+      <p class="lead">Start with one number x and the curve f(x) = (x − 3)² ÷ 2 + 1, whose lowest point is at x = 3. You can't see the curve, only feel the slope under your feet. So: measure the slope, step the other way, by the slope times η. Each step is written out below the picture with its numbers.</p>
+      <figure class="idea-fig"><canvas id="ideaCanvas" width="900" height="400" aria-label="A curve with a ball stepping down it; each step is the slope times the learning rate"></canvas>
+        <figcaption id="ideaCap"></figcaption></figure>
+      <div class="idea-controls">
+        <label>Learning rate η <b id="eVal1">0.40</b> <input id="eta1" type="range" min="0.05" max="2.2" step="0.05" value="0.4"></label>
+        <button id="again1" class="outline">Start again</button>
+      </div>
+      <p>The rule is <code>x_new = x − η × slope</code>. Here the slope is x − 3, so each step multiplies the distance to the bottom by (1 − η): at η = 0.4 the gap shrinks to 0.6 of itself every step. On a map with two directions, the slope becomes an arrow, the gradient.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" width="800" height="800" aria-label="A map of a landscape with contour lines; a ball walks downhill in steps against the gradient"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <span class="views" aria-label="Landscape"><button id="k0" data-k="0" class="secondary">Bowl</button><button id="k1" data-k="1">Long valley</button><button id="k2" data-k="2" class="secondary">Hills</button></span>
+              <label class="rate">η <b id="eVal">0.28</b><input id="eta" type="range" min="0" max="100" step="1" value="60" aria-label="Learning rate"></label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>Where the ball is</h4>
+          <table class="tally"><tbody>
+            <tr><td>Step</td><td id="tStep"></td></tr>
+            <tr><td>Height f</td><td id="tF"></td></tr>
+            <tr><td>Gradient ∇f</td><td id="tG"></td></tr>
+            <tr><td>Steepness |∇f|</td><td id="tN"></td></tr>
+            <tr><td>Next step η·|∇f|</td><td id="tS"></td></tr>
+          </tbody></table>
+          <p class="hint-s">Tap the map to drop the ball there. The blue arrow is the gradient (uphill); the orange arrow is the step, against it. The slider sets the learning rate η.</p>
+          <div class="btns"><button id="roll" class="outline secondary">▶ Roll again</button><button id="one" class="outline secondary">One step</button></div>
+          <label class="chk"><input type="checkbox" id="arrows"> Downhill arrows everywhere</label>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Roll down the bowl.</strong> <span>The path is a straight line to the bottom, and the steps get shorter as the ground flattens, though η never changes. The slope itself shrinks.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Take giant steps.</strong> <span>On the bowl, push η past 2: every step overshoots the bottom by more than it started, and the ball flies off the map. Exactly η = 1 lands at the bottom in one step.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Walk down a long valley.</strong> <span>The arrow points mostly across the valley, not along it, so the ball zig-zags from wall to wall while it creeps along the floor. A smaller η stops the zig-zag but crawls; a bigger one flies off.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Start in the corner of the hills.</strong> <span>The ball settles in the shallow pit near it, although a deeper pit is close by. Gradient descent only knows the ground under its feet: it finds a bottom, not the lowest one.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Turn on the arrows.</strong> <span>Every downhill arrow crosses the contour lines at a right angle, and the arrows are longest where the lines crowd together, where it's steep.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>From a slope to a learning machine, step by step</h2>
+      <p class="lead">These pictures start from where you dropped the ball above, on the landscape you chose, with your learning rate.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>Measure the slope one way at a time</h3>
+          <p>Stand at the ball's starting spot and walk only east (x grows): the ground rises or falls by some amount. Divide the rise by how far you walked and you have a slope. Walk less and less far, and that slope settles on one number: ∂f/∂x, "the slope in the x direction".</p>
+          <p>Do the same walking north (y grows) to get ∂f/∂y. The two curves are the landscape cut through the ball, east–west and north–south; the triangles shrink until they sit on the tangent line.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Two slopes make one arrow</h3>
+          <p>Draw ∂f/∂x as an arrow along x, then ∂f/∂y as an arrow along y from its tip. The arrow from start to finish is the gradient ∇f = (∂f/∂x, ∂f/∂y).</p>
+          <p>It crosses the contour line through the ball (the line of equal height) at a right angle. Along the contour line the height doesn't change, so the gradient has nothing to say in that direction.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>The arrow points the steepest way up</h3>
+          <p>Face any direction u (an arrow of length 1, at angle θ). Walking that way, the ground rises by ∂f/∂x·cos θ + ∂f/∂y·sin θ per unit: that is the dot product ∇f·u, which is |∇f|·cos(angle between them).</p>
+          <p>Turn all the way round and the rise traces a wave. It is largest when u points along ∇f, zero along the contour line, and most negative straight against ∇f. So −∇f is the steepest way down, and |∇f| is how steep that is.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>One step: walk against the arrow</h3>
+          <p>The step is −η·∇f: downhill, with length η·|∇f|. The straight tangent line predicts the height will drop by η·|∇f|², the slope times the distance.</p>
+          <p>The real ground curves, so the true drop differs. For a short step the prediction is close; for a long one the ball can land beyond the bottom and partway up the other side. The picture cuts the landscape along the step and shows both.</p></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>Why the step size decides everything</h3>
+          <p>Near a bottom every landscape is a bowl that curves by k in its steepest direction and less in its gentlest. A step there multiplies your distance from the bottom in each direction by (1 − η·k). Shrinking needs that factor between −1 and 1: 0 &lt; η·k &lt; 2.</p>
+          <p>A negative factor means you overshoot to the other side each step: the zig-zag. The steep direction sets how big η may be; the gentle one, with a factor near 1, sets how slowly you creep. The bars show your distance across and along, step after step.</p></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>How a machine learns: roll down the error</h3>
+          <p>Take points and a line y = m·x + b. Its error E is the average squared miss, as on the <a href="../least-squares/">least squares page</a>. Every choice of slope m and height b is a spot on a map, and E is the height there: a landscape.</p>
+          <p>Gradient descent walks it: ∂E/∂m = −(2/n)·Σ x·r and ∂E/∂b = −(2/n)·Σ r add up each point's miss r, and every step nudges m and b against them. The line swings into place. A neural network is this with millions of weights; backpropagation is the bookkeeping that finds all their slopes at once.</p>
+          <div class="figctl"><span>Learning rate:</span><button data-lr="0" class="outline secondary">Small</button><button data-lr="1" class="outline">Good</button><button data-lr="2" class="outline secondary">Too big</button></div></div>
+        <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: f(x, y) is the height at the spot (x, y); p = (x, y) is the spot as one arrow; ∂f/∂x ("partial f by x") is the slope walking along x with y held fixed; η (eta) is the learning rate; k is how sharply the ground curves; |a| is the length of an arrow a.</p>
+      <div class="symbols">
+        <div><code class="formula">∇f = (∂f/∂x, ∂f/∂y)</code><p>In words: the gradient is the two slopes put together as one arrow (steps 1 and 2).</p></div>
+        <div><code class="formula">rise along u = ∇f · u = |∇f| · cos(angle between ∇f and u)</code><p>In words: the slope in any direction is a dot product, biggest along ∇f, zero along the contour line (step 3).</p></div>
+        <div><code class="formula">p_new = p − η · ∇f(p)</code><p>In words: one step of gradient descent: from where you are, move against the gradient, scaled by the learning rate (step 4).</p></div>
+        <div><code class="formula">distance_new = (1 − η·k) · distance, which shrinks when 0 &lt; η·k &lt; 2</code><p>In words: near a bottom, each step multiplies the distance in a direction of curvature k by the same factor; too big an η makes it grow (step 5).</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Every neural network.</strong> Chatbots, translation, speech recognition and photo search are trained by gradient descent: show examples, measure the error, nudge all the weights against its gradient, repeat. In practice the gradient is estimated from a small batch of examples each time (stochastic gradient descent) and refined by methods such as Adam.</li>
+        <li><strong>Water on a hillside.</strong> Rain runs straight down the steepest slope, across the contour lines at right angles: on a hiking map the streams cut the contour lines square, as the arrows do above.</li>
+        <li><strong>Weather maps.</strong> Air is pushed from high pressure to low along the pressure gradient, hardest where the isobars crowd together; that is why closely packed isobars mean strong wind. (The Earth's turning bends the wind, so it blows at an angle across them.)</li>
+        <li><strong>Heat.</strong> Heat flows from hot to cold down the temperature gradient, faster where the temperature changes quickly: Fourier's law of heat conduction.</li>
+        <li><strong>Fitting models in science.</strong> When a model is too tangled for a formula such as the normal equations, scientists and engineers fit it to measurements by walking down the error, as in step 6.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Three pages in 1847</h4><p>Augustin-Louis Cauchy proposed the method in a short note, "Méthode générale pour la résolution des systèmes d'équations simultanées", in the Comptes rendus of the Paris Academy of Sciences, volume 25, pages 536–538. Pierre Sarrus claimed priority in the same volume.</p></article>
+        <article><h4>Proved a century later</h4><p>Haskell Curry first studied when gradient descent works on curved, non-quadratic landscapes, in 1944. The programming language Haskell and the word "currying" are named after him too.</p></article>
+        <article><h4>Why ∇ is called nabla</h4><p>The upside-down triangle for the gradient goes back to William Rowan Hamilton. Its name, from the Greek word for a Phoenician harp of that shape, was suggested by William Robertson Smith in an 1870 letter to Peter Guthrie Tait. James Clerk Maxwell joked about it, dedicating a comic poem to Tait as "Chief Musician upon Nabla".</p></article>
+        <article><h4>The paper that taught networks</h4><p>In 1986 David Rumelhart, Geoffrey Hinton and Ronald Williams showed in <em>Nature</em> ("Learning representations by back-propagating errors") that gradient descent with backpropagation lets multi-layer networks learn useful features. Hinton shared the 2024 Nobel Prize in Physics with John Hopfield.</p></article>
+        <article><h4>Steps from noisy slopes</h4><p>In 1951 Herbert Robbins and Sutton Monro showed that you can still reach the answer when every slope you measure is noisy, if the steps shrink at the right pace. That idea grew into stochastic gradient descent, which guesses the slope from a few examples at a time.</p></article>
+        <article><h4>175 billion directions</h4><p>GPT-3 (2020) has 175 billion weights, so each of its gradients is an arrow with 175 billion numbers, one slope for every weight. Training it meant taking such steps over and over.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "The gradient points downhill." <strong>But:</strong> it points the steepest way <em>up</em>. Gradient descent steps against it, which is where the minus sign in p − η·∇f comes from.</li>
+        <li><strong>Not:</strong> "The gradient points at the bottom." <strong>But:</strong> it points straight across the contour lines. In a long valley that is mostly across the valley, which is why the ball zig-zags (Try this, 3).</li>
+        <li><strong>Not:</strong> "Gradient descent finds the lowest point." <strong>But:</strong> it finds the bottom of the pit it starts in, a <em>local</em> minimum. Where you start decides where you end (Try this, 4).</li>
+        <li><strong>Not:</strong> "A bigger learning rate is always faster." <strong>But:</strong> past η = 2 ÷ k the steps grow instead of shrinking and the ball flies off (step 5). Training often fails this way, with the error suddenly shooting up.</li>
+        <li><strong>Not:</strong> "Backpropagation is how a network learns." <strong>But:</strong> backpropagation only works out the gradient. The learning is the step against it, by gradient descent or a relative of it such as Adam.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://www.3blue1brown.com/lessons/gradient-descent" target="_blank" rel="noopener">Gradient descent, how neural networks learn</a><span>3Blue1Brown: the cost of a network and walking it downhill, with animations.</span></li>
+        <li><a href="https://distill.pub/2017/momentum/" target="_blank" rel="noopener">Why Momentum Really Works</a><span>Gabriel Goh in Distill: the (1 − η·k) factors of step 5, interactive, and how momentum speeds up the crawl.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Gradient_descent" target="_blank" rel="noopener">Gradient descent</a><span>Wikipedia: the method, Cauchy and Curry, step sizes and the zig-zag in long valleys.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Gradient" target="_blank" rel="noopener">Gradient</a><span>Wikipedia: the gradient itself, its link to the dot product and the contour lines.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
