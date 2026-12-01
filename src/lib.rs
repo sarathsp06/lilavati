@@ -13,6 +13,7 @@
 //! - `mesh`: curved surfaces drawn with flat triangles (polygon meshes), and Archimedes' polygons round a circle.
 //! - `taylor`: Taylor series: a curve near one point rebuilt from its derivatives there.
 //! - `golden`: the golden ratio: Fibonacci numbers, Vogel's sunflower, continued fractions, the Fibonacci matrix.
+//! - `lstsq`: least squares: the line whose squared misses add up least, the normal equations, the pseudoinverse.
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
 pub mod fourier;
 pub mod motion;
@@ -32,3 +33,4 @@ pub mod mesh;
 pub mod taylor;
 pub mod pythagoras;
 pub mod golden;
+pub mod lstsq;

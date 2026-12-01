@@ -1,7 +1,7 @@
 // The list of concepts, and the parts every concept page shares (docs/CONCEPT_PAGE.md): the top bar,
 // the topic and level chips, the "On this page" bar built from the sections, the Next cards, the
 // fade-in on scroll. The home page uses the same list for its cards.
-const SERIES = { name: 'Linear algebra for AI', slugs: ['dot-product', 'linear-transformations', 'determinant', 'eigenvectors', 'svd'] };
+const SERIES = { name: 'Linear algebra for AI', slugs: ['dot-product', 'linear-transformations', 'determinant', 'eigenvectors', 'svd', 'least-squares'] };
 export const CHAPTERS = [SERIES];
 export const CONCEPTS = [
   { slug: 'fourier-series', hook: 'How to draw anything with circles', tagline: 'Every shape you can trace is just circles spinning on circles.', name: 'Fourier series', status: 'live', topic: 'Waves and signals', level: 'Curious', color: '#2563eb',
@@ -16,7 +16,7 @@ export const CONCEPTS = [
     idea: 'A satellite is always falling, but moves sideways so fast that it keeps missing the Earth.',
     blurb: 'Launch a satellite, fire its engine to speed it up or slow it down, and push it past escape velocity.',
     related: ['derivatives', 'fourier-series'] },
-  // a chapter: five pages in order (series), from vectors to the SVD, after the deep learning maths outline
+  // a chapter: six pages in order (series), from vectors to the SVD and least squares, after the deep learning maths outline
   { slug: 'dot-product', hook: 'How Spotify knows two songs are alike', tagline: 'Turn things into arrows; similar things point the same way.', name: 'Vectors and the dot product', status: 'live', topic: 'Linear algebra', level: 'Starter', color: '#0d9488', series: SERIES,
     idea: 'A vector is a list of numbers and an arrow; the dot product measures how much two arrows point the same way.',
     blurb: 'Drag two arrows and watch their dot product, angle and lengths, then train a one-neuron classifier by hand.',
@@ -37,6 +37,10 @@ export const CONCEPTS = [
     idea: 'Every matrix is a turn, then a stretch along two directions, then another turn.',
     blurb: 'Take any matrix apart into three simple moves, compress a picture, and find the main direction in data (PCA).',
     related: ['eigenvectors', 'fourier-series'] },
+  { slug: 'least-squares', hook: 'How Gauss found a lost planet', tagline: 'Many measurements, no line through them all: take the one whose squared misses add up to the least.', name: 'Least squares and the pseudoinverse', status: 'live', topic: 'Linear algebra', level: 'Curious', color: '#4d7c0f', series: SERIES, previewFile: true,
+    idea: 'The best line through scattered points is the one whose misses, squared and added up, are smallest.',
+    blurb: 'Drag the points and watch the best line and its squares, try to beat it by hand, and see why the misses balance out.',
+    related: ['svd', 'dot-product'] },
   { slug: 'nash-equilibrium', title: 'Nash equilibrium', hook: 'Why the stock market is a guessing game about guesses', tagline: 'Everyone picks a number from 0 to 100. Whoever is closest to two-thirds of the average wins.', name: 'Nash equilibrium', status: 'live', topic: 'Games and decisions', level: 'Starter', color: '#be123c',
     idea: 'When everyone guesses what everyone else will guess, the group settles where nobody gains by changing alone.',
     blurb: 'Play guess two-thirds of the average against computer players or friends, and watch levels of thinking lead to the equilibrium.',

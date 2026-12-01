@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Gauss found a lost planet · Least squares and the pseudoinverse · Lilavati</title>
+  <meta name="description" content="Drag points and watch the best line through them: the one whose misses, squared and added up, are smallest. Try to beat it by hand, see why the misses balance out, and meet the pseudoinverse.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/least-squares/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="How Gauss found a lost planet · Least squares and the pseudoinverse">
+  <meta property="og:description" content="Drag points and watch the best line through them: the one whose misses, squared and added up, are smallest. Try to beat it by hand, see why the misses balance out, and meet the pseudoinverse.">
+  <meta property="og:url" content="https://lilavati.pages.dev/least-squares/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/least-squares.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How Gauss found a lost planet: Many measurements, no line through them all: take the one whose squared misses add up to the least.">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How Gauss found a lost planet · Least squares and the pseudoinverse">
+  <meta name="twitter:description" content="Drag points and watch the best line through them: the one whose misses, squared and added up, are smallest. Try to beat it by hand, see why the misses balance out, and meet the pseudoinverse.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/least-squares.png">
+  <meta name="twitter:image:alt" content="How Gauss found a lost planet: Many measurements, no line through them all: take the one whose squared misses add up to the least.">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="least-squares">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>How Gauss found a lost planet</h1>
+      <p class="idea">Many measurements, no line through them all: take the one whose squared misses add up to the least.</p>
+      <p>Measurements never line up perfectly, so no line passes through all of them. Least squares picks the line that misses them least, counting each miss as a square. Below you can drag the points and watch the best line follow, draw the squares it is keeping small, and try to beat it with a line of your own. You won't.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What least squares is</h2>
+      <p><strong>Least squares</strong> is the rule for choosing the best answer when you have more measurements than unknowns and they don't quite agree: choose the answer whose misses, squared and added up, are as small as possible.</p>
+      <ul>
+        <li><strong>The miss:</strong> for each point, how far it is above or below the line, measured straight up and down.</li>
+        <li><strong>The squares:</strong> each miss times itself, drawn as a real square. Big misses cost far more than small ones.</li>
+        <li><strong>The best line:</strong> the one line whose squares add up to the least. There is exactly one, and a formula finds it without any searching: the <em>normal equations</em>.</li>
+        <li><strong>The pseudoinverse:</strong> written as matrices, the points are an equation A·c = y with no exact solution. The pseudoinverse A⁺ turns the y's straight into the best c, even when an ordinary inverse doesn't exist.</li>
+      </ul>
+      <p>In 1801 Carl Friedrich Gauss used this to work out the orbit of Ceres from a few weeks of slightly wrong sightings, and astronomers found it again where he said it would be. Here the measurements are dots you can drag, and the answer is a straight line (or a curve).</p>
+    </section>
+
+    <section id="idea" data-label="The idea" class="block reveal">
+      <h2>The idea with one number</h2>
+      <p class="lead">Five people measure the same table and get 182, 185, 181, 186 and 184 cm. What is the best single guess? Slide the guess c: each measurement's miss is drawn as a square, and the bar adds the squares up. The total is smallest at one guess, and that guess is the average.</p>
+      <figure class="idea-fig"><canvas id="ideaCanvas" width="900" height="420" aria-label="Five measurements on a line, a guess, the squares of their misses and the total of those squares as a curve"></canvas>
+        <figcaption id="ideaCap"></figcaption></figure>
+      <div class="idea-controls">
+        <label>Guess c <b id="cVal">180.0</b> cm <input id="cGuess" type="range" min="178" max="189" step="0.1" value="179"></label>
+        <button id="cBest" class="outline">Find the least total</button>
+      </div>
+      <p>Written out: <code>(182 − c)² + (185 − c)² + (181 − c)² + (186 − c)² + (184 − c)²</code> is smallest at <code>c = (182 + 185 + 181 + 186 + 184) ÷ 5 = 183.6</code>. Now let the guess be a line instead of one number, and the measurements be points.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" width="800" height="600" aria-label="Points, the best line through them and the squares of their misses"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <span class="views" aria-label="Fit"><button id="deg1" data-deg="1">Line</button><button id="deg2" data-deg="2" class="secondary">Curve</button></span>
+              <label class="chk"><input type="checkbox" id="squares" checked> Squares</label>
+              <label class="chk"><input type="checkbox" id="mine"> Your line</label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>The numbers</h4>
+          <table class="tally"><tbody>
+            <tr><td>Best fit</td><td id="tFit"></td></tr>
+            <tr><td>Its squares add to</td><td id="tSse"></td></tr>
+            <tr id="rowMine"><td>Your line's squares</td><td id="tMine"></td></tr>
+            <tr><td>The misses add to</td><td id="tSum"></td></tr>
+          </tbody></table>
+          <p class="hint-s">Drag a point to move it; tap an empty spot to add one; drag a point out of the box to remove it. With <em>Your line</em> on, drag its two round ends.</p>
+          <div class="btns"><button id="wobble" class="outline secondary">▶ Wobble the line</button><button id="fresh" class="outline secondary">New points</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Try to beat it.</strong> <span>Turn on your own line and drag its ends. However you place it, its squares add up to more than the best line's. Get close and you'll find you have copied it.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Pull one point far away.</strong> <span>A miss twice as big costs four times as much, so one wild point drags the whole line towards itself. That is the price of squares.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Put the points on a straight line.</strong> <span>Now a line passes through all of them: every miss is 0, there are no squares, and least squares finds that exact line.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Points on a curve, fitted with a line.</strong> <span>The best line still exists, but its misses follow a pattern: above at the ends, below in the middle. Switch to <em>Curve</em> and the squares nearly vanish.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Lift every point by 1.</strong> <span>The line lifts by exactly 1 and keeps its slope. The best line depends on the heights in the simplest way there is, by adding them up with fixed weights: that is the pseudoinverse (step 6).</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>From scattered points to the best line, step by step</h2>
+      <p class="lead">These pictures use the points you set up above, fitted with a straight line.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>Every miss becomes a square</h3>
+          <p>Take a line. Each point is some distance above or below it: its miss, r (for "residual", what is left over). A point above has a positive miss, one below a negative one.</p>
+          <p>Square each miss and you get an area, always positive, so misses above and below can't cancel. The squares slide over to the bar one at a time; the height of the stack is the total the best line makes as small as possible.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Tilt the line and the total traces a bowl</h3>
+          <p>Turn the line to a different slope m (for each slope, lift it to its best height). The squares change, and so does their total. Plot the total against the slope and you get a bowl: a parabola.</p>
+          <p>A bowl has exactly one lowest point, and there the curve is flat: its slope is zero. That flat bottom is the best line. No searching is needed; we only need to say where the bowl is flat.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>At the bottom, the misses balance</h3>
+          <p>Lift the line a little and every miss shrinks by the same amount; the total stays put only if the misses add to zero. Turn it a little and each miss changes in proportion to its x; the total stays put only if the misses times their x's add to zero.</p>
+          <p>The two gauges add these up for the best line, point by point: Σ r = 0 and Σ x·r = 0. (Σ, sigma, means "add up".) These two balances are the whole condition. In matrix language they say Aᵀ·r = 0: the misses are at right angles to the columns of A.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>Two equations, one crossing</h3>
+          <p>Write the misses as rᵢ = yᵢ − (b + m·xᵢ), where b is the line's height at x = 0, and put them into the two balances. You get two ordinary equations for b and m, the <em>normal equations</em>, made of five sums of your points.</p>
+          <p>Each equation is a straight line of possible (m, b) pairs. Where the two lines cross is the one pair that satisfies both: the best line. The picture works them out from your points and draws the crossing.</p></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>The best fit is a shadow</h3>
+          <p>Look from the side of the data. Take only two of your points and fit a line through the corner, y = m·x. The two heights make one arrow y = (y₁, y₂), and the two x's make another, x = (x₁, x₂). Every line gives a guess m·x somewhere along the x arrow.</p>
+          <p>The miss is the gap from the guess to y. It is shortest when it stands at right angles to the x arrow: the guess is y's shadow on that line, and m = (x·y) ÷ (x·x), with the dot product. With more points the arrows live in more dimensions, but the picture is the same.</p>
+          <div class="figctl"><button id="pickPts" class="outline">Use the next two points</button></div></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>The pseudoinverse: each point's vote</h3>
+          <p>Solving the normal equations once and for all gives a fixed weight for every point. The slope is each height times its weight, added up: points left of the middle count negatively, points to the right positively, and points far from the middle count most.</p>
+          <p>Those weights are a row of the pseudoinverse A⁺ = (AᵀA)⁻¹·Aᵀ. The bars show each point's weight; then each weight times its height drops into the total, which lands exactly on the best slope.</p></div>
+        <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: there are n points (xᵢ, yᵢ), where i counts the points 1, 2, … n. The line is y = b + m·x (b the height where x = 0, m the slope). <strong>A</strong> is the table with one row [1, xᵢ] per point, <strong>c</strong> = (b, m) the unknowns, <strong>y</strong> the list of heights, and <strong>r</strong> = y − A·c the misses. Aᵀ ("A transposed") is A with rows and columns swapped.</p>
+      <div class="symbols">
+        <div><code class="formula">E(b, m) = Σ (yᵢ − b − m·xᵢ)²</code><p>In words: the total of the squared misses of the line with height b and slope m. Least squares makes it as small as it can be.</p></div>
+        <div><code class="formula">Σ rᵢ = 0 and Σ xᵢ·rᵢ = 0, that is Aᵀ·r = 0</code><p>In words: at the best line the misses add to zero, and so do the misses times their x's (step 3).</p></div>
+        <div><code class="formula">n·b + (Σ xᵢ)·m = Σ yᵢ<br>(Σ xᵢ)·b + (Σ xᵢ·xᵢ)·m = Σ xᵢ·yᵢ, that is AᵀA·c = Aᵀ·y</code><p>In words: the normal equations, two equations whose crossing is the best b and m (step 4).</p></div>
+        <div><code class="formula">c = A⁺·y,  A⁺ = (AᵀA)⁻¹·Aᵀ</code><p>In words: the pseudoinverse turns the heights straight into the best line. When AᵀA has no inverse, A⁺ still exists (from the SVD) and picks the smallest c among the best ones.</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Trend lines.</strong> The trend line in a spreadsheet chart, and functions such as SLOPE and LINEST, are least-squares fits. So are the "per decade" trends in climate and economics reports.</li>
+        <li><strong>Your phone's position.</strong> A GPS receiver hears four or more satellites, and their distances never agree exactly. Working out where you are is a least-squares problem, solved over and over as you move.</li>
+        <li><strong>Training AI.</strong> Linear regression is least squares, and "mean squared error", the most common way to score a neural network's guesses of numbers, is the same total of squares divided by n.</li>
+        <li><strong>Science labs.</strong> Whenever a physics or chemistry experiment fits a straight line through measurements to read off a constant, from a spring's stiffness to a reaction rate, the line is a least-squares fit.</li>
+        <li><strong>Astronomy, still.</strong> The orbits of asteroids and comets, including whether one might hit the Earth, are worked out by least-squares fits to thousands of telescope sightings, as Gauss did for Ceres.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>The lost planet</h4><p>Giuseppe Piazzi spotted Ceres on 1 January 1801 and saw it 24 times, the last on 11 February, before it vanished into the Sun's glare. Gauss, then 24, predicted where it would come back, and on 31 December 1801 Franz von Zach and Heinrich Olbers found it close to his position.</p></article>
+        <article><h4>Who was first?</h4><p>Adrien-Marie Legendre published the method first, in 1805, in <em>Nouvelles méthodes pour la détermination des orbites des comètes</em>. In 1809 Gauss wrote that he had used it since 1795, and the two argued over it for years.</p></article>
+        <article><h4>A third inventor</h4><p>In 1808 the American Robert Adrain published least squares too, independently of both of them.</p></article>
+        <article><h4>Why "regression"?</h4><p>Francis Galton used the word in 1885 for heights: children of very tall parents tend to be tall, but closer to the average, they "regress" towards it. The word stuck to line fitting in general.</p></article>
+        <article><h4>Three discoveries of the pseudoinverse</h4><p>E. H. Moore described the pseudoinverse in 1920, Arne Bjerhammar in 1951 and Roger Penrose in 1955. Penrose later shared the 2020 Nobel Prize in Physics for his work on black holes.</p></article>
+        <article><h4>Why squares are the best</h4><p>In 1822 Gauss proved that when the errors average out to zero, are equally spread and don't depend on each other, least squares is the most precise of all fits that are a weighted sum of the measurements and right on average. An extended version is today called the Gauss–Markov theorem.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "A miss is the shortest distance from the point to the line." <strong>But:</strong> least squares measures straight up and down, the error in y. Measuring at right angles to the line is a different fit (total least squares), the main direction of the <a href="../svd/">SVD page</a>.</li>
+        <li><strong>Not:</strong> "Squaring is just a way to get rid of minus signs." <strong>But:</strong> so would taking the size of each miss. Squares are chosen because the best answer is then a simple formula (the average, the normal equations), and the most likely one when errors follow a bell curve. Minimising the plain sizes gives the median instead.</li>
+        <li><strong>Not:</strong> "The best line means a line is right." <strong>But:</strong> least squares finds the best line even through points on a curve. Look at the misses: if they follow a pattern, the shape is wrong (Try this, 4).</li>
+        <li><strong>Not:</strong> "One odd point hardly matters." <strong>But:</strong> because misses are squared, a single far-off point can tilt the whole line. Check for outliers before trusting a fit.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://en.wikipedia.org/wiki/Least_squares" target="_blank" rel="noopener">Least squares</a><span>Wikipedia: the method, Gauss and Ceres, Legendre, and the Gauss–Markov theorem.</span></li>
+        <li><a href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-16-projection-matrices-and-least-squares/" target="_blank" rel="noopener">MIT 18.06, Lecture 16: Projection matrices and least squares</a><span>Gilbert Strang's lecture: least squares as a shadow (a projection).</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Moore%E2%80%93Penrose_inverse" target="_blank" rel="noopener">Moore–Penrose inverse</a><span>Wikipedia: the pseudoinverse, how the SVD builds it, and its smallest-solution property.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)" target="_blank" rel="noopener">Ceres (dwarf planet)</a><span>Wikipedia: its discovery, loss and recovery in 1801.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
