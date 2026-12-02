@@ -8,12 +8,12 @@ await init();
 const $ = id => document.getElementById(id);
 const P = new Plane($('plane'), 4);
 const PRESETS = [...MATRICES, ['Fibonacci rabbits', [1, 1, 1, 0]]];
-let v = [2, 0.6], trail = [];
+let v = [1.5, -0.3], trail = [];   // short enough that Av stays inside the picture, with its label
 const st = matrixToy(P, { presets: PRESETS, start: 7, change: s => { draw(s); } });
 P.handle(() => v, (x, y) => { v = [x, y]; trail = []; draw(st); });
-const unit2 = (x, y, r = 2) => { const n = Math.hypot(x, y) || 1; return [x * r / n, y * r / n]; };
+const unit2 = (x, y, r = 1.5) => { const n = Math.hypot(x, y) || 1; return [x * r / n, y * r / n]; };
 $('again').addEventListener('click', () => { trail.push(v); if (trail.length > 12) trail.shift(); v = unit2(...apply(st.m, ...v)); draw(st); });
-$('restart').addEventListener('click', () => { v = [2, 0.6]; trail = []; draw(st); });
+$('restart').addEventListener('click', () => { v = [1.5, -0.3]; trail = []; draw(st); });
 const angleBetween = (a, b) => { let d = Math.atan2(b[1], b[0]) - Math.atan2(a[1], a[0]); while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 function eigenText(e) {
   if (e.length === 2) return `Eigenvalues are complex (${fmt(e[0])} ± ${fmt(e[1])}i): <b>every direction gets turned</b>.`;
@@ -39,7 +39,7 @@ function draw(s) {
   const turn = angleBetween(v, Av), on = Math.min(Math.abs(turn), Math.PI - Math.abs(turn)) < 0.02 && Math.hypot(...Av) > 1e-6;
   const ratio = Math.hypot(...Av) / (Math.hypot(...v) || 1) * (Math.abs(turn) > Math.PI / 2 ? -1 : 1);
   $('say').innerHTML = eigenText(e) + ' ' + (on ? `<b style="color:#7e22ce">v is on its own line: Av = ${fmt(ratio)} × v.</b>` : `v gets turned by ${Math.round(Math.abs(turn) * 180 / Math.PI)}°.`);
-  $('againSay').textContent = trail.length ? `Applied ${trail.length} time${trail.length > 1 ? 's' : ''}. ${e.length === 6 ? `Angle to the λ₁ line: ${Math.round(Math.abs(Math.asin(Math.max(-1, Math.min(1, (v[0] * e[3] - v[1] * e[2]) / Math.hypot(...v))))) * 180 / Math.PI)}°.` : 'With no real eigenvectors it just keeps turning.'}` : 'Each press replaces v by Av, scaled back to length 2 so it stays on screen.';
+  $('againSay').textContent = trail.length ? `Applied ${trail.length} time${trail.length > 1 ? 's' : ''}. ${e.length === 6 ? `Angle to the λ₁ line: ${Math.round(Math.abs(Math.asin(Math.max(-1, Math.min(1, (v[0] * e[3] - v[1] * e[2]) / Math.hypot(...v))))) * 180 / Math.PI)}°.` : 'With no real eigenvectors it just keeps turning.'}` : 'Each press replaces v by Av, scaled back to length 1.5 so it stays on screen.';
   explain(s.m, e);
 }
 
@@ -53,9 +53,15 @@ function explain(m, e) {
     p.done(); $('cap2').innerHTML = e.length === 6 ? 'The eigenvector lines of your matrix: v (light) and Av (dark) stay on the same line.' : 'Your matrix turns every direction: no real eigenvector lines. Try another matrix.'; }
   { const cv = clearFig('ex3'), c = cv.getContext('2d'), W = cv.width, H = cv.height, X = v => 40 + (W - 80) * (v + 3) / 6, y = H / 2;
     const zones = [[-3, -1, 'flips and grows', '#fee2e2'], [-1, 0, 'flips and shrinks', '#ffedd5'], [0, 1, 'shrinks', '#e0f2fe'], [1, 3, 'grows', '#dcfce7']];
-    for (const [a, b, t, col] of zones) { c.fillStyle = col; c.fillRect(X(a), y - 50, X(b) - X(a), 100); c.fillStyle = '#555'; c.font = '16px system-ui'; c.fillText(t, X(a) + 8, y - 30); }
+    // each zone's name wraps onto as many lines as its band needs (on phones the text is bigger than the band is wide)
+    for (const [a, b, t, col] of zones) {
+      c.fillStyle = col; c.fillRect(X(a), y - 76, X(b) - X(a), 126); c.fillStyle = '#555'; c.font = '16px system-ui';
+      const lh = 1.15 * parseFloat(/([\d.]+)px/.exec(c.font)[1]), lines = [];
+      for (const word of t.split(' ')) { const last = lines.length && `${lines[lines.length - 1]} ${word}`; if (last && c.measureText(last).width < X(b) - X(a) - 12) lines[lines.length - 1] = last; else lines.push(word); }
+      lines.forEach((l, k) => c.fillText(l, X(a) + 6, y - 56 + k * lh));
+    }
     c.strokeStyle = '#333'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(-3), y); c.lineTo(X(3), y); c.stroke();
-    c.font = '15px system-ui'; c.fillStyle = '#333'; for (let k = -3; k <= 3; k++) { c.fillRect(X(k) - 1, y - 6, 2, 12); c.fillText(k, X(k) - 4, y + 26); }
+    c.font = '15px system-ui'; c.fillStyle = '#333'; for (let k = -3; k <= 3; k++) { c.fillRect(X(k) - 1, y - 6, 2, 12); c.fillText(String(k).replace('-', '−'), X(k) - 4, y + 26); }
     if (e.length === 6) [[e[0], 'λ₁'], [e[1], 'λ₂']].forEach(([l, n], k) => { const x = X(Math.max(-3, Math.min(3, l))); c.fillStyle = '#7e22ce'; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); c.font = '600 18px system-ui'; c.fillText(`${n} = ${fmt(l)}`, x - 30, y + 60 + 22 * k); });
     else { c.fillStyle = '#7e22ce'; c.font = '600 18px system-ui'; c.fillText(`complex: ${fmt(e[0])} ± ${fmt(e[1])}i, no point on this line`, 50, y + 70); } }
   { const cv = clearFig('ex4'), c = cv.getContext('2d'), W = cv.width, H = cv.height, tr = m[0] + m[3], d = det2(...m), f = l => l * l - tr * l + d;
@@ -77,7 +83,7 @@ function explain(m, e) {
     } else { p.clear().title('no second eigen direction'); q.clear(); $('cap6').textContent = 'Your matrix has no two separate eigen directions (a turn or a shear), so it can\'t be written as a pure stretch. Try "Symmetric".'; } }
 }
 
-const TRY = [() => { st.set([2, 0, 0, 0.5], 4); v = [2.5, 0]; trail = []; draw(st); }, () => st.set([0, -1, 1, 0], 1), () => { st.set([2, 1, 1, 2], 7); v = [2, -0.8]; trail = []; let k = 0; const id = setInterval(() => { $('again').click(); if (++k >= 5) clearInterval(id); }, 450); },
+const TRY = [() => { st.set([2, 0, 0, 0.5], 4); v = [1.5, 0]; trail = []; draw(st); }, () => st.set([0, -1, 1, 0], 1), () => { st.set([2, 1, 1, 2], 7); v = [2, -0.8]; trail = []; let k = 0; const id = setInterval(() => { $('again').click(); if (++k >= 5) clearInterval(id); }, 450); },
   () => { st.set([1, 1, 1, 0], PRESETS.length - 1); v = [0.4, 2]; trail = []; let k = 0; const id = setInterval(() => { $('again').click(); if (++k >= 8) clearInterval(id); }, 450); }];
 for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', () => { TRY[+b.dataset.try](); $('play').scrollIntoView({ behavior: 'smooth' }); });
 st.update();
