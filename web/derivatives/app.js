@@ -179,7 +179,7 @@ function explainAnim(sec) {
     c.font = '14px system-ui'; c.fillStyle = '#333'; c.fillText(`t = ${tt.toFixed(1)} s   slope = acceleration = ${m.toFixed(2)} m/s²`, 44, 22); }
   { const [c, w, h] = fig('ex4'), { X, Y } = axes(c, w, h, cur.v, INFO.v.col);
     const n = [4, 8, 16, 32, 64, 128][Math.floor(sec / 1.5) % 6], bw = T / n; let sum = 0;
-    for (let i = 0; i < n; i++) { const v = valAt(cur.v, (i + 0.5) * bw); sum += v * bw;
+    for (let i = 0; i < n; i++) { const v = valAt(cur.v, i * bw); sum += v * bw;   // height at the left edge, as in the idea figure
       c.fillStyle = v >= 0 ? 'rgba(29,78,216,.22)' : 'rgba(220,38,38,.22)'; c.strokeStyle = 'rgba(29,78,216,.5)'; c.lineWidth = 1;
       c.fillRect(X(i * bw), Math.min(Y(0), Y(v)), X(bw) - X(0), Math.abs(Y(v) - Y(0))); c.strokeRect(X(i * bw), Math.min(Y(0), Y(v)), X(bw) - X(0), Math.abs(Y(v) - Y(0))); }
     c.font = '14px system-ui'; c.fillStyle = '#333';
