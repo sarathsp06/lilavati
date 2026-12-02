@@ -415,15 +415,21 @@ function ex4(sec) {
   g.restore();
   // the step along the ground
   arrow(g, q.X(0), q.Y(q.lo) - 14 * z, q.X(Ls), q.Y(q.lo) - 14 * z, ORANGE, 3, z);
-  tag(g, `step length η·|∇f| = ${fmt(eta)} × ${fmt(n)} = ${fmt(Ls)}`, q.X(Ls / 2), q.Y(q.lo) - 22 * z, ORANGE, 12, z, 'center');
+  // its label goes under the picture: the predicted drop lands at the bottom, right where the arrow is
+  tag(g, `step length η·|∇f| = ${fmt(eta)} × ${fmt(n)} = ${fmt(Ls)}`, L, q.Y(q.lo) + 18 * z, ORANGE, 12, z);
   if (t > 2.6) {
-    const bx = q.X(Ls) + 10 * z;
+    // the drop labels sit beside their dots, on the side with room, clear of the ball
+    const beside = str => { g.font = `600 ${Math.round(12 * z)}px system-ui`; const right = q.X(Ls) + 14 * z + g.measureText(str).width > L + W;
+      return [right ? q.X(Ls) - 14 * z : q.X(Ls) + 14 * z, right ? 'right' : 'left']; };
+    const sp = `predicted drop η·|∇f|² = ${fmt(f0 - pred)}`, sr = `real drop = ${fmt(f0 - real)}`, [xp, ap] = beside(sp), [xr, ar] = beside(sr);
     g.strokeStyle = BLUE; g.lineWidth = 2; g.beginPath(); g.moveTo(q.X(Ls) - 6 * z, q.Y(f0)); g.lineTo(q.X(Ls) + 6 * z, q.Y(f0)); g.stroke();
     g.setLineDash([3, 3]); g.strokeStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.moveTo(q.X(0), q.Y(f0)); g.lineTo(q.X(Ls), q.Y(f0)); g.stroke(); g.setLineDash([]);
     dot(g, q.X(Ls), q.Y(pred), z, BLUE, '#fff', 5);
     dot(g, q.X(Ls), q.Y(real), z, ORANGE, '#fff', 6);
-    tag(g, `predicted drop η·|∇f|² = ${fmt(f0 - pred)}`, bx, q.Y(pred) + 4 * z, BLUE, 12, z, bx > L + W - 150 * z ? 'right' : 'left');
-    tag(g, `real drop = ${fmt(f0 - real)}`, bx, q.Y(real) + (Math.abs(q.Y(real) - q.Y(pred)) < 18 * z ? 20 : 4) * z, ORANGE, 12, z, bx > L + W - 150 * z ? 'right' : 'left');
+    // the predicted one just above its dot (below it runs the step arrow); the real one by its dot, or above the other if they meet
+    const yp = q.Y(pred) - 8 * z, yr = Math.abs(q.Y(real) + 5 * z - yp) < 18 * z ? yp - 18 * z : q.Y(real) + 5 * z;
+    tag(g, sp, xp, yp, BLUE, 12, z, ap);
+    tag(g, sr, xr, yr, ORANGE, 12, z, ar);
   }
   const sb = Ls * u;
   ball(g, q.X(sb), q.Y(fn(sb)), z, 7);

@@ -262,9 +262,9 @@ function worlds(id, capId, sec, kn) {
   }
   text(g2, 'car behind door …', x0, y0 + S + 38, '#555', '13px system-ui');
   // the two survivors: first at their real size (each piece of a column 1/n wide), then blown up to share the whole bar
-  const [a, b] = Array.from(surviving_worlds(n, kn)), BX = 400, BW = 90, pw = Math.max(cw, 4), base = y0 + S;
+  const [a, b] = Array.from(surviving_worlds(n, kn)), BX = 360, BW = 90, pw = Math.max(cw, 4), base = y0 + S;
   const real = v => v * S * S / cw, lerp = (p, q) => p + (q - p) * grow;
-  const pieces = [[a, ST, BX, real(a), base - S * (a + b > 0 ? 1 : 0)], [b, SW, BX + pw + 70, real(b), base - S * b / (a + b)]];
+  const pieces = [[a, ST, BX, real(a), base - S * (a + b > 0 ? 1 : 0)], [b, SW, BX + pw + 20, real(b), base - S * b / (a + b)]];
   if (fade > 0.3) {
     g2.globalAlpha = clamp((fade - 0.3) / 0.5);
     const den = x => (Math.abs(x * n * (n - 1) - 1) < 1e-9 ? `1/${n * (n - 1)}` : `1/${n}`);

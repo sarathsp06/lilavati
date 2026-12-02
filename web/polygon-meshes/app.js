@@ -276,12 +276,15 @@ function ex4(sec) {
   if (ph >= 0.25) { g.strokeStyle = TEAL; g.lineWidth = 4; g.beginPath(); g.moveTo(f.X(pL[0]), f.Y(pL[1])); g.lineTo(f.X(pM[0]), f.Y(pM[1])); g.lineTo(f.X(pR[0]), f.Y(pR[1])); g.stroke(); }
   for (const p of ph >= 0.25 ? [pL, pM, pR] : [pL, pR]) { g.fillStyle = INK; g.beginPath(); g.arc(f.X(p[0]), f.Y(p[1]), 5, 0, 7); g.fill(); }
   // the gap of the one chord, then of the two halves
+  // (labels sit clear of the lines: the chord's under it, the halves' above the circle, as low as the circle allows)
   arrow(g, f.X(0), f.Y(c0), f.X(0), f.Y(1) + 2, RED, 2, 8);
-  tag(g, `gap = 1 − cos(${fmt(deg(th / 2), 2)}°) = ${fmt(g1)}`, f.X(0) + 10, (f.Y(1) + f.Y(c0)) / 2 + 5, RED, 13, z);
+  tag(g, `gap = 1 − cos(${fmt(deg(th / 2), 2)}°) = ${fmt(g1)}`, f.X(0), f.Y(c0) + 20 * z, RED, 13, z, 'center');
   if (ph >= 0.5) {
     const q = th / 4, xm = Math.sin(q), ym = (c0 + 1) / 2, yc = Math.cos(q);   // middle of the right half and the circle above it
     arrow(g, f.X(xm), f.Y(ym), f.X(xm), f.Y(yc) + 2, TEAL, 2, 7);
-    tag(g, `gap = 1 − cos(${fmt(deg(th / 4), 2)}°) = ${fmt(g2)}`, f.X(xm) + 10, f.Y(yc) - 6, TEAL, 13, z);
+    const s2 = `gap = 1 − cos(${fmt(deg(th / 4), 2)}°) = ${fmt(g2)}`; g.font = `600 ${Math.round(13 * z)}px system-ui`;
+    const x2 = Math.min(f.X(xm) + 10, w - 6 - g.measureText(s2).width), u = Math.max(0, (x2 - f.X(0)) / f.sx);   // the circle is highest at the label's left end
+    tag(g, s2, x2, Math.min(f.Y(yc), f.Y(Math.sqrt(Math.max(0, 1 - u * u)))) - 8 * z, TEAL, 13, z);
   }
   tag(g, `your ${big(m[0])} triangles: an edge spans θ = ${fmt(deg(th), 2)}° of the ball`, 12, 22 * z, INK, 13, z);
   tag(g, ph < 0.25 ? 'one edge: a straight chord under the circle' : ph < 0.5 ? 'cut the triangles into four: a new corner rises onto the circle' : `two chords of θ/2: the gap is ${(g1 / g2).toFixed(2)} times smaller`, 12, 44 * z, ph < 0.5 ? INK2 : TEAL, 13, z);
@@ -311,12 +314,12 @@ function ex5(sec) {
     color: [214, 211, 205], faceColor: i => (rank5[i] < k ? SHAPES[shape].color : rank5[i] === k ? [250, 204, 21] : null) });
   let sum = 0; for (let r = 0; r < k; r++) sum += areas5[order5[r]];
   // the bar: the running total against the true area
-  const bx = w - 70 * z, bt = 80 * z, bb = h - 24 * z, top = Math.max(ex, sum) * 1.05, BY = v2 => bb - (bb - bt) * v2 / top;
+  const bx = w - 90 * z, bt = 80 * z, bb = h - 24 * z, top = Math.max(ex, sum) * 1.05, BY = v2 => bb - (bb - bt) * v2 / top;
   g.fillStyle = rgb(SHAPES[shape].color); g.fillRect(bx, BY(sum), 30 * z, bb - BY(sum));
   g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(bx, bt, 30 * z, bb - bt);
-  g.strokeStyle = INK; g.setLineDash([5, 4]); g.lineWidth = 2; g.beginPath(); g.moveTo(bx - 10, BY(ex)); g.lineTo(bx + 40 * z, BY(ex)); g.stroke(); g.setLineDash([]);
-  text(g, 'true', bx - 12, BY(ex) - 6, INK, 12, z, 600, 'right'); text(g, fmt(ex), bx - 12, BY(ex) + 12 * z, INK, 12, z, 600, 'right');
-  text(g, fmt(sum), bx + 15 * z, BY(sum) - 6, INK, 12, z, 700, 'center');
+  g.strokeStyle = INK; g.setLineDash([5, 4]); g.lineWidth = 2; g.beginPath(); g.moveTo(bx - 10, BY(ex)); g.lineTo(bx + 30 * z, BY(ex)); g.stroke(); g.setLineDash([]);
+  text(g, 'true', bx - 12, BY(ex) - 6, INK, 12, z, 600, 'right'); text(g, fmt(ex), bx - 12, BY(ex) + 16 * z, INK, 12, z, 600, 'right');
+  text(g, fmt(sum), bx + 36 * z, BY(sum) + 5 * z, INK, 12, z, 700);   // the total on the right, the true area on the left, so both read when they meet
   if (k < T) tag(g, `triangle ${k + 1} of ${big(T)} (yellow): ½ × |AB × AC| = ${fmt(areas5[cur])}`, 12, 22 * z, '#a16207', 13, z);
   else tag(g, `all ${big(T)} triangles: ${fmt(sum)}, ${pct((ex - sum) / ex * 100)} short of the true ${fmt(ex)}`, 12, 22 * z, INK, 13, z);
   tag(g, `total so far: ${fmt(sum)}`, 12, 44 * z, INK2, 13, z);

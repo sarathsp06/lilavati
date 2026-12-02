@@ -132,7 +132,18 @@ function explain() {
     const cs = cosine(F(...a), F(...b)), t = Math.atan2(b[1], b[0]); p.arrow(3.6 * Math.cos(t), 3.6 * Math.sin(t), COL.w, { width: 4, label: `b: ${fmt(cs)}` }); }
   { const p = fig('ex5'); p.grid(undefined, 'rgba(0,0,0,.06)').axes();
     const cat = F(3, 1.2);
-    for (const [wd, x, y] of WORDS) { p.arrow(x, y, wd === 'cat' ? COL.v : 'rgba(79,70,229,.6)', { width: 2.5, head: 10 }); p.label(`${wd} ${wd === 'cat' ? '' : fmt(cosine(cat, F(x, y)))}`, x, y, wd === 'cat' ? '#b45309' : '#3730a3', 19); } }
+    for (const [wd, x, y] of WORDS) p.arrow(x, y, wd === 'cat' ? COL.v : 'rgba(79,70,229,.6)', { width: 2.5, head: 10 });
+    // labels at 19 px (fig.js keeps them readable on phones; the crowded top has no room for bigger ones) go right of the tip,
+    // kept on the canvas as fig.js would; one that would cover a label already placed tries left of it, then lines further up or down
+    const c = p.c, boxes = []; c.font = "600 19px system-ui"; c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.85)';
+    const h = 1.1 * parseFloat(/([\d.]+)px/.exec(c.font)[1]);
+    for (const [wd, x, y] of WORDS) {
+      const str = `${wd} ${wd === 'cat' ? '' : fmt(cosine(cat, F(x, y)))}`, [px, py] = p.P(x, y), w = c.measureText(str).width, tries = [];
+      for (const k of [0, -1, 1, -2, 2, 3]) for (const dx of [8, -8 - w]) tries.push([Math.max(3, Math.min(p.cv.width - 3 - w, px + dx)), py - 8 + k * h]);
+      const free = ([l, b]) => b - h >= 0 && b <= p.cv.height && boxes.every(([L, B, W]) => l + w < L || l > L + W || b < B - h || b - h > B);
+      const [l, b] = tries.find(free) || tries[0]; boxes.push([l, b, w]);
+      c.fillStyle = wd === 'cat' ? '#b45309' : '#3730a3'; c.textAlign = 'left'; c.strokeText(str, l, b); c.fillText(str, l, b);
+    } }
   { const p = fig('ex6'); neuronShade(p, w, bias, 0.14); p.axes('rgba(0,0,0,.25)'); points(p); p.arrow(w[0], w[1], COL.w, { label: 'w' });
     $('cap6').textContent = `The neuron from above: w = ${vec(w[0], w[1], 1)}, b = ${fmt(bias, 1)}. Blue side: yes. ${correct()} of ${pts.length} points sorted right. Switch the toy to "A neuron" to change it.`; }
 }

@@ -49,7 +49,7 @@ function explain(m) {
   { const B = [0, -1, 1, 0], [p, q, r] = panels('ex4', 3, 3.6);
     const ba = mul2(...B, ...m), ab = mul2(...m, ...B);
     for (const [pl, mm, t] of [[p, I2, 'start'], [q, ba, 'A, then turn: BA'], [r, ab, 'turn, then A: AB']]) { pl.clip().clear().grid(mm, 'rgba(37,99,235,.25)').axes().poly(FLAG, mm, 'rgba(245,158,11,.3)', '#b45309'); pl.done().title(t); }
-    $('cap4').textContent = `BA = [[${ba.map(x => fmt(x, 1)).join(', ')}]] but AB = [[${ab.map(x => fmt(x, 1)).join(', ')}]]${ab.every((x, k) => Math.abs(x - ba[k]) < 1e-9) ? ': these happen to be equal for your A' : ': different'}.`.replace(/\[\[(.*?), (.*?), (.*?), (.*?)\]\]/g, '[[$1, $2], [$3, $4]]'); }
+    $('cap4').textContent = `BA = [[${[...ba].map(x => fmt(x, 1)).join(', ')}]] but AB = [[${[...ab].map(x => fmt(x, 1)).join(', ')}]]${ab.every((x, k) => Math.abs(x - ba[k]) < 1e-9) ? ': these happen to be equal for your A' : ': different'}.`.replace(/\[\[(.*?), (.*?), (.*?), (.*?)\]\]/g, '[[$1, $2], [$3, $4]]'); }
   { const i = inv2(...m), [p, q, r] = panels('ex5', 3, 3.6);
     p.clip().clear().grid(I2).axes().poly(FLAG, I2, 'rgba(245,158,11,.3)', '#b45309'); p.done().title('start');
     q.clip().clear().grid(m).axes().poly(FLAG, m, 'rgba(245,158,11,.3)', '#b45309'); q.done().title('after A');

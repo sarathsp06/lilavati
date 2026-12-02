@@ -268,7 +268,14 @@ function fig5(c, W, H, t, r) {
   for (let i = 0; i < n; i++) { c.lineTo(X(xs[i]), Y(xs[i + 1])); c.lineTo(X(xs[i + 1]), Y(xs[i + 1])); }
   c.stroke();
   c.fillStyle = ACC; c.beginPath(); c.arc(X(xs[0]), Y(0), 6, 0, 7); c.fill();
-  if (p < 1) { c.fillStyle = INK; c.beginPath(); c.arc(X(0), Y(0), 7, 0, 7); c.fill(); c.font = `600 ${13 * z}px system-ui`; c.textAlign = 'left'; c.fillText('0: its own best reply', X(0) + 10, Y(0) - 10); }
+  // the dot at 0 is labelled from the empty corner above the diagonal, with a thin line down to it, clear of the axis and the staircase
+  if (p < 1) {
+    c.fillStyle = INK; c.beginPath(); c.arc(X(0), Y(0), 7, 0, 7); c.fill(); c.font = `600 ${13 * z}px system-ui`; c.textAlign = 'left';
+    const fs = parseFloat(/([\d.]+)px/.exec(c.font)[1]), lh = 1.2 * fs, up = Y(100 * p) - 16 - fs - lh;
+    const ty = up - fs > Y(100) + 2 ? up : Y(100 * p) - 2 + lh;   // above the purple line's own label, or under it when the box has no room above
+    c.fillText('0: its own', X(0) + 12, ty); c.fillText('best reply', X(0) + 12, ty + lh);
+    c.strokeStyle = 'rgba(28,25,23,.45)'; c.lineWidth = 1.2; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(0) + 8, ty + lh + 6); c.lineTo(X(0) + 3, Y(0) - 10); c.stroke(); c.setLineDash([]);
+  }
   c.font = `600 ${13 * z}px system-ui`; c.fillStyle = '#7c3aed'; c.textAlign = 'right'; c.fillText(`best reply = ${p === 1 ? '' : fmt(p, 2) + ' × '}average`, X(100), Y(100 * p) + (p === 1 ? 20 : -8));
   $('cap5').textContent = p === 1
     ? 'With the fraction exactly 1 the purple line lies on the diagonal: every number is its own best reply, so whatever everyone picks together is an equilibrium.'

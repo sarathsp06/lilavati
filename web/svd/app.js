@@ -26,7 +26,7 @@ function at(d, s) {
   const D = [1 + (d.s1 - 1) * t2, 0, 0, 1 + (d.f * d.s2 - 1) * t2];
   return mul(rot(d.tu * t3), mul(D, rot(-d.tv * t1)));
 }
-const deg = t => `${Math.round(t * 180 / Math.PI)}°`;
+const deg = t => `${Math.round(t * 180 / Math.PI)}°`.replace('-', '−');
 const STAGES = ['start', 'after Vᵀ (turn)', 'after Σ (stretch)', 'after U (turn): A'];
 
 function drawSvd(p, d, s, labels = true) {
@@ -74,7 +74,7 @@ function explain(m, d) {
   { const ps = panels('ex3', 4, 3.4); ps.forEach((p, k) => { p.clip().clear(); drawSvd(p, d, k, false); p.done().title(['start', 'Vᵀ: turn', 'Σ: stretch', 'U: turn'][k]); }); }
   { const cv = clearFig('ex4'), c = cv.getContext('2d'), w = cv.width / 5, size = w - 14, vals = svdImg.values();
     RECON.forEach((img, k) => { picture(c, img, k * w + 7, 40, size); c.fillStyle = '#333'; c.font = '600 15px system-ui'; c.fillText(`${KS[k]} layer${KS[k] > 1 ? 's' : ''}`, k * w + 10, 28); c.font = '13px system-ui'; c.fillText(KS[k] === N ? `${N * N} numbers` : `${KS[k] * (2 * N + 1)} numbers`, k * w + 10, 40 + size + 22); });
-    c.fillStyle = '#555'; c.font = '13px system-ui'; c.fillText(`σ: ${vals.slice(0, 6).map(x => fmt(x, 1)).join(', ')}, …`, 10, cv.height - 12); }
+    c.fillStyle = '#555'; c.font = '13px system-ui'; c.fillText(`σ: ${[...vals.slice(0, 6)].map(x => fmt(x, 1)).join(', ')}, …`, 10, cv.height - 12); }
   { const p = figPlane('ex5', 4); clearFig('ex5'); p.clip().axes();
     const pts = []; for (let k = 0; k < BLOB.length; k += 2) pts.push(...apply(m, BLOB[k], BLOB[k + 1]));
     const [mx, my, l1, l2, ux, uy] = pca2(new Float64Array(pts));
