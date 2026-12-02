@@ -10,7 +10,8 @@ export const mul = (p, q) => [p[0] * q[0] + p[1] * q[2], p[0] * q[1] + p[1] * q[
 export const rot = t => [Math.cos(t), -Math.sin(t), Math.sin(t), Math.cos(t)];
 // from "nothing happens" (t = 0) to the full move (t = 1)
 export const lerpM = (m, t) => [1 + (m[0] - 1) * t, m[1] * t, m[2] * t, 1 + (m[3] - 1) * t];
-export const fmt = (v, d = 2) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d);
+// a true minus sign "−", not a hyphen, on negative numbers
+export const fmt = (v, d = 2) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace('-', '−');
 export const vec = (x, y, d = 2) => `(${fmt(x, d)}, ${fmt(y, d)})`;
 
 // an asymmetric little shape (a flag on a pole) so turns and mirror images are easy to see
@@ -105,7 +106,7 @@ export function matrixInputs(el, onChange) {
     i.addEventListener('input', () => onChange(ins.map(x => +x.value || 0)));
     el.append(i); return i;
   });
-  return m => ins.forEach((inp, k) => { if (document.activeElement !== inp) inp.value = +fmt(m[k], 2); });
+  return m => ins.forEach((inp, k) => { if (document.activeElement !== inp) inp.value = +m[k].toFixed(2); });
 }
 
 // a dropdown of named matrices
