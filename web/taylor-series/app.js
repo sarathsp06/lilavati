@@ -222,7 +222,10 @@ function ex1(sec) {
     // the slope triangle: along by x − a, up by f′(a)·(x − a)
     g.strokeStyle = AMBER; g.lineWidth = 2.5; g.beginPath(); g.moveTo(f.X(a), f.Y(fa)); g.lineTo(f.X(xv), f.Y(fa)); g.lineTo(f.X(xv), f.Y(fa + m * hgt)); g.stroke();
     tag(g, `x − a = ${fmt(hgt, 3)}`, (f.X(a) + f.X(xv)) / 2, f.Y(fa) + (m * hgt > 0 ? 18 : -8) * z, AMBER, 12, z, 'center');
-    tag(g, `up ${fmt(m, 3)} × ${fmt(hgt, 3)} = ${fmt(m * hgt, 3)}`, f.X(xv) + (hgt > 0 ? 8 : -8), (f.Y(fa) + f.Y(fa + m * hgt)) / 2, AMBER, 12, z, hgt > 0 ? 'left' : 'right');
+    // the rise label sits on the inner side of the rise line, just past its far end (past the curve's point too),
+    // where the tangent and the curve coming from a do not reach; outside it would often run off the canvas
+    const yT = f.Y(fa + m * hgt), yC = Number.isFinite(f.Y(curve(xv))) ? f.Y(curve(xv)) : yT, up = m * hgt > 0;   // the x − a label takes the other side
+    tag(g, `up ${fmt(m, 3)} × ${fmt(hgt, 3)} = ${fmt(m * hgt, 3)}`, f.X(xv) + (hgt > 0 ? -8 : 8), up ? Math.min(yT, yC) - 10 * z : Math.max(yT, yC) + 20 * z, AMBER, 12, z, hgt > 0 ? 'right' : 'left');
     dot(g, f.X(xv), f.Y(curve(xv)), 4.5 * z, INK);
   }
   tag(g, `first term: the height f(a) = ${fmt(fa, 4)} (grey)`, 10, 22 * z, INK2, 13, z);
