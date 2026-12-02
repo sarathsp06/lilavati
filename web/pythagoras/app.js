@@ -309,7 +309,7 @@ function ex2(sec) {
   text(g, 'four halves:', X, 162 * z, INK2, 13, z, 600);
   text(g, `4 × ${num(a * b / 2)} = ${num(2 * a * b)} = 2·a·b`, X, 188 * z, TEAL, 15, z, 700);
   text(g, `long side of each:`, X, 224 * z, INK2, 13, z, 600);
-  text(g, `c = √${num(a * a + b * b)} = ${num(Math.sqrt(a * a + b * b))}`, X, 250 * z, AMBER, 15, z, 700);
+  text(g, 'c (not known yet)', X, 250 * z, AMBER, 15, z, 700);   // c = √(a² + b²) is only earned in step 4
   $('cap2').textContent = `The square of side ${num(s)} now holds four copies of the triangle with sides ${num(a)}, ${num(b)} and c, and leaves a² and b² uncovered.`;
 }
 
