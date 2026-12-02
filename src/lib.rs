@@ -15,6 +15,7 @@
 //! - `golden`: the golden ratio: Fibonacci numbers, Vogel's sunflower, continued fractions, the Fibonacci matrix.
 //! - `lstsq`: least squares: the line whose squared misses add up least, the normal equations, the pseudoinverse.
 //! - `descent`: gradients and gradient descent: steepest uphill, steps downhill, learning rates, fitting a line.
+//! - `attention`: attention in transformers: dot-product scores, softmax weights, weighted averages, Q·Kᵀ.
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
 pub mod fourier;
 pub mod motion;
@@ -36,3 +37,4 @@ pub mod pythagoras;
 pub mod golden;
 pub mod lstsq;
 pub mod descent;
+pub mod attention;

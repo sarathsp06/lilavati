@@ -1,0 +1,32 @@
+/* Attention: the map of words and its controls, the attention matrix in the panel, the one-question idea figure */
+#stage { touch-action: none; cursor: pointer; }
+#stage.grab { cursor: grab; }
+#grid { display: block; width: 100%; max-width: 300px; height: auto; margin: .2rem auto .4rem; cursor: pointer; }
+.idea-fig { margin: .8rem 0 .4rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+.idea-fig canvas { display: block; width: 100%; height: auto; }
+.idea-fig figcaption { padding: .4rem .8rem .6rem; font-size: .85rem; color: var(--ink-2); border-top: 1px solid var(--line); font-family: var(--pico-font-family-monospace); line-height: 1.6; }
+.idea-controls { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; align-items: center; margin-bottom: .6rem; }
+.idea-controls label { display: flex; gap: .5rem; align-items: center; margin: 0; flex: 1; min-width: 14rem; }
+.idea-controls label b { font-family: var(--pico-font-family-monospace); min-width: 3em; }
+.idea-controls input { margin: 0; }
+.under .row { display: flex; gap: .4rem .9rem; flex-wrap: wrap; align-items: center; width: 100%; }
+.under .say { margin: 0; }
+.words { display: flex; gap: .3rem; flex-wrap: wrap; }
+.words button { margin: 0; width: auto; padding: .22rem .6rem; font-size: .85rem; }
+.sl { display: flex; gap: .5rem; align-items: center; margin: 0; flex: 1; min-width: 12rem; font-size: .88rem; }
+.sl b { font-family: var(--pico-font-family-monospace); min-width: 3em; }
+.sl input { margin: 0; }
+table.tally { font-size: .86rem; margin: 0 0 .4rem; }
+table.tally td { padding: .2rem .4rem; }
+table.tally thead td { font-weight: 600; color: var(--ink-2); font-size: .78rem; }
+table.tally td:nth-child(n+2) { text-align: right; font-family: var(--pico-font-family-monospace); white-space: nowrap; }
+table.tally .bar { display: inline-block; height: .55em; background: var(--accent); border-radius: 2px; margin-right: .35em; vertical-align: middle; }
+table.tally tr.me td:first-child { font-weight: 700; }
+.panel .btns { display: flex; gap: .4rem; flex-wrap: wrap; }
+.panel .btns button { width: auto; margin: 0; padding: .35rem .7rem; font-size: .85rem; }
+.figctl { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; margin-top: .5rem; font-size: .85rem; }
+.figctl button { margin: 0; width: auto; padding: .25rem .65rem; font-size: .82rem; }
+@media (max-width: 900px) {
+  .words button { padding: .16rem .45rem; font-size: .76rem; }
+  .sl { font-size: .76rem; min-width: 9rem; }
+}

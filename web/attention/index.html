@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How a chatbot decides which words matter · Attention · Lilavati</title>
+  <meta name="description" content="Attention in transformers, drawn: pick a word and watch it score every other word with a dot product, turn the scores into weights with softmax, and mix in their meanings. Turn the question it asks, sharpen its focus, and see a whole sentence attend at once as one matrix.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/attention/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="How a chatbot decides which words matter · Attention">
+  <meta property="og:description" content="Attention in transformers, drawn: pick a word and watch it score every other word with a dot product, turn the scores into weights with softmax, and mix in their meanings. Turn the question it asks, sharpen its focus, and see a whole sentence attend at once as one matrix.">
+  <meta property="og:url" content="https://lilavati.pages.dev/attention/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/attention.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How a chatbot decides which words matter: Every word asks a question, every word answers with a score, and the best answers get mixed in.">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How a chatbot decides which words matter · Attention">
+  <meta name="twitter:description" content="Attention in transformers, drawn: pick a word and watch it score every other word with a dot product, turn the scores into weights with softmax, and mix in their meanings. Turn the question it asks, sharpen its focus, and see a whole sentence attend at once as one matrix.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/attention.png">
+  <meta name="twitter:image:alt" content="How a chatbot decides which words matter: Every word asks a question, every word answers with a score, and the best answers get mixed in.">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="attention">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>How a chatbot decides which words matter</h1>
+      <p class="idea">Every word asks a question, every word answers with a score, and the best answers get mixed in.</p>
+      <p>When a chatbot reads "the cat sat", the word "sat" has to find out who sat. It does that by attention: it compares itself with every other word, gives each one a weight, and takes in a blend of their meanings. Below, six words live as points on a map of meaning. Pick one, watch it weigh the others, and change the question it asks.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What attention is</h2>
+      <p><strong>Attention</strong> lets each item in a sequence (each word of a sentence) gather information from all the others, by taking a weighted average of them, with weights it works out on the spot.</p>
+      <ul>
+        <li><strong>The words as arrows:</strong> each word is a list of numbers, a vector. Here it has two numbers, so it is a point on a map; in a real model it has hundreds or thousands.</li>
+        <li><strong>A query, a key and a value:</strong> each word makes a <em>query</em> q (what it is looking for), a <em>key</em> k (what it offers to be found by) and a <em>value</em> v (what it hands over), by multiplying its vector by three matrices.</li>
+        <li><strong>Scores:</strong> the asking word's query is compared with every key by a dot product, q · k: big when they point the same way.</li>
+        <li><strong>Weights:</strong> softmax turns the scores into positive weights that add up to 1, the biggest score getting the most.</li>
+        <li><strong>The answer:</strong> the weighted average of the values. That is the word's new vector, now coloured by the words it attended to.</li>
+      </ul>
+      <p>Every chatbot built on the Transformer (the T in GPT) does this in every layer, for every word, many times over. On this page the six words were placed on the map by hand, and the query is the word's own point turned by an angle; a real model learns both from data.</p>
+    </section>
+
+    <section id="idea" data-label="The idea" class="block reveal">
+      <h2>The idea with one question and three answers</h2>
+      <p class="lead">One query q (red) and three keys A, B and C (blue). Each score is a dot product: multiply matching numbers and add. Then e to the power of each score, divided by the total, gives weights that add up to 1. The answer (the diamond) is the weighted average of the three points. Turn the query and watch the numbers below the picture.</p>
+      <figure class="idea-fig"><canvas id="ideaCanvas" width="900" height="400" aria-label="A query arrow and three key arrows; bars show their scores and weights; a diamond marks the weighted average"></canvas>
+        <figcaption id="ideaCap"></figcaption></figure>
+      <div class="idea-controls">
+        <label>Direction of q <b id="phiVal">20°</b> <input id="phi" type="range" min="-180" max="180" step="1" value="20"></label>
+      </div>
+      <p>That is all attention is: dot products, softmax, weighted average. Below, the same thing happens for six words at once, and every word asks its own question.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" width="800" height="800" aria-label="Six words as points on a map of meaning; the chosen word draws lines to the others, thick where it pays attention, and its new point is a weighted average"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <span class="words" id="words" aria-label="The asking word"></span>
+            </div>
+            <div class="row">
+              <label class="sl">Turn the question <b id="thVal">−90°</b><input id="theta" type="range" min="-180" max="180" step="5" value="-90" aria-label="Turn of the query"></label>
+              <label class="sl">Sharpness <b id="sVal">1.0</b><input id="sharp" type="range" min="0" max="3" step="0.1" value="1" aria-label="Sharpness"></label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4 id="askTitle">What “sat” pays attention to</h4>
+          <table class="tally"><thead><tr><td>Word</td><td>Score q·k</td><td>Weight</td></tr></thead><tbody id="tally"></tbody></table>
+          <p class="hint-s">Tap a word to make it ask; drag words to move their meaning. The red arrow is its question q; the lines are thick where the weight is big, and the diamond is its new point.</p>
+          <h4>Every word at once</h4>
+          <canvas id="grid" width="440" height="440" aria-label="The attention matrix: row = the asking word, column = the word it looks at, darker = more weight"></canvas>
+          <p class="hint-s">Each row is one word asking and adds up to 1. Tap a row to pick that word.</p>
+          <div class="btns"><button id="reset" class="outline secondary">Put the words back</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Ask who sat.</strong> <span>With the question turned by −90°, "sat" looks for animals: almost all its weight goes to "cat" and "dog", and its new point moves towards them. The action has picked up who did it.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Turn the question back to 0°.</strong> <span>Now every word's query is its own point, so it pays most attention to itself and to words like it: "cat" looks at "cat" and "dog". The turn is what lets a word ask for something other than itself.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Make the sharpness 0.</strong> <span>Every score is multiplied by 0, so every weight is exactly 1 ÷ 6 and every word's new point is the plain average of all six, the same spot for everyone. Attention without scores is just averaging.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Turn the sharpness up to 3 and ask from "mat".</strong> <span>"mat" turned asks about actions; "slept" scores a little higher than "sat", and at high sharpness that small lead becomes almost all of the weight. Softmax becomes close to "pick the best match".</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Drag "dog" over to the actions.</strong> <span>"sat" still asks for animals, but "dog" no longer points that way, so its score drops below zero and "cat" takes nearly all the weight. The weights are worked out afresh from wherever the words are.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>From one dot product to a whole sentence, step by step</h2>
+      <p class="lead">These pictures follow the word you picked above, with your turn, your sharpness and your words.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>A score is a dot product</h3>
+          <p>The asking word's question q and another word's key k are arrows. Their dot product multiplies matching numbers and adds them: q·k = q₁·k₁ + q₂·k₂ (q₁ is q's first number, q₂ its second).</p>
+          <p>Seen as arrows, it is the length of q times the shadow k casts on q's line. A key pointing the same way casts a long shadow, a big score; one at right angles casts none, a score of 0; one pointing away gives a negative score.</p>
+          <div class="figctl" id="ctl1"><span>Key of:</span></div></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Make every score positive</h3>
+          <p>Scores can be negative, and a weight can't. So each score is first multiplied by the sharpness s, then put in the exponent: e^(s·score), with e = 2.718…. A negative score gives a small positive number, 0 gives 1, and a big score gives a very big number.</p>
+          <p>The exponent also stretches the gaps: one point more of score means e ≈ 2.7 times the weight, whatever the scores were.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Divide by the total: weights that add up to 1</h3>
+          <p>Lay the six numbers end to end, and divide each one by the total length. Each becomes its share of the whole: positive, and together exactly 1, or 100 %.</p>
+          <p>These two steps together are called <em>softmax</em>: soft, because every word keeps some weight; max, because the biggest score gets the biggest share.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>The answer is a weighted average</h3>
+          <p>Each word hands over its value v, here its own point. Shrink each value arrow by its weight and add them tip to tail: the chain ends at the word's new point, Σ wⱼ·vⱼ (Σ means "add up over every word j").</p>
+          <p>Because the weights are positive and add up to 1, the new point always lies inside the shape the words make, pulled most towards the words with the big weights.</p></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>Sharpness: from a plain average to picking one</h3>
+          <p>Two words with scores a and b get weights in the ratio e^(s·a) ÷ e^(s·b) = e^(s·(a − b)). At s = 0 that is 1: all weights equal. As s grows, any lead in score turns into a bigger and bigger lead in weight.</p>
+          <p>The picture sweeps s from 0 to 5 and stacks the six weights, one colour per word, always filling the height 1. The line marks your sharpness.</p></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>Every word at once is one matrix product</h3>
+          <p>Stack the six queries as the rows of a matrix Q, and the six keys as the columns of Kᵀ (K turned on its side). Row i of Q times column j of Kᵀ is word i's score for word j, so Q·Kᵀ is the whole table of scores in one multiplication.</p>
+          <p>Softmax each row and you have the weights; multiply by the matrix V of values and every word gets its new point at once. This is why graphics chips, built to multiply matrices fast, run chatbots.</p></div>
+        <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">7</span>Why real models divide by √d</h3>
+          <p>A real query and key have d numbers each, often 64 or 128. If those numbers are random-ish with spread 1, their dot product adds d such products, and its spread grows like √d: about 11 for d = 128. Scores that spread out make softmax pick one word nearly every time, and training stalls.</p>
+          <p>So the Transformer multiplies every score by 1 ÷ √d, the sharpness on this page. The histograms are 4,000 dot products of random vectors each, before and after the division.</p></div>
+        <figure><canvas id="ex7" width="640" height="400"></canvas><figcaption id="cap7"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: xᵢ is word i's vector (i counts the words 1, 2, 3, …); qᵢ, kᵢ and vᵢ are its query, key and value; W_Q, W_K and W_V are the matrices that make them; d is how many numbers each query and key has; wᵢⱼ is how much word i attends to word j; Σⱼ adds over every word j.</p>
+      <div class="symbols">
+        <div><code class="formula">qᵢ = W_Q · xᵢ,   kᵢ = W_K · xᵢ,   vᵢ = W_V · xᵢ</code><p>In words: each word makes its question, its label and its contents by three matrix multiplications. On this page W_Q turns by your angle and W_K, W_V leave the point as it is.</p></div>
+        <div><code class="formula">scoreᵢⱼ = (qᵢ · kⱼ) ÷ √d</code><p>In words: how well word j answers word i's question is the dot product, scaled down by the square root of the length (steps 1 and 7).</p></div>
+        <div><code class="formula">wᵢⱼ = e^(scoreᵢⱼ) ÷ Σₘ e^(scoreᵢₘ)</code><p>In words: softmax: e to each score, divided by the total over all words m, so word i's weights are positive and add up to 1 (steps 2, 3 and 5).</p></div>
+        <div><code class="formula">Attention(Q, K, V) = softmax(Q · Kᵀ ÷ √d) · V</code><p>In words: all words at once: every score in one matrix product, softmax along each row, then the weighted averages of the values in another (steps 4 and 6). This line is equation 1 of the 2017 Transformer paper.</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Chatbots.</strong> ChatGPT, Claude, Gemini and their relatives are Transformers: stacks of attention layers, each followed by a small network applied to every word. Writing each new word, the model attends back over everything written so far.</li>
+        <li><strong>Translation.</strong> Attention was invented for machine translation, so that each word of the output could look back at the words of the input it translates, instead of squeezing the whole sentence into one vector first.</li>
+        <li><strong>Pictures.</strong> Vision Transformers cut an image into small square patches and let the patches attend to each other as if they were words.</li>
+        <li><strong>Speech.</strong> Speech recognisers such as OpenAI's Whisper are Transformers: slices of sound attend to each other, and the written words attend to the sound.</li>
+        <li><strong>Proteins.</strong> AlphaFold 2, which predicts the 3D shape of proteins from their sequence of amino acids, is built around attention between the positions in the chain.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Born to translate, 2014</h4><p>Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio posted "Neural Machine Translation by Jointly Learning to Align and Translate" in September 2014 (ICLR 2015). Their translator learned, for each output word, which input words to look at: the mechanism now called attention.</p></article>
+        <article><h4>All you need is love</h4><p>"Attention Is All You Need" (2017), by eight authors at Google and the University of Toronto, built a translator from attention alone and named it the Transformer. Llion Jones suggested the title, after the Beatles' "All You Need Is Love": "It literally took five seconds of thought", he told Wired in 2024.</p></article>
+        <article><h4>Divide by 8</h4><p>In the original Transformer each query and key has d = 64 numbers, so every score is divided by √64 = 8. The paper's footnote gives the reason of step 7: with independent numbers of spread 1, a dot product has variance d.</p></article>
+        <article><h4>9,216 at once</h4><p>The largest GPT-3 (2020) has 96 layers with 96 attention heads each, 9,216 heads in all, with queries and keys of 128 numbers. It reads up to 2,048 tokens, so each head works out a 2,048 × 2,048 table of weights, over four million of them.</p></article>
+        <article><h4>The square problem</h4><p>n words need n × n scores, so doubling the text quadruples the work (the Transformer paper lists self-attention as O(n²·d)). FlashAttention (Tri Dao and others, 2022) computes exactly the same answer in tiles, never storing the whole table in the graphics chip's main memory, which made long texts much cheaper.</p></article>
+        <article><h4>Who named softmax</h4><p>The function e^x ÷ total is much older, but the name "softmax" is credited to the British speech-recognition researcher John S. Bridle, in two papers from 1989 published in 1990.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "Attention means the model understands what matters, as we do." <strong>But:</strong> it is arithmetic: dot products, softmax and a weighted average. What makes it useful is that the matrices W_Q, W_K and W_V are learned from enormous amounts of text.</li>
+        <li><strong>Not:</strong> "Softmax picks the highest score." <strong>But:</strong> every word gets some weight; the top score gets the most. Only at high sharpness does it come close to picking one (Try this, 4).</li>
+        <li><strong>Not:</strong> "Query, key and value are three different inputs." <strong>But:</strong> in self-attention all three come from the same words, through three different matrices. The same word plays all three parts.</li>
+        <li><strong>Not:</strong> "The attention weights show why the model gave its answer." <strong>But:</strong> they show where one layer looked, and researchers have found that quite different weights can give the same answer (Jain and Wallace, 2019). Read them as a hint, not an explanation.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://www.3blue1brown.com/lessons/attention/" target="_blank" rel="noopener">Attention in transformers, visually explained</a><span>3Blue1Brown: queries, keys and values in a real model, with the matrices and their sizes.</span></li>
+        <li><a href="https://jalammar.github.io/illustrated-transformer/" target="_blank" rel="noopener">The Illustrated Transformer</a><span>Jay Alammar: the whole Transformer drawn piece by piece, including several heads at once.</span></li>
+        <li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a><span>Vaswani and others, 2017: the paper itself. Section 3.2 is this page in four paragraphs.</span></li>
+        <li><a href="https://arxiv.org/abs/1409.0473" target="_blank" rel="noopener">Neural Machine Translation by Jointly Learning to Align and Translate</a><span>Bahdanau, Cho and Bengio, 2014: where attention began, with pictures of which words looked at which.</span></li>
+        <li><a href="https://arxiv.org/abs/1902.10186" target="_blank" rel="noopener">Attention is not Explanation</a><span>Jain and Wallace, 2019: why the weights are not a reliable account of a model's reasons.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
