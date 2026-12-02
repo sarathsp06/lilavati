@@ -371,23 +371,28 @@ function busiest(rows, n) {   // the body that moves furthest in a run (rows of 
   return L.indexOf(Math.max(...L));
 }
 function prep4() {
-  const T = SETUPS[setup].T, ref = Array.from(run(start.m, start.p, start.v, EPS, T, T / 400)), b = busiest(ref, 401);
-  const hs = [0.2, 0.1, 0.05], runs = hs.map(h => Array.from(run_fixed(start.m, start.p, start.v, EPS, T, T / 400, h)));
+  // a run time that every step size divides, and runs sampled once per step: run_fixed takes the smaller of h
+  // and the stride, so a stride shorter than h would quietly make all three runs use the same small step
+  const hs = [0.2, 0.1, 0.05], T = Math.round(SETUPS[setup].T / hs[0]) * hs[0];
+  const ref = Array.from(run(start.m, start.p, start.v, EPS, T, T / 400)), b = busiest(ref, 401);
+  const runs = hs.map(h => Array.from(run_fixed(start.m, start.p, start.v, EPS, T, h, h)));
   const body = rows => { const o = []; for (let r = 0; r + 9 <= rows.length; r += 9) o.push(rows[r + 1 + 2 * b], rows[r + 2 + 2 * b]); return o; };
-  const err = rows => Math.abs((rows[rows.length - 2] - rows[7]) / rows[7]) * 100;
-  return { T, b, ref: body(ref), runs: runs.map(body), hs, errs: runs.map(err) };
+  const R = body(ref), paths = runs.map(body);
+  // how far each run's body ends from the adaptive one (a run cut short by a close pass ends early: no number)
+  const miss = (p, n) => runs[n].length / 9 - 1 < Math.round(T / hs[n]) ? Infinity : Math.hypot(p[p.length - 2] - R[R.length - 2], p[p.length - 1] - R[R.length - 1]);
+  return { T, b, ref: R, runs: paths, hs, miss: paths.map(miss) };
 }
 function fig4(now) {
-  const { T, b, ref, runs, hs, errs } = data.d4, [g, w, h] = fig('ex4');
+  const { T, b, ref, runs, hs, miss } = data.d4, [g, w, h] = fig('ex4');
   const V = fitter(ref, w, h - 80, 30, 24), N = ref.length / 2, u = Math.min(1, ((now / 1000) % 9) / 7), upto = Math.max(1, Math.floor(u * (N - 1)));
   g.save(); g.beginPath(); g.rect(0, 22, w, h - 98); g.clip();
   g.strokeStyle = '#ccc'; g.lineWidth = 6; g.lineCap = 'round'; line(g, ref, V, 0, 2 * upto + 2); g.stroke();
   const cols = ['#dc2626', '#ea580c', '#2563eb'];
-  runs.forEach((r, n) => { const k = Math.min(upto, r.length / 2 - 1); g.strokeStyle = cols[n]; g.lineWidth = 2; line(g, r, V, 0, 2 * k + 2); g.stroke(); const [x, y] = V(r[2 * k], r[2 * k + 1]); dot(g, x, y, 4, cols[n]); });
+  runs.forEach((r, n) => { const k = Math.max(1, Math.min(Math.round(upto / (N - 1) * T / hs[n]), r.length / 2 - 1)); g.strokeStyle = cols[n]; g.lineWidth = 2; line(g, r, V, 0, 2 * k + 2); g.stroke(); const [x, y] = V(r[2 * k], r[2 * k + 1]); dot(g, x, y, 4, cols[n]); });
   g.restore();
-  text(g, `Body ${b + 1} from your starting setup, time 0 to ${(u * T).toFixed(1)}`, 12, 16, '#333', '600 13px system-ui');
-  hs.forEach((hh, n) => text(g, `▬ h = ${hh}:  energy off by ${errs[n] > 1000 || !Number.isFinite(errs[n]) ? 'over 1000%' : nice(errs[n], 2) + '%'} at the end`, 12, h - 62 + 18 * n, cols[n]));
-  text(g, '▬ tiny adaptive steps (the toy)', 330, h - 62, '#999');
+  text(g, `Body ${b + 1} from your starting setup, time 0 to ${(upto / (N - 1) * T).toFixed(1)}`, 12, 16, '#333', '600 13px system-ui');
+  hs.forEach((hh, n) => text(g, `▬ h = ${hh}:  ends ${miss[n] > 100 || !Number.isFinite(miss[n]) ? 'lost' : nice(miss[n], 2)} from the grey path`, 12, h - 62 + 18 * n, cols[n]));
+  text(g, '▬ tiny adaptive steps (the toy): the grey path', 12, h - 62 + 54, '#999');
 }
 function prep5() {
   const T = SETUPS[setup].Tg, stride = T / 500;
