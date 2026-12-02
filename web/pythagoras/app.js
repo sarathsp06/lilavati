@@ -3,7 +3,7 @@
 // (pythagoras.rs). The step figures build the proof on screen: the square of side a + b cut in four, the
 // rectangles cut into triangles, the triangles slid into the corners with the hole's angles worked out, the two
 // leftovers compared, Bhāskara's algebra lit piece by piece, and the 12-knot rope pulled into 3-4-5.
-import init, { slide_pieces, bhaskara_pieces, third_side, triples } from '../pkg/lilavati.js';
+import init, { slide_pieces, bhaskara_pieces, triples } from '../pkg/lilavati.js';
 import { share } from '../together/share.js';
 
 await init();
@@ -47,27 +47,35 @@ const centre = pts => { let x = 0, y = 0; const n = pts.length / 2; for (let i =
 const split = (v, sizes) => { const out = []; let i = 0; for (const n of sizes) { out.push(Array.from(v.slice(i, i + 2 * n))); i += 2 * n; } return out; };
 function label(g, f, pts, s, col, size, z) { const [x, y] = centre(pts); text(g, s, f.X(x), f.Y(y) + 5 * z, col, size, z, 700, 'center'); }
 
-// ---------- The idea: squares on the sides of one triangle ----------
-let ia = 3, ib = 4, ig = 90;
+// ---------- The idea: why c = √(a² + b²), in four stages ----------
+// 1 the three squares, 2 the two small ones poured into the big one (it fills exactly), 3 so its area is
+// a² + b², 4 its side is the number that times itself gives that area: the square root.
+let ia = 3, ib = 4, ik = 0, ideaAt = 0;
+const IDEA_STAGES = 4, POUR = 3;   // seconds the pour takes
+const sinceIdea = () => (performance.now() - ideaAt) / 1000;
 function idea() {
-  const [g, w, h, z] = fig('ideaCv'), gam = ig * Math.PI / 180, c = third_side(ia, ib, gam);
-  // the corner C between a and b, then turned so that the side c lies flat at the bottom with C above it
-  let C = [0, 0], A = [ib, 0], B = [ia * Math.cos(gam), ia * Math.sin(gam)];
+  const [g, w, h, z] = fig('ideaCv'), c = Math.hypot(ia, ib), a2 = ia * ia, b2 = ib * ib, c2 = a2 + b2;
+  // the right angle C, then turned so that the side c lies flat at the bottom with C above it
+  let C = [0, 0], A = [ib, 0], B = [0, ia];
   const ang = Math.atan2(B[1] - A[1], B[0] - A[0]), rot = p => { const x = p[0] - A[0], y = p[1] - A[1], cs = Math.cos(-ang), sn = Math.sin(-ang); return [cs * x - sn * y, sn * x + cs * y]; };
   [C, A, B] = [rot(C), rot(A), rot(B)];
   if (C[1] < 0) { C[1] = -C[1]; A[1] = -A[1]; B[1] = -B[1]; }
-  // a square on side P–Q, on the side away from R
+  // a square on side P–Q, on the side away from R; n points outwards, away from the triangle
   const sq = (P, Q, R) => {
     let n = [-(Q[1] - P[1]), Q[0] - P[0]]; const L = Math.hypot(...n); n = [n[0] / L, n[1] / L];
     if ((R[0] - P[0]) * n[0] + (R[1] - P[1]) * n[1] > 0) n = [-n[0], -n[1]];
     return { P, Q, n, L, pts: [P[0], P[1], Q[0], Q[1], Q[0] + n[0] * L, Q[1] + n[1] * L, P[0] + n[0] * L, P[1] + n[1] * L] };
   };
+  // the band of a square between distances d0 and d1 from its triangle side
+  const band = (s, d0, d1) => [s.P[0] + s.n[0] * d0, s.P[1] + s.n[1] * d0, s.Q[0] + s.n[0] * d0, s.Q[1] + s.n[1] * d0,
+    s.Q[0] + s.n[0] * d1, s.Q[1] + s.n[1] * d1, s.P[0] + s.n[0] * d1, s.P[1] + s.n[1] * d1];
   const sa = sq(C, B, A), sb = sq(A, C, B), sc = sq(A, B, C);
   const all = [...sa.pts, ...sb.pts, ...sc.pts], xs = all.filter((_, i) => i % 2 === 0), ys = all.filter((_, i) => i % 2);
-  const f = fit(20, w - 20, 20, h - 20, Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys));
-  for (const [s, fill, col] of [[sa, FILL.a, BLUE], [sb, FILL.b, GREEN], [sc, FILL.c, AMBER]]) {
-    poly(g, f, s.pts, fill, col, 2.5);
-    // unit squares, in the square's own directions, so they can be counted
+  const f = fit(20, w - 20, 24 * z, h - 46 * z, Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys));
+  // how far the pour has got: a's square first, then b's
+  const t = ik === 1 ? (still ? POUR : sinceIdea()) : ik > 1 ? POUR : 0;
+  const ua = ease(t / (POUR / 2)), ub = ease((t - POUR / 2) / (POUR / 2));
+  const grid = (s, col) => {
     const u = [(s.Q[0] - s.P[0]) / s.L, (s.Q[1] - s.P[1]) / s.L];
     g.strokeStyle = col; g.globalAlpha = 0.35; g.lineWidth = 1; g.beginPath();
     for (let k = 1; k < s.L - 1e-6; k++) {
@@ -75,25 +83,67 @@ function idea() {
       g.moveTo(f.X(s.P[0] + s.n[0] * k), f.Y(s.P[1] + s.n[1] * k)); g.lineTo(f.X(s.Q[0] + s.n[0] * k), f.Y(s.Q[1] + s.n[1] * k));
     }
     g.stroke(); g.globalAlpha = 1;
+  };
+  // the small squares, emptying towards the triangle as they pour
+  for (const [s, fill, col, u] of [[sa, FILL.a, BLUE, ua], [sb, FILL.b, GREEN, ub]]) {
+    if (u < 1) poly(g, f, band(s, 0, s.L * (1 - u)), fill);
+    grid(s, col); poly(g, f, s.pts, null, col, 2.5, u >= 1 ? [6, 5] : null);
   }
+  // the big square, filling from its far side: a's area makes a layer a²/c deep, b's area b²/c on top of it
+  const ha = a2 / c, hb = b2 / c, POURED_A = 'rgba(37,99,235,.3)', POURED_B = 'rgba(22,163,74,.3)';
+  if (ua > 0) poly(g, f, band(sc, c - ha * ua, c), POURED_A);
+  if (ub > 0) poly(g, f, band(sc, c - ha - hb * ub, c - ha), POURED_B);
+  grid(sc, AMBER); poly(g, f, sc.pts, null, AMBER, ik === 3 ? 3.5 : 2.5);
   poly(g, f, [...A, ...B, ...C], '#fff', INK, 3);
-  label(g, f, sa.pts, `a² = ${num(ia * ia)}`, BLUE, 16, z); label(g, f, sb.pts, `b² = ${num(ib * ib)}`, GREEN, 16, z); label(g, f, sc.pts, `c² = ${num(c * c)}`, '#92400e', 17, z);
-  // the corner: a square mark at 90°, an arc otherwise
-  const d1 = [(A[0] - C[0]) / ib, (A[1] - C[1]) / ib], d2 = [(B[0] - C[0]) / ia, (B[1] - C[1]) / ia], r = 0.45;
-  g.strokeStyle = INK; g.lineWidth = 2; g.beginPath();
-  if (Math.abs(ig - 90) < 0.5) { g.moveTo(f.X(C[0] + d1[0] * r), f.Y(C[1] + d1[1] * r)); g.lineTo(f.X(C[0] + (d1[0] + d2[0]) * r), f.Y(C[1] + (d1[1] + d2[1]) * r)); g.lineTo(f.X(C[0] + d2[0] * r), f.Y(C[1] + d2[1] * r)); }
-  else { const a1 = Math.atan2(-d1[1], d1[0]), a2 = Math.atan2(-d2[1], d2[0]); g.arc(f.X(C[0]), f.Y(C[1]), r * f.k, Math.min(a1, a2), Math.max(a1, a2)); }
-  g.stroke();
-  text(g, `${ig}°`, f.X(C[0]), f.Y(C[1]) - 10 * z, INK, 13, z, 700, 'center');
-  $('iaV').textContent = num(ia); $('ibV').textContent = num(ib); $('igV').textContent = `${ig}°`;
-  const sum = ia * ia + ib * ib, c2 = c * c, diff = c2 - sum;
-  $('ideaFormula').textContent = `a² + b² = ${num(ia * ia)} + ${num(ib * ib)} = ${num(sum)}    c² = ${num(c2)}   ${Math.abs(diff) < 1e-6 ? '✓ equal' : diff > 0 ? '(c² is bigger)' : '(c² is smaller)'}`;
-  $('ideaSay').textContent = Math.abs(diff) < 1e-6
-    ? `A right angle: the two smaller squares have exactly the area of the big one. c = √${num(c2)} = ${num(c)}.`
-    : `The corner is ${ig}°, ${ig > 90 ? 'wider' : 'narrower'} than a right angle, so c² is ${num(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than a² + b². That gap is 2·a·b·cos(${ig}°), which is 0 only at 90°.`;
-  $('ideaCap').textContent = `Sides a = ${num(ia)} and b = ${num(ib)} meeting at ${ig}°, with a square built outward on every side. The faint lines mark unit squares.`;
+  rightMark(g, f, C, A, B, z);
+  // arrows from the small squares into the big one while pouring
+  if (ik === 1 && ub < 1) {
+    const to = centre(sc.pts);
+    for (const [s, col, u] of [[sa, BLUE, ua], [sb, GREEN, ub]]) {
+      if (u >= 1) continue;
+      const fr = centre(s.pts), x0 = f.X(fr[0]), y0 = f.Y(fr[1]), x1 = f.X(to[0]), y1 = f.Y(to[1]);
+      g.strokeStyle = col; g.lineWidth = 2.5; g.setLineDash([7, 6]); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 - 40 * z, x1, y1 - 10 * z); g.stroke(); g.setLineDash([]);
+      g.fillStyle = col; g.beginPath(); g.arc(x1, y1 - 10 * z, 5 * z, 0, 7); g.fill();
+    }
+  }
+  // labels
+  label(g, f, sa.pts, ik === 0 ? `a² = ${num(a2)}` : ua < 1 ? `${num(a2 * (1 - ua))}` : `a² = ${num(a2)}`, BLUE, 16, z);
+  label(g, f, sb.pts, ik === 0 ? `b² = ${num(b2)}` : ub < 1 ? `${num(b2 * (1 - ub))}` : `b² = ${num(b2)}`, GREEN, 16, z);
+  const inBig = ik === 0 ? 'c² = ?' : ik === 1 && ub < 1 ? `${num(a2 * ua + b2 * ub)}` : ik === 1 ? `${num(a2)} + ${num(b2)} = ${num(c2)}` : `c² = ${num(c2)}`;
+  label(g, f, sc.pts, inBig, '#92400e', 18, z);
+  // stage 4: the side of the big square measured in units, and read off as the square root
+  if (ik === 3) {
+    const P = [sc.P[0] + sc.n[0] * c, sc.P[1] + sc.n[1] * c], Q = [sc.Q[0] + sc.n[0] * c, sc.Q[1] + sc.n[1] * c], u = [(Q[0] - P[0]) / c, (Q[1] - P[1]) / c];
+    g.strokeStyle = '#92400e'; g.lineWidth = 2; g.beginPath();
+    for (let k = 0; k <= Math.floor(c + 1e-9); k++) { const x = f.X(P[0] + u[0] * k), y = f.Y(P[1] + u[1] * k); g.moveTo(x, y); g.lineTo(x, y + 9 * z); }
+    g.stroke();
+    for (let k = 1; k <= Math.floor(c + 1e-9); k++) text(g, String(k), f.X(P[0] + u[0] * k), f.Y(P[1] + u[1] * k) + 22 * z, '#92400e', 12, z, 700, 'center');
+    const ok = Math.abs(c - Math.round(c)) < 1e-9;
+    text(g, `side c = √${num(c2)} = ${ok ? num(c) : num(c) + '…'}`, f.X((P[0] + Q[0]) / 2), f.Y(P[1]) + 40 * z, '#92400e', 16, z, 700, 'center');
+  }
+  $('iaV').textContent = num(ia); $('ibV').textContent = num(ib);
+  $('iStepNo').textContent = `Step ${ik + 1} of ${IDEA_STAGES}`;
+  $('iBack').disabled = ik === 0; $('iNext').disabled = ik === IDEA_STAGES - 1;
+  const whole = Math.abs(c - Math.round(c)) < 1e-9, sides = `${num(ia)} × ${num(ia)}`;
+  $('ideaSay').innerHTML = [
+    `<b>1. A square on every side.</b> The corner between a and b is a right angle. The square on a has side ${num(ia)}, so it holds ${sides} = ${num(a2)} unit squares. The square on b holds ${num(ib)} × ${num(ib)} = ${num(b2)}. How big is the square on the long side c?`,
+    `<b>2. Pour the two small squares into the big one.</b> All ${num(a2)} of a's square and all ${num(b2)} of b's square go in. They fill the square on c exactly: nothing left over, no gap. <button class="replay outline" type="button">Watch again</button>`,
+    `<b>3. So the big square's area is a² + b².</b> c² is just the name for the area of the square on c. It holds what was poured in: ${num(a2)} + ${num(b2)} = ${num(c2)}.`,
+    `<b>4. From the area back to the side.</b> A square's area is its side times itself. So c is the number that, times itself, gives ${num(c2)}: ${whole ? `${num(c)} × ${num(c)} = ${num(c2)}, so c = ${num(c)}` : `${num(c)} × ${num(c)} ≈ ${num(c2)}, so c ≈ ${num(c)}`}. That number is called the square root, written √${num(c2)}. So c = √(a² + b²).`,
+  ][ik];
+  $('ideaFormula').textContent = [
+    `a² = ${num(a2)}    b² = ${num(b2)}    c² = ?`,
+    `a² + b² = ${num(a2)} + ${num(b2)} = ${num(c2)}`,
+    `c² = a² + b² = ${num(c2)}`,
+    `c = √(a² + b²) = √${num(c2)} = ${num(c)}${whole ? '' : '…'}`,
+  ][ik];
+  $('ideaCap').textContent = `Sides a = ${num(ia)} and b = ${num(ib)} at a right angle, with a square built outward on every side. The faint lines mark unit squares, so you can count.`;
 }
-for (const [id, set] of [['ia', v => { ia = v; }], ['ib', v => { ib = v; }], ['ig', v => { ig = v; }]]) $(id).addEventListener('input', () => { set(+$(id).value); idea(); });
+function ideaGo(n) { ik = clamp(n, 0, IDEA_STAGES - 1); ideaAt = performance.now(); idea(); }
+$('iBack').addEventListener('click', () => ideaGo(ik - 1));
+$('iNext').addEventListener('click', () => ideaGo(ik + 1));
+$('ideaSay').addEventListener('click', e => { if (e.target.closest('.replay')) ideaGo(1); });
+for (const [id, set] of [['ia', v => { ia = v; }], ['ib', v => { ib = v; }]]) $(id).addEventListener('input', () => { set(+$(id).value); idea(); });
 
 // ---------- Play: the proof told one stage at a time ----------
 // Each stage draws the pieces with their sides labelled, says in words what to look at, and (from the
@@ -405,7 +455,7 @@ function ex6(sec) {
 // ---------- the animation: only what is on screen ----------
 const onScreen = new Set();
 const io = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? onScreen.add(e.target.id) : onScreen.delete(e.target.id); }, { rootMargin: '80px' });
-for (const id of ['stage', 'ex1', 'ex2', 'ex3', 'ex4', 'ex5', 'ex6']) io.observe($(id));
+for (const id of ['ideaCv', 'stage', 'ex1', 'ex2', 'ex3', 'ex4', 'ex5', 'ex6']) io.observe($(id));
 const FIGS = { ex1, ex2, ex3, ex4, ex5, ex6 };
 let last = 0, lastFigs = 0;
 function frame(now) {
@@ -413,6 +463,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
   if (document.hidden) return;
   // a stage that moves (copies appearing, the slide, the swing, the blinking parts) is redrawn while it moves
+  if (onScreen.has('ideaCv') && ik === 1 && sinceIdea() < POUR + 0.3) idea();
   if (onScreen.has('stage') && sinceEntered() < 4.5) drawStage();
   else if (onScreen.has('stage') && (k === 6 || (proof === 0 && k === 3)) && now - lastFigs >= 33) drawStage();
   if (now - lastFigs < 33) return;
@@ -430,7 +481,7 @@ const TRY = [
   () => setup(0, 5, 12, 6),
   () => setup(1, 4, 4, 2),
   () => setup(0, 1, 8, 6),
-  () => { ia = 3; ib = 4; ig = 120; $('ia').value = 3; $('ib').value = 4; $('ig').value = 120; idea(); $('idea').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); },
+  () => { ia = 2; ib = 3; $('ia').value = 2; $('ib').value = 3; ideaGo(3); $('idea').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); },
 ];
 for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener('click', () => { const k = +btn.dataset.try; TRY[k](); if (k < 4) $('play').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); });
 
@@ -440,9 +491,10 @@ requestAnimationFrame(frame);
 new ResizeObserver(() => { idea(); readout(); }).observe(cv);
 
 // Together (together/share.js): the proof, a, b and the triangle above are controls; the stage lives here
-share(() => ({ k }), s => {
+share(() => ({ k, ik }), s => {
   proof = +$('proof').value === 1 ? 1 : 0; a = clamp(+$('a').value, 1, 12); b = clamp(+$('b').value, 1, 12);
   if (Number.isInteger(s?.k) && s.k >= 0 && s.k < STAGES[proof] && s.k !== k) { k = s.k; enteredAt = performance.now(); }
-  ia = clamp(+$('ia').value, 1, 6); ib = clamp(+$('ib').value, 1, 6); ig = clamp(+$('ig').value, 40, 140);
+  ia = clamp(+$('ia').value, 1, 6); ib = clamp(+$('ib').value, 1, 6);
+  if (Number.isInteger(s?.ik) && s.ik >= 0 && s.ik < IDEA_STAGES && s.ik !== ik) { ik = s.ik; ideaAt = performance.now(); }
   idea(); readout();
 });

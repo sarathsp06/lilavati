@@ -57,17 +57,23 @@
 
     <section id="idea" data-label="The idea" class="block reveal">
       <h2>The idea on one triangle</h2>
-      <p class="lead">A triangle with a square on each side, drawn on a grid of unit squares. With sides 3, 4 and 5 you can count them: 9 and 16 make 25. Change the sides or the corner angle and watch the sums.</p>
-      <figure class="idea-fig"><canvas id="ideaCv" width="900" height="520" aria-label="A triangle with a square built outward on each of its three sides, with unit grid squares to count"></canvas>
-        <figcaption id="ideaCap"></figcaption></figure>
+      <p class="lead">Why is the long side c = √(a² + b²)? Build a square on each side of a right-angled triangle, pour the two small squares into the big one, then read c off the big square. Step through it with Next.</p>
+      <figure class="idea-fig"><canvas id="ideaCv" width="900" height="520" aria-label="A right-angled triangle with a square on each side; the two small squares are poured into the big one, which they fill exactly, and its side is read off as the square root of its area"></canvas>
+        <figcaption id="ideaCap"></figcaption>
+        <div class="under">
+          <p class="say proofsay" id="ideaSay" aria-live="polite"></p>
+          <div class="row">
+            <button id="iBack" class="outline secondary" type="button">← Back</button>
+            <span id="iStepNo" class="stepno"></span>
+            <button id="iNext" type="button">Next →</button>
+          </div>
+        </div></figure>
       <div class="idea-controls">
         <label>a <b id="iaV"></b><input id="ia" type="range" min="1" max="6" step="0.5" value="3"></label>
         <label>b <b id="ibV"></b><input id="ib" type="range" min="1" max="6" step="0.5" value="4"></label>
-        <label>angle between them <b id="igV"></b><input id="ig" type="range" min="40" max="140" step="1" value="90"></label>
       </div>
       <p class="formula" id="ideaFormula"></p>
-      <p id="ideaSay"></p>
-      <p>Counting works for 3, 4, 5, but not for every triangle. The proofs below show why the areas match for every right-angled triangle, whatever its sides.</p>
+      <p>The pouring shows <em>what</em> the theorem says: the two small squares always fill the big one exactly. <em>Why</em> they always fit, for every right-angled triangle, is what the proofs below show.</p>
     </section>
 
     <section id="play" data-label="Play">
@@ -104,7 +110,7 @@
         <li><strong>Try 5-12-13.</strong> <span>Another whole-number right triangle: 25 + 144 = 169 = 13 × 13. There are 16 such triangles with no common factor and a long side up to 100.</span><button class="outline" data-try="1">Show me</button></li>
         <li><strong>Make a and b equal in Bhāskara's proof.</strong> <span>The little square in the middle, (b − a)², shrinks to nothing: four triangles alone make the square on c. Its side is a × 1.414…, the diagonal of a square.</span><button class="outline" data-try="2">Show me</button></li>
         <li><strong>Make a very thin triangle, a = 1 and b = 8.</strong> <span>c is 8.06, hardly longer than b: the a² square is tiny, so c² is only 1 more than 64.</span><button class="outline" data-try="3">Show me</button></li>
-        <li><strong>Open the corner to 120°.</strong> <span>In the picture at the top, c² is now 37 for sides 3 and 4: 12 more than 9 + 16. The theorem only holds at exactly 90°.</span><button class="outline" data-try="4">Show me</button></li>
+        <li><strong>Set a = 2 and b = 3 in the picture at the top.</strong> <span>The big square fills to 4 + 9 = 13. No whole number times itself makes 13, so c = √13 = 3.61: a length you can draw exactly but not count to.</span><button class="outline" data-try="4">Show me</button></li>
       </ol>
     </section>
 
