@@ -389,7 +389,7 @@ function ex5(sec) {
 
 // ---------- step 6: the Fibonacci matrix ----------
 let matN = 100;
-function ex6(sec) {
+function ex6(sec) {   // rows are M¹, M², M⁴, …: one fewer squaring than rows
   const [g, w, h, z] = fig('ex6');
   const lines = fib_matrix_steps(matN).split(';'), sqs = lines.filter(l => !l.startsWith('use') && !l.startsWith('result'));
   const used = lines.find(l => l.startsWith('use')).split('|').slice(1).map(Number), res = lines.find(l => l.startsWith('result')).split('|').slice(1);
@@ -417,7 +417,7 @@ function ex6(sec) {
   text(g, 'M·(φ, 1) = (φ + 1, φ) = φ·(φ, 1)', ox, oy - 2.6 * s, GOLD, 11, z, 700, 'center');
   text(g, 'M·(1, −φ) = −1/φ·(1, −φ)', ox, oy + 2.75 * s, BLUE, 11, z, 700, 'center');
   $('mVal').textContent = matN;
-  $('cap6').textContent = `${sqs.length} squarings and ${used.length - 1} more multiplications give F(${matN}) = ${big(res[1])}, instead of ${matN - 1} additions. Right: M stretches the gold arrow by φ and flips and shrinks the blue one by 1/φ.`;
+  $('cap6').textContent = `${sqs.length - 1} squarings and ${used.length - 1} more multiplications give F(${matN}) = ${big(res[1])}, instead of ${matN - 1} additions. Right: M stretches the gold arrow by φ and flips and shrinks the blue one by 1/φ.`;
 }
 $('mPick').addEventListener('input', () => { matN = clamp(+$('mPick').value | 0, 10, 180); refigs(); });
 
