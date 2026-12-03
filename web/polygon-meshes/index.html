@@ -64,6 +64,7 @@
         <button id="ideaDouble" class="outline">Double them</button>
       </div>
       <p class="formula" id="ideaFormula"></p>
+      <p>Reading the cos: walk 1 from the centre of a circle of radius 1 at some angle from straight up; cos(angle) is how far up you got. The middle of a piece sits cos(180°/n) from the centre while the circle is 1 away, so the gap is 1 − cos(180°/n), the blue arrow on the right.</p>
       <p id="ideaSay"></p>
       <p>A 3D mesh does the same thing to a surface: flat triangles instead of straight pieces, and the same race between the gap getting smaller and the number of pieces growing.</p>
     </section>
@@ -130,8 +131,8 @@
 
       <div class="step reveal">
         <div><h3><span class="num">2</span>One triangle, one shade</h3>
-          <p>Two sides of the triangle, from one corner to the other two, are arrows. Their cross product is an arrow standing straight out of the triangle: its <em>normal</em>, n.</p>
-          <p>The more squarely the triangle faces the light, the brighter it is. The brightness is a little light from everywhere (22%) plus 78% times cos θ, where θ is the angle between the normal and the light, L. That one number paints the whole triangle.</p></div>
+          <p>The more a triangle turns away from the light, the darker it is. Every triangle faces one way: picture an arrow standing straight out of it, its <em>normal</em>, n. The light comes from one direction, L.</p>
+          <p>Facing the light squarely, the triangle gets full light, 1 on the bar. Turned side-on or away, it gets only the faint light that comes from everywhere, 0.22. In between, the brightness follows the angle between n and L, and that one number paints the whole triangle. (How a computer finds n and the angle is in Going further below.)</p></div>
         <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
       </div>
 
@@ -144,34 +145,45 @@
 
       <div class="step reveal">
         <div><h3><span class="num">4</span>Halve the triangles' size, quarter the gap</h3>
-          <p>Slice the ball through the middle. Each triangle's edge is a straight chord across a piece of the circle, spanning an angle θ. In the middle the chord is 1 − cos(θ/2) inside the circle (the radius is 1).</p>
+          <p>Slice the ball through the middle. Each triangle's edge is a straight chord across a piece of the circle, spanning an angle θ. The chord's middle is cos(θ/2) from the centre (cos tells how far across a radius-1 circle you get at that angle), and the circle is 1 away, so the gap in the middle is 1 − cos(θ/2).</p>
           <p>Cut every triangle into four and each edge spans θ/2: the gap becomes 1 − cos(θ/4), very nearly a quarter. The pieces have half the width, so the gap shrinks with the square of the width.</p></div>
         <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
       </div>
 
       <div class="step reveal">
         <div><h3><span class="num">5</span>Add up the triangles for the area</h3>
-          <p>A triangle's area is half a parallelogram: half the length of the cross product of two of its sides. Add up every triangle and you have the mesh's area, just as rectangles added up to the area under a curve.</p>
+          <p>A triangle's area is half its base times its height. Add up every triangle and you have the mesh's area, just as rectangles added up to the area under a curve.</p>
           <p>The triangles sit inside the true surface, so the total is a little short. Halving their size cuts the shortfall about four times, and the sum closes in on the true area.</p></div>
         <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
       </div>
 
       <div class="step reveal">
         <div><h3><span class="num">6</span>Smooth shading bends the light, not the surface</h3>
-          <p>Here is a slice through the mesh. With flat shading every face has one normal, so the brightness jumps at every edge. Smooth shading gives each corner its own normal, the average of the faces around it, and blends from one corner's normal to the next across each face.</p>
+          <p>Here is a slice through the mesh. Each triangle edge the slice crosses shows up as a corner of its outline. With flat shading every straight piece has one normal, so the brightness jumps at every corner. Smooth shading gives each corner its own normal, the average of the two pieces either side, and blends from one corner's normal to the next along each piece.</p>
           <p>The brightness now changes smoothly, so the eye reads a curve. But the outline still has corners: smooth shading changes only how the light is worked out.</p></div>
         <figure><canvas id="ex6" width="640" height="400"></canvas>
           <div class="row kpick" role="group" aria-label="Pick the shading" data-local><button data-sh="0" class="on" data-local>Flat</button><button data-sh="1" data-local>Smooth</button></div>
           <figcaption id="cap6"></figcaption></figure>
       </div>
+
+      <details class="deeper"><summary>Going further: how a computer finds the normal, the angle and the area</summary>
+        <p>A computer knows a triangle only by its three corners, A, B and C, each three numbers (across, up, towards you). The two sides from A, written <strong>AB</strong> and <strong>AC</strong>, are arrows: B minus A and C minus A, number by number.</p>
+        <p><strong>The normal from the cross product.</strong> The cross product <strong>AB × AC</strong> is an arrow standing straight out of both sides, worked out from their six numbers: (AB<sub>y</sub>·AC<sub>z</sub> − AB<sub>z</sub>·AC<sub>y</sub>, AB<sub>z</sub>·AC<sub>x</sub> − AB<sub>x</sub>·AC<sub>z</sub>, AB<sub>x</sub>·AC<sub>y</sub> − AB<sub>y</sub>·AC<sub>x</sub>). Its length is the area of the parallelogram the two sides span, so half its length is the triangle's area, which is what step 5 adds up. Divided by its own length it becomes the normal n, an arrow of length 1.</p>
+        <p><strong>The angle from the dot product.</strong> For two arrows of length 1, the dot product, multiply matching numbers and add, n · L = n<sub>x</sub>·L<sub>x</sub> + n<sub>y</sub>·L<sub>y</sub> + n<sub>z</sub>·L<sub>z</sub>, is exactly cos θ, the cosine of the angle between them. No angle ever has to be measured. In step 2, with the triangle as it starts: <span id="deepSum"></span></p>
+        <div class="symbols">
+          <div><code class="formula">area of ABC = ½ · |AB × AC|,   n = (AB × AC) ÷ |AB × AC|</code><p>In words: |…| is an arrow's length. Half the cross product's length is the triangle's area; the cross product made length 1 is the normal.</p></div>
+          <div><code class="formula">cos θ = n · L,   brightness = 0.22 + 0.78 · max(0, n · L)</code><p>In words: the dot product gives the cosine straight away; anything facing away (a negative dot product) gets only the 0.22.</p></div>
+        </div>
+        <p>A graphics card does exactly this for millions of triangles, and for smooth shading it does it again at every pixel with the blended normal from step 6.</p>
+      </details>
     </section>
 
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
-      <p class="lead">Reading the symbols: <strong>A</strong>, <strong>B</strong> and <strong>C</strong> are a triangle's corners, and <strong>AB</strong> is the arrow from A to B. <strong>×</strong> between arrows is the cross product, an arrow standing out of both; <strong>|…|</strong> is an arrow's length. <strong>n</strong> is the normal (length 1), <strong>L</strong> the direction to the light (length 1), and <strong>n · L</strong> their dot product, which is cos θ. <strong>θ</strong> is an angle and <strong>π</strong> is 3.14159….</p>
+      <p class="lead">Reading the symbols: <strong>θ</strong> is an angle; <strong>cos θ</strong> is how far across a circle of radius 1 you get at that angle (1 at 0°, 0 at 90°). <strong>n</strong> is the direction a triangle faces, <strong>L</strong> the direction to the light. <strong>π</strong> is 3.14159…. The cross and dot products a computer uses are in Going further, at the end of Step by step.</p>
       <div class="symbols">
-        <div><code class="formula">area of ABC = ½ · |AB × AC|,   n = (AB × AC) ÷ |AB × AC|</code><p>In words: the cross product of two sides is as long as the parallelogram they span, so half of it is the triangle; pointing the other way, it is the triangle's normal.</p></div>
-        <div><code class="formula">brightness = 0.22 + 0.78 · max(0, n · L)</code><p>In words: some light from everywhere, plus more the more squarely the surface faces the light; none of that extra if it faces away.</p></div>
+        <div><code class="formula">brightness = 0.22 + 0.78 · max(0, cos θ),   θ = angle between n and L</code><p>In words: some light from everywhere, plus more the more squarely the triangle faces the light; none of that extra if it faces away (max(0, …) keeps the bigger of 0 and the cosine).</p></div>
+        <div><code class="formula">area of the mesh = sum of ½ · base · height, over every triangle</code><p>In words: add up the flat pieces; the total creeps up on the true area as they get smaller.</p></div>
         <div><code class="formula">gap = 1 − cos(θ/2) ≈ θ·θ ÷ 8</code><p>In words: a straight piece spanning angle θ (in radians) of a circle of radius 1 sits that far inside it at its middle. Halve θ and the gap is a quarter.</p></div>
         <div><code class="formula">n · sin(π/n) &lt; π &lt; n · tan(π/n)</code><p>In words: half the perimeter of an n-sided shape inside a circle of radius 1 is less than π, and half of the one outside is more. With n = 96, Archimedes got 3.1408 &lt; π &lt; 3.1429.</p></div>
       </div>

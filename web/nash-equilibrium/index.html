@@ -103,7 +103,7 @@
         <li><strong>Guess 33.3.</strong> <span>That is two-thirds of 50: the right answer if everyone else picked at random. Against players who think one step further, it is too high.</span><button class="outline" data-try="0">Show me</button></li>
         <li><strong>Guess 0, the answer from the textbook.</strong> <span>In a first round you almost always lose: the others don't think that far.</span><button class="outline" data-try="1">Show me</button></li>
         <li><strong>Play five quick rounds against the computer players.</strong> <span>Each round you guess two-thirds of the last average. Watch the average fall round after round, towards 0.</span><button class="outline" data-try="2">Show me</button></li>
-        <li><strong>Play with friends.</strong> <span>Send the link. You see a tick when someone has locked in, never their number. Their number arrives with a fingerprint, so nobody can change it after seeing yours.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Play with friends.</strong> <span>Send the link. You see a tick when someone has locked in, never their number. Their number arrives as a sealed code, so nobody can change it after seeing yours.</span><button class="outline" data-try="3">Show me</button></li>
       </ol>
     </section>
 
@@ -132,23 +132,23 @@
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">5</span>Reply to the reply: 0 is the only resting point</h3><p>If the others average x, your best guess is ⅔·x: the purple line. Start from the round's average, go up to the purple line for the best reply, across to the grey diagonal to make that the new average, and repeat. The staircase walks down into 0.</p><p>0 is the one place where the best reply to everyone is to do exactly what everyone does: nobody can do better by changing on their own. That is a <em>Nash equilibrium</em>. Make the fraction exactly 1 and every number becomes one.</p>
+        <div><h3><span class="num">5</span>Reply to the reply: 0 is the only resting point</h3><p>If the others average x, your best guess is ⅔·x: the purple line. Start from the round's average, go up to the purple line for the best reply, across to the grey diagonal (new average = your guess) to make that the new average, and repeat. The staircase walks down into 0.</p><p>0 is the one place where the best reply to everyone is to do exactly what everyone does: nobody can do better by changing on their own. That is a <em>Nash equilibrium</em>. Make the fraction exactly 1 and every number becomes an equilibrium.</p>
           <label class="inline">Fraction of the average <select id="pFig"><option value="0.6667" selected>two-thirds</option><option value="0.5">one half</option><option value="0.9">nine tenths</option><option value="1">exactly 1</option></select></label></div>
         <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">6</span>Round after round, the group walks down</h3><p>People learn. After a round, many guess two-thirds of the last average, so the next average is lower, and the next lower still. The bars are your rounds; the dotted line falls by a third each round from your first average, the way perfect replies would.</p><p>The equilibrium is not where a first round lands. It is where the group is heading.</p></div>
+        <div><h3><span class="num">6</span>Round after round, the group walks down</h3><p>People learn. After a round, many guess two-thirds of the last average, so the next average is lower, and the next lower still. The bars are your rounds; the dashed purple line falls by a third each round from your first average, the way perfect replies would.</p><p>The equilibrium is not where a first round lands. It is where the group is heading.</p></div>
         <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
       </div>
     </section>
 
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
-      <p class="lead">Reading the symbols: <strong>g₁, g₂, … gₙ</strong> ("g sub 1") are the n players' guesses, <strong>T</strong> the target, <strong>⅔·x</strong> two-thirds times x. <strong>(⅔)ᵏ</strong> is two-thirds multiplied by itself k times. <strong>g*</strong> is the equilibrium guess and <strong>⇒</strong> reads "therefore".</p>
+      <p class="lead">Reading the symbols: <strong>g₁, g₂, … gₙ</strong> ("g sub 1") are the n players' guesses, <strong>Lₖ</strong> the guess of a level-k thinker, <strong>T</strong> the target, <strong>⅔·x</strong> two-thirds times x. <strong>(⅔)ᵏ</strong> is two-thirds multiplied by itself k times. <strong>g*</strong> is the equilibrium guess and <strong>⇒</strong> reads "therefore".</p>
       <div class="symbols">
         <div><code class="formula">T = ⅔ · (g₁ + g₂ + … + gₙ) / n</code><p>The target is two-thirds of the average of all n guesses, yours included.</p></div>
-        <div><code class="formula">gₖ = 50 · (⅔)ᵏ</code><p>A level-k thinker replies to level k − 1: 50, 33.3, 22.2, 14.8, … each two-thirds of the one before.</p></div>
+        <div><code class="formula">Lₖ = 50 · (⅔)ᵏ</code><p>A level-k thinker replies to level k − 1: 50, 33.3, 22.2, 14.8, … each two-thirds of the one before.</p></div>
         <div><code class="formula">b(x) = ⅔·x,   g* = ⅔·g*  ⇒  g* = 0</code><p>The best reply to an average x is ⅔·x. The equilibrium is the guess that is its own best reply, and the only one is 0.</p></div>
         <div><code class="formula">no sensible guess above 100 · (⅔)ᵏ</code><p>After k rounds of crossing out guesses that can never win, everything above 100·(⅔)ᵏ is gone.</p></div>
       </div>

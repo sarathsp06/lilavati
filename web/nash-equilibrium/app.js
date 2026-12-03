@@ -85,9 +85,6 @@ function draw() {
   const X = v => L.l + (W - L.l - L.r) * v / 100;
   L.axis = H - 14 - 46 * z;
   c.clearRect(0, 0, W, H);
-  // the levels of thinking, faint
-  c.font = `${11 * z}px system-ui`; c.textAlign = 'center';
-  for (let k = 0; k <= 3; k++) { const v = level_guess(k, P, 50); c.strokeStyle = 'rgba(0,0,0,.06)'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(v), 40); c.lineTo(X(v), L.axis); c.stroke(); c.fillStyle = '#a8a29e'; c.fillText(z < 1.6 ? `level ${k}` : `L${k}`, X(v), 30); }
   axis(c, W, X, L.axis, z);
   const h = last();
   if (st.phase === 'done' && h) {
@@ -108,8 +105,19 @@ function draw() {
       c.font = `${13 * z}px system-ui`; c.textAlign = 'center'; c.fillText(`average ${fmt(h.avg)}`, ax, L.axis + 42 * z); }
     if (kt > 0) { const tx = X(h.avg + (h.target - h.avg) * kt); marker(c, tx, L.axis + 4, 64, ACC, `⅔ of the average = ${fmt(h.target)}`, z); }
   } else {
-    // guessing: my number (only I see it) and last round's target as a hint
+    // guessing: my number (only I see it) and last round's target as a hint; before the first round, a round of
+    // computer players in grey, so the line shows what a round looks like
     if (h) marker(c, X(h.target), L.axis, 70, 'rgba(190,18,60,.35)', `last round: ${fmt(h.target)}`, z, [6, 6]);
+    else {
+      const ex = example(), pos = stack(ex.entries, X, L.axis, 16 * Math.min(z, 1.4));
+      c.globalAlpha = 0.45;
+      ex.entries.forEach((e, i) => { c.fillStyle = CPU; c.beginPath(); c.arc(X(e.v), L.axis - 16 - pos[i] * 16 * Math.min(z, 1.3), 6 * Math.min(z, 1.3), 0, 7); c.fill(); });
+      c.globalAlpha = 1;
+      const hy = 24 * Math.min(z, 1.4), ty = hy + 16 + 15 * z;   // the note, then the target's label, then the average's, each clear of the one above
+      marker(c, X(ex.avg), L.axis, ty + 20 + 16 * z, 'rgba(28,25,23,.4)', `average ${fmt(ex.avg)}`, z, [4, 4]);
+      marker(c, X(ex.target), L.axis, ty, 'rgba(190,18,60,.45)', `⅔ of it: ${fmt(ex.target)}`, z, [6, 6]);
+      c.font = `${13 * z}px system-ui`; c.fillStyle = MUTED; c.textAlign = 'left'; c.fillText('in grey: a round of computer players, for example', 8, hy);
+    }
     const v = st.mine ?? guess(), x = X(v);
     c.fillStyle = st.mine !== null ? ACC : 'rgba(190,18,60,.55)'; c.beginPath(); c.arc(x, L.axis - 20, 11 * Math.min(z, 1.3), 0, 7); c.fill();
     c.font = `600 ${14 * z}px system-ui`; c.textAlign = 'center'; c.fillStyle = ACC;
@@ -188,27 +196,45 @@ function fig1(c, W, H, t, r) {
   $('cap1').textContent = `Round ${r.round}: ${r.entries.length} guesses. The seesaw balances at ${fmt(r.avg)}, the average: the distances to the left add up to the same as those to the right.`;
 }
 
+// one row per guess, in order; each guess's distance to the target drawn at its own height, the winner's in gold and
+// named; the finished picture holds for 3.5 s before the cut starts again
 function fig2(c, W, H, t, r) {
-  const X = v => 40 + (W - 80) * v / 100, y = 230, z = zoom(c.canvas), ph = (t % 8) / 8;
+  const X = v => 40 + (W - 80) * v / 100, y = H - 46, z = zoom(c.canvas), ph = (t % 9.5) / 6;
   axis(c, W, X, y, z);
   // 0 → average as a bar, cut in three, two kept
-  const third = r.avg / 3, k1 = ease(ph / 0.25), k2 = ease((ph - 0.25) / 0.2), k3 = ease((ph - 0.45) / 0.3);
-  c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(X(0), 70, (X(r.avg) - X(0)) * k1, 26);
-  c.fillStyle = INK; c.font = `${12 * z}px system-ui`; c.textAlign = 'center';
-  if (k1 >= 1) c.fillText(`average ${fmt(r.avg)}`, X(r.avg), 60);
-  if (k2 > 0) for (let i = 1; i <= 2; i++) { c.globalAlpha = k2; c.fillRect(X(third * i) - 1, 64, 2, 38); c.globalAlpha = 1; }
-  if (k2 >= 1) { c.fillStyle = 'rgba(190,18,60,.5)'; c.fillRect(X(0), 70, X(2 * third) - X(0), 26); c.fillStyle = ACC; c.fillText(`two of three parts = ${fmt(r.target)}`, X(r.target / 2), 120); }
-  if (k2 >= 1) marker(c, X(r.target), 98, y, ACC, '', z);
-  // every guess, and its distance to the target
-  const pos = stack(r.entries, X, y, 13), best = Math.min(...r.entries.map(e => Math.abs(e.v - r.target)));
-  r.entries.forEach((e, i) => {
-    const yy = y - 12 - pos[i] * 13, win = Math.abs(Math.abs(e.v - r.target) - best) < 1e-9;
-    if (k3 > 0) { c.strokeStyle = win ? GOLD : 'rgba(0,0,0,.18)'; c.lineWidth = win ? 4 : 1.5; c.beginPath(); const yl = y + 40 + i * 8; c.moveTo(X(e.v), yl); c.lineTo(X(e.v + (r.target - e.v) * k3), yl); c.stroke(); }
-    c.fillStyle = e.cpu ? CPU : e.id === game.self ? ACC : BLUE; c.beginPath(); c.arc(X(e.v), yy, 6, 0, 7); c.fill();
-    if (win && k3 >= 1) { c.strokeStyle = GOLD; c.lineWidth = 3; c.beginPath(); c.arc(X(e.v), yy, 11, 0, 7); c.stroke(); c.fillStyle = GOLD; c.font = `600 ${13 * z}px system-ui`; c.fillText(`closest: ${fmt(e.v)}`, X(e.v), yy - 16); }
+  const third = r.avg / 3, k1 = ease(ph / 0.25), k2 = ease((ph - 0.3) / 0.2), k3 = ease((ph - 0.55) / 0.35);
+  const bt = 40 * z, bh = 22;
+  c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(X(0), bt, (X(r.avg) - X(0)) * k1, bh);
+  c.font = `${12 * z}px system-ui`; c.textAlign = 'left'; c.fillStyle = INK;
+  if (k1 >= 1) c.fillText(`average ${fmt(r.avg)}`, X(r.avg) + 6, bt + bh - 5);
+  if (k2 > 0) for (let i = 1; i <= 2; i++) { c.globalAlpha = k2; c.fillRect(X(third * i) - 1, bt - 6, 2, bh + 12); c.globalAlpha = 1; }
+  const rows = r.entries.map((e, i) => [e.v, i]).sort((p, q) => p[0] - q[0]), top = bt + bh + 40 * z, rh = Math.min(24, (y - 18 - top) / Math.max(1, rows.length - 1));
+  const best = Math.min(...r.entries.map(e => Math.abs(e.v - r.target)));
+  if (k2 >= 1) {
+    c.fillStyle = 'rgba(190,18,60,.5)'; c.fillRect(X(0), bt, X(2 * third) - X(0), bh);
+    marker(c, X(r.target), bt + bh, y, ACC, '', z);
+    // the target's label beside its line, under the bar, on the side with room
+    c.font = `600 ${13 * z}px system-ui`; const s2 = `target: two of three parts = ${fmt(r.target)}`, sw = c.measureText(s2).width, right = X(r.target) + 8 + sw < W - 6;
+    c.fillStyle = ACC; c.textAlign = right ? 'left' : 'right'; c.fillText(s2, X(r.target) + (right ? 8 : -8), bt + bh + 24 * z);
+  }
+  // every guess on its own row, and its distance to the target at that height
+  let win = null;
+  rows.forEach(([v, i], k) => {
+    const e = r.entries[i], yy = top + k * rh, w = Math.abs(Math.abs(v - r.target) - best) < 1e-9;
+    if (w && !win) win = [e, yy];
+    if (k3 > 0) { c.strokeStyle = w && k3 >= 1 ? GOLD : 'rgba(87,83,78,.55)'; c.lineWidth = w && k3 >= 1 ? 5 : 2.5; c.beginPath(); c.moveTo(X(v), yy); c.lineTo(X(v + (r.target - v) * k3), yy); c.stroke(); }
+    c.fillStyle = e.cpu ? CPU : e.id === game.self ? ACC : BLUE; c.beginPath(); c.arc(X(v), yy, 6 * Math.min(z, 1.6), 0, 7); c.fill();
+    if (w && k3 >= 1) { c.strokeStyle = GOLD; c.lineWidth = 3; c.beginPath(); c.arc(X(v), yy, 10 * Math.min(z, 1.6), 0, 7); c.stroke(); }
   });
+  if (win && k3 >= 1) {
+    const [e, yy] = win, d = Math.abs(e.v - r.target), s2 = `winner: ${e.id === game.self ? 'you' : e.name}, ${fmt(d)} away`;
+    c.font = `600 ${13 * z}px system-ui`; const sw = c.measureText(s2).width, xr = Math.max(X(e.v), X(r.target)) + 16, left = xr + sw > W - 6;
+    c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect((left ? Math.min(X(e.v), X(r.target)) - 16 - sw : xr) - 3, yy - 13 * z, sw + 6, 17 * z);
+    c.fillStyle = GOLD; c.textAlign = left ? 'right' : 'left'; c.fillText(s2, left ? Math.min(X(e.v), X(r.target)) - 16 : xr, yy + 5 * z);
+  }
+  c.textAlign = 'left';
   const w = r.entries[r.win[0]];
-  $('cap2').textContent = `⅓ of ${fmt(r.avg)} is ${fmt(third)}; two of those make ${fmt(r.target)}. The lines below are each guess's distance to it: ${w ? `${w.id === game.self ? 'yours' : w.name + "'s"} (${fmt(w.v)}) is the shortest, ${fmt(Math.abs(w.v - r.target))} away.` : ''}`;
+  $('cap2').textContent = `⅓ of ${fmt(r.avg)} is ${fmt(third)}; two of those make the target, ${fmt(r.target)}. Each guess has its own row, lowest at the top, and a line to the target: ${w ? `${w.id === game.self ? 'yours' : w.name + "'s"} (${fmt(w.v)}) is the shortest, ${fmt(Math.abs(w.v - r.target))} away.` : ''}`;
 }
 
 function fig3(c, W, H, t, r) {
@@ -276,7 +302,11 @@ function fig5(c, W, H, t, r) {
     c.fillText('0: its own', X(0) + 12, ty); c.fillText('best reply', X(0) + 12, ty + lh);
     c.strokeStyle = 'rgba(28,25,23,.45)'; c.lineWidth = 1.2; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(0) + 8, ty + lh + 6); c.lineTo(X(0) + 3, Y(0) - 10); c.stroke(); c.setLineDash([]);
   }
-  c.font = `600 ${13 * z}px system-ui`; c.fillStyle = '#7c3aed'; c.textAlign = 'right'; c.fillText(`best reply = ${p === 1 ? '' : fmt(p, 2) + ' × '}average`, X(100), Y(100 * p) + (p === 1 ? 20 : -8));
+  // the two lines named to the right of the box, where nothing else is drawn
+  c.font = `600 ${13 * z}px system-ui`; c.textAlign = 'left'; const lh5 = 1.2 * +/([\d.]+)px/.exec(c.font)[1];
+  c.fillStyle = '#78716c'; c.fillText('new average', X(100) + 8, Y(100) + 4); c.fillText('= your guess', X(100) + 8, Y(100) + 4 + lh5);
+  const py = p === 1 ? Y(100) + 4 + 2.6 * lh5 : Math.max(Y(100 * p) + 4, Y(100) + 4 + 2.6 * lh5);
+  c.fillStyle = '#7c3aed'; c.fillText('best reply', X(100) + 8, py); c.fillText(`= ${p === 1 ? '1' : fmt(p, 2)} × average`, X(100) + 8, py + lh5);
   $('cap5').textContent = p === 1
     ? 'With the fraction exactly 1 the purple line lies on the diagonal: every number is its own best reply, so whatever everyone picks together is an equilibrium.'
     : `From the round's average ${fmt(x0)}: ${xs.slice(1, 5).map(v => fmt(v)).join(', ')} … after 12 replies ${fmt(xs[12], 2)}. Only 0 maps to itself.`;
@@ -294,15 +324,21 @@ function fig6(c, W, H, t, r) {
   hist.forEach((h, i) => {
     const x = M + 40 + i * bw;
     c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(x + bw * 0.15, Y(h.avg * grow), bw * 0.32, Y(0) - Y(h.avg * grow));
-    c.fillStyle = 'rgba(190,18,60,.7)'; c.fillRect(x + bw * 0.5, Y(h.target * grow), bw * 0.32, Y(0) - Y(h.target * grow));
+    c.fillStyle = ACC; c.fillRect(x + bw * 0.5, Y(h.target * grow), bw * 0.32, Y(0) - Y(h.target * grow));
     c.fillStyle = MUTED; c.font = `${12 * z}px system-ui`; c.textAlign = 'center'; c.fillText(`round ${h.round}`, x + bw / 2, H - M + 18);
-    if (grow >= 1) { c.fillStyle = INK; c.fillText(fmt(h.avg), x + bw * 0.31, Y(h.avg) - 6); }
   });
   // where perfect replies would go: two-thirds less each round
-  c.strokeStyle = ACC; c.setLineDash([5, 5]); c.lineWidth = 2; c.beginPath();
+  c.strokeStyle = '#7c3aed'; c.setLineDash([5, 5]); c.lineWidth = 2.5; c.beginPath();
   hist.forEach((h, i) => { const v = hist[0].avg * P ** i, x = M + 40 + i * bw + bw / 2; i ? c.lineTo(x, Y(v)) : c.moveTo(x, Y(v)); }); c.stroke(); c.setLineDash([]);
   c.strokeStyle = '#d6d3d1'; c.beginPath(); c.moveTo(M + 30, Y(0)); c.lineTo(W - M, Y(0)); c.stroke();
+  // the averages, on a white patch over the dashed line
+  if (grow >= 1) hist.forEach((h, i) => {
+    const x = M + 40 + i * bw + bw * 0.31, s2 = fmt(h.avg); c.font = `${12 * z}px system-ui`; c.textAlign = 'center';
+    const tw = c.measureText(s2).width, fs = +/([\d.]+)px/.exec(c.font)[1];
+    c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(x - tw / 2 - 2, Y(h.avg) - 6 - fs, tw + 4, fs + 3); c.fillStyle = INK; c.fillText(s2, x, Y(h.avg) - 6);
+  });
   c.font = `${12 * z}px system-ui`; c.textAlign = 'left'; c.fillStyle = MUTED; c.fillText('grey: average   red: ⅔ of it (the winning number)', M, 24);
+  c.fillStyle = '#7c3aed'; c.fillText('dashed purple: a third less each round, perfect replies', M, 24 + 18 * Math.min(z, 1.6));
   $('cap6').textContent = ex ? 'Computer players on their own, replying to the last average each round. Play two or more rounds above and this shows yours.'
     : `Your ${n} rounds: the average went from ${fmt(hist[0].avg)} to ${fmt(hist[n - 1].avg)}.`;
 }
@@ -370,7 +406,7 @@ function arrow(c, x0, y0, x1, y1, col, w) {
 function drawIdea() {
   const g = GAMES[ideaGame()], gains = Array.from(switch_gains(F(g.you), F(g.them)));
   const W = Math.round(ideaCv.clientWidth || 700), narrow = W < 560, dpr = devicePixelRatio || 1;
-  const pad = 12, LW = narrow ? 92 : 140, legendH = 66, HH = 46, ch = narrow ? 118 : 132;
+  const pad = 12, LW = narrow ? 92 : 140, legendH = 87, HH = 46, ch = narrow ? 118 : 132;
   const cw = (W - LW - pad) / 2, gx = LW, gy = pad + legendH + HH, H = Math.round(gy + 2 * ch + pad);
   if (ideaCv.width !== Math.round(W * dpr) || ideaCv.height !== Math.round(H * dpr)) { ideaCv.width = Math.round(W * dpr); ideaCv.height = Math.round(H * dpr); ideaCv.style.height = H + 'px'; }
   const c = ideaC; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
@@ -383,6 +419,8 @@ function drawIdea() {
     c.fillStyle = col; c.fillRect(lx, ly - 5, 14, 10); if (col === GOLD_BG) { c.strokeStyle = GOLD; c.lineWidth = 1; c.strokeRect(lx + 0.5, ly - 4.5, 13, 9); } c.fillStyle = INK; c.fillText(text, lx + 20, ly);
     ly += 21;
   }
+  c.strokeStyle = INK; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.beginPath(); c.ellipse(lx + 7, ly, 9, 5, 0, 0, 2 * Math.PI); c.stroke(); c.setLineDash([]);
+  c.fillStyle = INK; c.fillText(narrow ? 'dashed rings: the numbers compared' : 'dashed rings: the numbers compared for the framed cell', lx + 20, ly);
   // headers: their choices across the top, yours down the side
   c.textAlign = 'center';
   for (let k = 0; k < 2; k++) {
@@ -430,11 +468,11 @@ function ideaWords() {
   $('ideaStory').textContent = g.story;
   const eqs = gains.map((v, i) => (v === 0 ? `(${n[i >> 1]}, ${n[i & 1]})` : null)).filter(Boolean);
   $('ideaCap').textContent = `Tap a cell to read it. ${eqs.length ? `Nash equilibri${eqs.length > 1 ? 'a' : 'um'} (your choice, theirs): ${eqs.join(' and ')}.` : 'No cell without an arrow out: no equilibrium in plain choices.'}`;
-  const yes = (a, b) => (a >= b ? `${a} ≥ ${b} ✓` : `${a} ≥ ${b} ✗`);
-  $('ideaFormula').textContent = `(${n[r]}, ${n[k]}):  you ${yes(g.you[s], yo)}   them ${yes(g.them[s], to)}   ⇒  ${gains[s] ? 'not an equilibrium' : 'Nash equilibrium'}`;
+  const yes = (a, b) => (a >= b ? `${a}, or ${b} by switching → would stay ✓` : `${a}, or ${b} by switching → would switch ✗`);
+  $('ideaFormula').textContent = `(${n[r]}, ${n[k]}):  You: ${yes(g.you[s], yo)}   Them: ${yes(g.them[s], to)}   ⇒  ${gains[s] ? 'not an equilibrium' : 'Nash equilibrium'}`;
   const youPart = g.you[s] >= yo ? `If you switched to ${n[1 - r]} on your own you would get ${yo}, no more, so you stay.` : `If you switched to ${n[1 - r]} on your own you would get ${yo}, more, so you would switch: the red arrow.`;
   const themPart = g.them[s] >= to ? `If they switched to ${n[1 - k]} they would get ${to}, no more, so they stay.` : `If they switched to ${n[1 - k]} they would get ${to}, more, so they would switch: the blue arrow.`;
-  $('ideaSay').innerHTML = `Read the line above as: in the cell where you pick <strong>${n[r]}</strong> and they pick <strong>${n[k]}</strong>, are your points at least what you would get in the other row (same column), and are theirs at least what they would get in the other column (same row)? `
+  $('ideaSay').innerHTML = `Read the line above as: in the cell where you pick <strong>${n[r]}</strong> and they pick <strong>${n[k]}</strong>, what does each of you get, and what would each get by switching alone (you to the other row, they to the other column)? The dashed rings in the table mark the numbers compared. `
     + `Here you get ${g.you[s]}. ${youPart} They get ${g.them[s]}. ${themPart} ${gains[s] ? 'Somebody gains by moving alone, so this is not an equilibrium.' : 'Nobody gains by moving alone: this cell is a Nash equilibrium.'}<br><br>${g.end}`;
 }
 function ideaShow() { ideaWords(); drawIdea(); }

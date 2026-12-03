@@ -53,6 +53,7 @@ function step(dt) {
   g.t += dt;
   if (g.phase === 'opening' && g.t > opening()) {
     g.phase = 'decide'; g.t = 0;
+    if (g.hand && !car_shown(g.car, g.pick, g.kept)) lastHand = [g.pick, g.kept];
     if (car_shown(g.car, g.pick, g.kept)) { g.phase = 'done'; g.choice = ''; record(); }
   }
   if (g.phase === 'reveal' && g.t > 0.5 * speed()) { g.phase = 'done'; g.t = 0; }
@@ -122,15 +123,17 @@ function drawStage() {
 }
 // how often staying and switching have won, game after game
 function chart() {
-  const L = 70, R = W - 150, T = 370, B = H - 30, [pS, pW] = Array.from(chances(n, knows)), total = Math.max(10, tally[0]);
+  const L = 70, R = W - 150, T = 392, B = H - 30, [pS, pW] = Array.from(chances(n, knows)), total = Math.max(10, tally[0]);
   const X = k => L + (R - L) * k / total, Y = v => B - (B - T) * v;
   c.strokeStyle = '#e5e1d8'; c.lineWidth = 1; c.beginPath(); c.moveTo(L, T); c.lineTo(L, B); c.lineTo(R, B); c.stroke();
-  c.fillStyle = '#888'; c.font = '17px system-ui';
-  for (const v of [0, 0.5, 1]) c.fillText(`${v * 100}%`, L - 52, Y(v) + 6);
-  c.fillText(`${tally[0]} game${tally[0] === 1 ? '' : 's'}`, R - 90, B + 22);
+  c.fillStyle = '#888'; c.font = '17px system-ui'; c.textAlign = 'right';
+  for (const v of [0, 0.5, 1]) c.fillText(`${v * 100}%`, L - 8, Y(v) + 6);
+  c.fillText(`${tally[0]} game${tally[0] === 1 ? '' : 's'}`, R, B + 22); c.textAlign = 'left';
   for (const [v, col] of [[pS, ST], [pW, SW]]) { c.strokeStyle = col; c.globalAlpha = 0.4; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(R, Y(v)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
   const lastH = hist[hist.length - 1], ys = lastH ? [Y(lastH[1] / lastH[0]), Y(lastH[2] / lastH[0])] : [0, 0];
-  if (lastH && Math.abs(ys[0] - ys[1]) < 18) { const m = (ys[0] + ys[1]) / 2, up = lastH[1] >= lastH[2] ? 0 : 1; ys[up] = m - 9; ys[1 - up] = m + 9; }
+  // the two labels on the right never closer than a line of their text (phones draw it bigger)
+  c.font = '600 19px system-ui'; const sep = 1.15 * +/([\d.]+)px/.exec(c.font)[1];
+  if (lastH && Math.abs(ys[0] - ys[1]) < sep) { const m = (ys[0] + ys[1]) / 2, up = lastH[1] >= lastH[2] ? 0 : 1; ys[up] = m - sep / 2; ys[1 - up] = m + sep / 2; }
   for (const [k, col, name] of [[1, ST, 'staying'], [2, SW, 'switching']]) {
     if (!hist.length) continue;
     c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath();
@@ -138,7 +141,8 @@ function chart() {
     const last = hist[hist.length - 1], v = last[k] / last[0];
     c.fillStyle = col; c.font = '600 19px system-ui'; c.fillText(`${name} ${Math.round(v * 100)}%`, R + 8, ys[k - 1] + 5);
   }
-  c.fillStyle = '#555'; c.font = '17px system-ui'; c.fillText(`dashed: the exact chances, ${fmt(pS)} and ${fmt(pW)}`, L, T - 8);
+  c.fillStyle = '#555'; c.font = '600 17px system-ui'; c.fillText('share of games won', 8, T - 22);
+  c.font = '17px system-ui'; c.textAlign = 'right'; c.fillText(`dashed: exact ${fmt(pS)} and ${fmt(pW)}`, W - 10, T - 22); c.textAlign = 'left';
 }
 const fmt = v => (Math.abs(v - 0.5) < 1e-9 ? '1/2' : Math.abs(v - 1 / n) < 1e-9 ? `1/${n}` : `${n - 1}/${n}`);
 
@@ -185,18 +189,17 @@ $('fast').addEventListener('click', () => {
   if (hist.length > 400) hist = hist.filter((_, k) => k % 2 === 0 || k === hist.length - 1);
   panel();
 });
-function reset() { seed = (seed + 1) >>> 0; next = 0; tally = [0, 0, 0, 0]; mine = [0, 0, 0, 0]; hist = []; autoGames = 0; newGame(!auto); panel(); }
+function reset() { lastHand = null; seed = (seed + 1) >>> 0; next = 0; tally = [0, 0, 0, 0]; mine = [0, 0, 0, 0]; hist = []; autoGames = 0; newGame(!auto); panel(); }
 $('reset').addEventListener('click', reset);
 $('doors').addEventListener('change', () => { n = +$('doors').value; reset(); });
 $('host').addEventListener('change', () => { knows = $('host').value === 'knows'; reset(); });
 
 // ---------- step figures ----------
 const fig = id => { const e = $(id), g2 = e.getContext('2d'); g2.clearRect(0, 0, e.width, e.height); return [g2, e.width, e.height]; };
-// the game the figures follow: your pick and the door the host left shut (or door 1 and door 2)
-function seen() {
-  if (g.pick >= 0 && g.phase !== 'opening') return [g.pick, g.kept];
-  return [0, 1];
-}
+// the game the figures follow: your pick and the door the host left shut in the last game you played by hand, or
+// door 1 and door 2 until you play one; never the auto-played games, so the figures hold still while you read
+let lastHand = null;
+function seen() { return lastHand && lastHand[0] < n && lastHand[1] < n ? lastHand : [0, 1]; }
 const text = (g2, s, x, y, col = '#111', font = '600 15px system-ui') => { g2.fillStyle = col; g2.font = font; g2.fillText(s, x, y); };
 
 // 1: the car visits every world; count the worlds where it is behind your pick
@@ -255,7 +258,7 @@ function worlds(id, capId, sec, kn) {
       g2.fillStyle = lives ? col : match && shown ? '#dc2626' : j === P ? '#bfdbfe' : '#fed7aa'; g2.fillRect(x, y, cw, sh);
       if (cw > 3 && sh > 3) { g2.strokeStyle = '#fff'; g2.lineWidth = n === 100 ? 0.5 : 1.5; g2.strokeRect(x, y, cw, sh); }
       g2.globalAlpha = 1;
-      if (n === 3 && fade < 0.6) text(g2, `keeps ${kept + 1}`, x + 6, y + 18, lives ? '#fff' : '#555', '12px system-ui');
+      if (n === 3 && fade < 0.6) text(g2, `leaves ${kept + 1} shut`, x + 6, y + 18, lives ? '#fff' : '#555', '12px system-ui');
       if (match && shown && fade > 0.5 && n === 3) text(g2, '✗ car shown', x + 6, y + sh / 2 + 5, '#fff', '600 13px system-ui');
     }
     if (n <= 10) text(g2, `${j + 1}`, x0 + j * cw + cw / 2 - 4, y0 + S + 18, '#555', '13px system-ui');
@@ -295,7 +298,7 @@ function ex4(sec) {
     const side = right ? 0 : 1, k = piles[side].length; piles[side].push(i);
     const [tx, ty] = slot(side, k), e = 1 - (1 - clamp(t)) ** 3, x = 297 + (tx - 297) * e, y = 80 + (ty - 80) * e;
     g2.fillStyle = right ? ST : SW; g2.fillRect(x, y, tile, tile);
-    g2.fillStyle = '#fff'; g2.font = '600 14px system-ui'; g2.fillText(right ? '✓' : '✗', x + 6, y + 16);
+    g2.fillStyle = '#fff'; g2.font = '600 14px system-ui'; g2.fillText('✓', x + 6, y + 16);   // a win either way: for staying (blue) or for switching (orange)
   });
   const a = piles[0].length, b = piles[1].length;
   text(g2, `${a}`, 30, 380, ST, '600 18px system-ui'); text(g2, `${b}`, 340, 380, SW, '600 18px system-ui');
