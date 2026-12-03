@@ -115,15 +115,17 @@ function graph(k) {
   arr.forEach((v, i) => { const x = X(i * DT), y = Y(v); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
   // the tangent (slope) on distance and velocity
   if ($('extras').checked && k !== 'a') {
-    const slope = valAt(k === 's' ? cur.v : cur.a, t), v = valAt(arr, t), d = 1.2;
+    const slope = valAt(k === 's' ? cur.v : cur.a, t), v = valAt(arr, t), d = 1.6;
     c.save(); c.beginPath(); c.rect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b); c.clip();
-    c.strokeStyle = '#f59e0b'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(t - d), Y(v - slope * d)); c.lineTo(X(t + d), Y(v + slope * d)); c.stroke(); c.restore();
+    // a white edge under a thick dark orange line, so the tangent stands out where it lies on the curve
+    for (const [col, lw] of [['#fff', 7], ['#ea580c', 3.5]]) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); c.moveTo(X(t - d), Y(v - slope * d)); c.lineTo(X(t + d), Y(v + slope * d)); c.stroke(); }
+    c.restore();
   }
   c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(t), PAD.t); c.lineTo(X(t), h - PAD.b); c.stroke();
   c.fillStyle = info.col; c.beginPath(); c.arc(X(t), Y(valAt(arr, t)), 5, 0, 7); c.fill();
   c.font = 'bold 13px system-ui'; c.fillText(`${info.name} (${info.unit})${k === src ? '  ✎ draw here' : ''}`, PAD.l + 6, PAD.t + 12);
   if ($('extras').checked) {
-    c.font = '12px system-ui'; c.fillStyle = '#b45309';
+    c.font = '12px system-ui'; c.fillStyle = '#c2410c';
     const note = k === 's' ? 'orange: slope = velocity' : k === 'v' ? 'orange: slope = acceleration · shaded: area = distance gone' : 'shaded: area = change in velocity';
     c.fillText(note, w - PAD.r - c.measureText(note).width - 4, PAD.t + 12);
   }
@@ -142,54 +144,111 @@ function frame(now) {
 }
 
 // ---------- the walk-through figures ----------
-function fig(id) { const cv = $(id), c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); return [c, cv.width, cv.height]; }
-function axes(c, w, h, arr, col, pad = 34) {
-  const [lo, hi] = nice(arr), X = time => pad + (w - 2 * pad) * time / T, Y = v => h - pad - (h - 2 * pad) * (v - lo) / (hi - lo);
-  c.strokeStyle = '#ccc'; c.lineWidth = 1; c.beginPath(); c.moveTo(pad, Y(0)); c.lineTo(w - pad, Y(0)); c.moveTo(pad, pad); c.lineTo(pad, h - pad); c.stroke();
-  c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); arr.forEach((v, i) => { i ? c.lineTo(X(i * DT), Y(v)) : c.moveTo(X(i * DT), Y(v)); }); c.stroke();
-  return { X, Y };
+const ORANGE = '#ea580c', INK = '#1c1917', INK2 = '#57534e';
+// z: how much to enlarge writing so it stays readable when the canvas is shrunk on a phone
+function fig(id) { const cv = $(id), c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); return [c, cv.width, cv.height, Math.min(1.9, Math.max(1, 0.75 * cv.width / (cv.clientWidth || cv.width)))]; }
+function label(c, text, x, y, col, z, size = 12.5, align = 'left', weight = 600) {
+  c.font = `${weight} ${Math.round(size * z)}px system-ui`; c.textAlign = align;
+  const w = c.measureText(text).width, lx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  c.fillStyle = 'rgba(255,255,255,.88)'; c.fillRect(lx - 3, y - size * z, w + 6, size * z * 1.3);
+  c.fillStyle = col; c.fillText(text, x, y); c.textAlign = 'left';
+}
+// a graph of one quantity over the 10 s in the box (top … bottom): numbered axes in seconds and in its unit,
+// its name on the left, the curve in its colour
+function axes(c, w, h, z, arr, k, top = 54, bottom = h, upTo = T) {
+  const [lo, hi] = nice(arr), L = 44 * z, R = w - 12, Tp = top, B = bottom - 24 * z;
+  const X = time => L + (R - L) * time / T, Y = v => B - (B - Tp) * (v - lo) / (hi - lo);
+  c.font = `${Math.round(11 * z)}px system-ui`; c.lineWidth = 1;
+  const { out, st } = ticks(lo, hi, 4);
+  for (const v of out) { c.strokeStyle = '#eee'; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(R, Y(v)); c.stroke(); c.fillStyle = INK2; c.textAlign = 'right'; c.fillText(st < 1 ? v.toFixed(1) : v.toFixed(0), L - 5, Y(v) + 4 * z); }
+  for (let s = 0; s <= T; s += 2) { c.textAlign = s ? 'center' : 'left'; c.fillText(s + ' s', X(s) - (s ? 0 : 3), B + 15 * z); }   // 0 s clear of the 0 beside it
+  c.textAlign = 'left';
+  c.strokeStyle = '#bbb'; c.beginPath(); c.moveTo(L, Y(Math.max(lo, Math.min(hi, 0)))); c.lineTo(R, Y(Math.max(lo, Math.min(hi, 0)))); c.moveTo(L, Tp); c.lineTo(L, B); c.stroke();
+  c.strokeStyle = INFO[k].col; c.lineWidth = 2.5; c.beginPath();
+  for (let i = 0; i * DT <= upTo + 1e-9 && i < N; i++) { const v = arr[i]; i ? c.lineTo(X(i * DT), Y(v)) : c.moveTo(X(i * DT), Y(v)); }
+  c.stroke();
+  label(c, `${INFO[k].name} (${INFO[k].unit})`, L + 6, Tp + 13 * z, INFO[k].col, z, 12, 'left', 700);
+  return { X, Y, L, R, T: Tp, B };
 }
 let ex4Rects = 4;
 function explainAll() {
-  // 1: position with one-second dots
-  { const [c, w, h] = fig('ex1'), { X, Y } = axes(c, w, h, cur.s, INFO.s.col);
-    c.fillStyle = INFO.s.col; for (let s = 0; s <= T; s++) { c.beginPath(); c.arc(X(s), Y(valAt(cur.s, s)), 4, 0, 7); c.fill(); } }
-  // 5: wobble demo (fixed, does not depend on the motion)
-  { const [c, w, h] = fig('ex5'), n = 200, d = 0.05, line = Float64Array.from({ length: n }, (_, i) => 0.5 * i * d + 0.04 * Math.sin(i * 2.7) );
-    const v = Motion.from_distance(line, d, 0), rows = [[line, INFO.s.col], [v.velocity(), INFO.v.col], [v.acceleration(), INFO.a.col]];
-    rows.forEach(([arr, col], r) => { const top = r * h / 3, lo = Math.min(...arr), hi = Math.max(...arr);
-      c.strokeStyle = col; c.lineWidth = 1.8; c.beginPath(); arr.forEach((y, i) => { const X = 20 + (w - 40) * i / n, Y = top + h / 3 - 10 - (h / 3 - 20) * (y - lo) / (hi - lo || 1); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.stroke(); }); }
+  // 1: position with one-second dots, and the jump up from each dot to the next
+  { const [c, w, h, z] = fig('ex1'), { X, Y } = axes(c, w, h, z, cur.s, 's', 30 * z);
+    const pts = Array.from({ length: T + 1 }, (_, s) => valAt(cur.s, s)), big = Math.max(...pts.slice(1).map((v, i) => Math.abs(v - pts[i])));
+    for (let s = 0; s < T; s++) {
+      const d = pts[s + 1] - pts[s];
+      c.strokeStyle = ORANGE; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(s + 1), Y(pts[s])); c.lineTo(X(s + 1), Y(pts[s + 1])); c.stroke();
+      c.strokeStyle = 'rgba(234,88,12,.45)'; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(s), Y(pts[s])); c.lineTo(X(s + 1), Y(pts[s])); c.stroke(); c.setLineDash([]);
+      // the jump in metres just right of its line, halfway up; on a phone only every other one, so they don't touch
+      if (Math.abs(d) > big * 0.02 && (c.canvas.clientWidth > 480 || s % 2 === 1)) label(c, `${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(Math.abs(d) < 10 ? 1 : 0)} m`, X(s + 1) + (s < T - 1 ? 5 : -5) * z, (Y(pts[s]) + Y(pts[s + 1])) / 2 + 5 * z, ORANGE, z, 10.5, s < T - 1 ? 'left' : 'right');   // the last one left of its line
+    }
+    c.fillStyle = INFO.s.col; for (let s = 0; s <= T; s++) { c.beginPath(); c.arc(X(s), Y(pts[s]), 4 * z, 0, 7); c.fill(); }
+    label(c, 'orange: metres gained in each second', w - 12, 18 * z, ORANGE, z, 12, 'right'); }
+  // 5: wobble demo (fixed, does not depend on the motion): each row on its own scale, with the size of its wobble printed
+  { const [c, w, h, z] = fig('ex5'), n = 200, d = 0.05, line = Float64Array.from({ length: n }, (_, i) => 0.5 * i * d + 0.04 * Math.sin(i * 2.7));
+    const v = Motion.from_distance(line, d, 0), cut = a => Array.from(a).slice(3, -3);   // the ends are cut: slopes there use one side only
+    const rows = [['s', cut(line), 'm'], ['v', cut(v.velocity()), 'm/s'], ['a', cut(v.acceleration()), 'm/s²']];
+    const avg = a => a.reduce((p, q) => p + q, 0) / a.length;
+    rows.forEach(([k, arr], r) => {
+      const top = r * h / 3, lo = Math.min(...arr), hi = Math.max(...arr), L = 16, R = w - 16, y0 = top + 30 * z, y1 = top + h / 3 - 8;
+      // wobble: how far it strays either side of its trend (the straight line for position, the average for the slopes)
+      const trend = k === 's' ? arr.map((_, i) => 0.5 * (i + 3) * d) : arr.map(() => avg(arr)), wob = Math.max(...arr.map((y, i) => Math.abs(y - trend[i])));
+      if (r) { c.strokeStyle = '#e7e5e4'; c.beginPath(); c.moveTo(0, top); c.lineTo(w, top); c.stroke(); }
+      c.strokeStyle = INFO[k].col; c.lineWidth = 1.8; c.beginPath();
+      arr.forEach((y, i) => { const X = L + (R - L) * i / (arr.length - 1), Y = y1 - (y1 - y0) * (y - lo) / (hi - lo || 1); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.stroke();
+      const sz = wob < 0.1 ? wob.toFixed(2) : wob < 10 ? wob.toFixed(1) : wob.toFixed(0);
+      label(c, `${INFO[k].name}: wobbles by ± ${sz} ${rows[r][2]}`, L, top + 17 * z, INFO[k].col, z, 12.5, 'left', 700);
+    }); }
 }
 // figures 2, 3 and 4 move: a shrinking gap, a sliding tangent, thinning rectangles
 function explainAnim(sec) {
   if (!motion) return;
-  { const [c, w, h] = fig('ex2'), { X, Y } = axes(c, w, h, cur.s, INFO.s.col);
-    const t0 = 3, ph = (sec % 6) / 6, gap = 4 * Math.pow(0.02, Math.min(1, ph * 1.25)), s0 = valAt(cur.s, t0), s1 = valAt(cur.s, t0 + gap), m = (s1 - s0) / gap;
-    c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip();
+  // 2: rise over run between s(t) and s(t + h), h shrinking from 4 s to 0.1 s, then a pause on the tangent
+  { const [c, w, h, z] = fig('ex2'), { X, Y } = axes(c, w, h, z, cur.s, 's', 60 * z);
+    const t0 = 3, ph = (sec % 7) / 5.5, gap = 4 * Math.pow(0.025, Math.min(1, ph)), s0 = valAt(cur.s, t0), s1 = valAt(cur.s, t0 + gap), m = (s1 - s0) / gap, vt = valAt(cur.v, t0);
+    c.save(); c.beginPath(); c.rect(X(0), 0, X(T) - X(0), h); c.clip();
+    if (ph >= 1) { c.strokeStyle = '#16a34a'; c.setLineDash([6, 5]); c.lineWidth = 2; c.beginPath(); c.moveTo(X(t0 - 3), Y(s0 - 3 * vt)); c.lineTo(X(t0 + 3), Y(s0 + 3 * vt)); c.stroke(); c.setLineDash([]); }
     c.strokeStyle = '#dc2626'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(t0 - 2), Y(s0 - 2 * m)); c.lineTo(X(t0 + gap + 2), Y(s1 + 2 * m)); c.stroke(); c.restore();
-    c.fillStyle = '#dc2626'; for (const [tt, ss] of [[t0, s0], [t0 + gap, s1]]) { c.beginPath(); c.arc(X(tt), Y(ss), 5, 0, 7); c.fill(); }
-    c.font = '14px system-ui'; c.fillStyle = '#333';
-    c.fillText(`h = ${gap.toFixed(3)} s   average speed = ${m.toFixed(2)} m/s`, 44, 22);
-    c.fillText(`velocity at t = 3 s: ${valAt(cur.v, t0).toFixed(2)} m/s`, 44, 42); }
-  { const [c, w, h] = fig('ex3'), { X, Y } = axes(c, w, h, cur.v, INFO.v.col);
-    const tt = (sec * 1.2) % T, v = valAt(cur.v, tt), m = valAt(cur.a, tt);
-    c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip();
-    c.strokeStyle = '#f59e0b'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(tt - 1.5), Y(v - 1.5 * m)); c.lineTo(X(tt + 1.5), Y(v + 1.5 * m)); c.stroke(); c.restore();
-    c.fillStyle = INFO.v.col; c.beginPath(); c.arc(X(tt), Y(v), 5, 0, 7); c.fill();
-    c.font = '14px system-ui'; c.fillStyle = '#333'; c.fillText(`t = ${tt.toFixed(1)} s   slope = acceleration = ${m.toFixed(2)} m/s²`, 44, 22); }
-  { const [c, w, h] = fig('ex4'), { X, Y } = axes(c, w, h, cur.v, INFO.v.col);
+    // the run h along, the rise up
+    c.strokeStyle = ORANGE; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(t0), Y(s0)); c.lineTo(X(t0 + gap), Y(s0)); c.lineTo(X(t0 + gap), Y(s1)); c.stroke();
+    const roomy = X(t0 + gap) - X(t0) > 46 * z;
+    if (roomy) {
+      label(c, `h = ${gap.toFixed(2)} s`, (X(t0) + X(t0 + gap)) / 2, Y(s0) + 16 * z, ORANGE, z, 12, 'center');
+      label(c, `rise ${(s1 - s0).toFixed(1)} m`, X(t0 + gap) + 6 * z, (Y(s0) + Y(s1)) / 2 + 4 * z, ORANGE, z, 12);
+    }
+    // s(t) filled, s(t + h) a ring, so both show even when they almost meet
+    c.fillStyle = '#dc2626'; c.beginPath(); c.arc(X(t0), Y(s0), 5 * z, 0, 7); c.fill();
+    c.strokeStyle = '#dc2626'; c.lineWidth = 2.5; c.beginPath(); c.arc(X(t0 + gap), Y(s1), 7 * z, 0, 7); c.stroke();
+    if (roomy) {
+      label(c, `s(t) = ${s0.toFixed(1)} m`, X(t0) - 8 * z, Y(s0) - 8 * z, '#dc2626', z, 12, 'right');
+      label(c, `s(t + h) = ${s1.toFixed(1)} m`, X(t0 + gap) - 10 * z, Y(s1) - 12 * z, '#dc2626', z, 12, 'right');
+    } else label(c, `s(t) = ${s0.toFixed(1)} m, s(t + h) = ${s1.toFixed(1)} m`, X(t0) - 10 * z, Y(s1) - 14 * z, '#dc2626', z, 12, 'right');   // the dots almost meet: one label
+    label(c, `t = 3 s, h = ${gap.toFixed(3)} s: average speed = rise ÷ h = ${m.toFixed(2)} m/s`, 10, 18 * z, '#dc2626', z, 12.5);
+    label(c, ph >= 1 ? `h → 0: the velocity at t = 3 s is ${vt.toFixed(2)} m/s (green, dashed)` : `the velocity at t = 3 s is ${vt.toFixed(2)} m/s`, 10, 38 * z, '#16a34a', z, 12.5);
+    $('ex2cap').textContent = `Your motion. The gap h shrinks from 4 s towards 0; the red line's slope, rise ÷ h, settles on the velocity at t = 3 s.`; }
+  // 3: the tangent sliding along velocity (top); its slope, the acceleration, plotted below as it goes
+  { const [c, w, h, z] = fig('ex3'), split = h * 0.56, tt = (sec * 1.2) % (T + 1.5), tc = Math.min(tt, T);
+    const top = axes(c, w, h, z, cur.v, 'v', 24 * z, split), v = valAt(cur.v, tc), m = valAt(cur.a, tc);
+    c.save(); c.beginPath(); c.rect(top.L, top.T, top.R - top.L, top.B - top.T); c.clip();
+    c.strokeStyle = ORANGE; c.lineWidth = 3; c.beginPath(); c.moveTo(top.X(tc - 1.5), top.Y(v - 1.5 * m)); c.lineTo(top.X(tc + 1.5), top.Y(v + 1.5 * m)); c.stroke(); c.restore();
+    c.fillStyle = INFO.v.col; c.beginPath(); c.arc(top.X(tc), top.Y(v), 5 * z, 0, 7); c.fill();
+    label(c, `slope at t = ${tc.toFixed(1)} s: ${m.toFixed(2)} m/s²`, top.R, top.T + 13 * z, ORANGE, z, 12, 'right');
+    const bot = axes(c, w, h, z, cur.a, 'a', split + 6 * z, h, tc);
+    c.strokeStyle = 'rgba(0,0,0,.25)'; c.setLineDash([3, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(top.X(tc), top.Y(v)); c.lineTo(bot.X(tc), bot.Y(m)); c.stroke(); c.setLineDash([]);
+    c.fillStyle = INFO.a.col; c.beginPath(); c.arc(bot.X(tc), bot.Y(m), 5 * z, 0, 7); c.fill(); }
+  { const [c, w, h, z] = fig('ex4'), { X, Y } = axes(c, w, h, z, cur.v, 'v', 50 * z);
     const n = [4, 8, 16, 32, 64, 128][Math.floor(sec / 1.5) % 6], bw = T / n; let sum = 0;
     for (let i = 0; i < n; i++) { const v = valAt(cur.v, i * bw); sum += v * bw;   // height at the left edge, as in the idea figure
       c.fillStyle = v >= 0 ? 'rgba(29,78,216,.22)' : 'rgba(220,38,38,.22)'; c.strokeStyle = 'rgba(29,78,216,.5)'; c.lineWidth = 1;
       c.fillRect(X(i * bw), Math.min(Y(0), Y(v)), X(bw) - X(0), Math.abs(Y(v) - Y(0))); c.strokeRect(X(i * bw), Math.min(Y(0), Y(v)), X(bw) - X(0), Math.abs(Y(v) - Y(0))); }
-    c.font = '14px system-ui'; c.fillStyle = '#333';
-    c.fillText(`${n} rectangles: total area = ${sum.toFixed(2)} m`, 44, 22);
-    c.fillText(`exact distance gone: ${(cur.s[N - 1] - cur.s[0]).toFixed(2)} m`, 44, 42); }
+    label(c, `${n} rectangles: total area = ${sum.toFixed(2)} m`, 10, 18 * z, INK, z, 12.5);
+    label(c, `exact distance gone: ${(cur.s[N - 1] - cur.s[0]).toFixed(2)} m`, 10, 38 * z, INK2, z, 12.5); }
 }
 
 setSource('s', false);
 usePreset(1);   // start with the car speeding up
 requestAnimationFrame(frame);
+new ResizeObserver(() => motion && explainAll()).observe($('ex1'));
 // "Try this" buttons: set the toy up, then scroll back to it
 const pause = at => { t = at; playing = false; $('playBtn').textContent = 'Play'; drawAll(); };
 const TRY = {
