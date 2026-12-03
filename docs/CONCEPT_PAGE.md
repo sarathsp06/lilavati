@@ -4,6 +4,32 @@ Every concept on Lilavati is one page, named after the **concept** (Fourier seri
 integrals), never after the example used to show it (circles, distance and velocity). The example is
 how we teach it; the concept is what the reader learns and what they would search for.
 
+## Two kinds of page: who is reading? (the person's decision, 2026-12-02)
+
+People come to a page for one of two reasons, and the page is shaped for that reader. Set `kind` in
+`web/concepts.js` and write the page to match.
+
+| | `kind: 'application'`: something done with maths | `kind: 'theory'`: the maths itself |
+|---|---|---|
+| The reader came for | the thing: drawing with circles, a sunflower, a game show, an orbit | the idea: what a matrix does, what an eigenvector is, why a² + b² = c² |
+| Examples | Fourier series, golden ratio, Monty Hall, brachistochrone, orbits, chaos | the linear algebra chapter, derivatives, Taylor series, Pythagoras, Bayes |
+| The page leads with | a big picture that is already moving, which the reader wants to play with | the question the concept answers, then the concept on its plainest case |
+| Step by step answers | "how does the trick work?": plain, picture-led steps that use only the maths the trick needs | "why is it true?": a derivation built on screen from the reader's own numbers |
+| Heavy machinery | algorithms, complex numbers, matrix tricks go in an optional **Going further** block at the end of Step by step (`<details class="deeper">`, closed by default), never in the main line | central, but each new symbol is explained where it first appears, and the page says which earlier pages it builds on |
+| A good result | the reader could explain the trick to a friend | the reader could work it out, or predict it, themselves |
+
+Both kinds keep every section below. What changes is the emphasis and the order of difficulty.
+
+**Example inputs for theory figures.** A derivation drawn from the reader's input must still show something. When
+the input makes it empty (a Taylor series of sin at 0, where half the terms are 0; a matrix that barely turns),
+draw the step from a good example instead and say so in one line ("with your sin at 0 these terms vanish, so this
+figure uses eˣ").
+
+**Figures readable by a newcomer, on a phone.** Figure text is readable at 390 px wide (`web/fig.js`, loaded first
+on every page, raises tiny canvas fonts and keeps labels inside the canvas; still place labels clear of lines and
+of each other). One colour means one thing on a page. Axes have labels and units. An animation that loops holds
+its final frame for a moment before it starts again.
+
 Each page has the same sections, in the same order, with the same ids. `web/concepts.js` reads them
 to build the "On this page" bar, so a section only shows up there if it follows this table.
 

@@ -8,6 +8,12 @@ Notes for anyone (person or AI agent) adding to or changing this site.
   sections in the same order (Play, Try this, Step by step, In symbols, Where you meet it, Fun facts,
   Common mix-ups, Read more, Next); start from [docs/concept-template.html](docs/concept-template.html).
   This structure is for authors only; the home page does not explain it to visitors.
+- **Two kinds of page (the person's decision, 2026-12-02):** every concept has a `kind` in `web/concepts.js`.
+  `application` pages are about something done with maths (drawing with circles, sunflowers, Monty Hall): the reader
+  came for the thing, so the moving picture leads and heavy machinery goes in a closed **Going further** block.
+  `theory` pages are about the maths itself (matrices, eigenvectors, derivatives, Pythagoras: people know
+  a² + b² = c² but not why): the question and the derivation lead, every symbol explained where it first appears.
+  Decide the kind before writing a page; see docs/CONCEPT_PAGE.md.
 - **Explanations are visual derivations (the person's rule, 2026-11-25):** every Step by step figure must
   show *how* a result is obtained, not just the result. If a step produces a number or a formula, its figure
   derives it on screen: the intermediate quantities drawn and, where it helps, animated (for example the
