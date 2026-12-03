@@ -67,7 +67,8 @@ $('listen').addEventListener('click', () => {
 });
 
 // ---------- the main picture: each wave, then the sum ----------
-const cv = $('plane'), c = cv.getContext('2d'), W = cv.width, H = cv.height, L = 60, R = W - 16;
+const cv = $('plane'), c = cv.getContext('2d'), W = cv.width, H = cv.height, R = W - 16;
+let L = 60;   // left edge of the plots: set in draw() so the row names (enlarged on a phone) have room
 function samples(T) { return Math.min(20000, Math.max(900, Math.ceil(Math.max(...waves.map(w => w.f)) * T * 24))); }
 function plot(vals, y0, scale, color, width) {
   c.strokeStyle = color; c.lineWidth = width; c.beginPath();
@@ -79,6 +80,7 @@ function draw() {
   const T = winOf(+$('win').value), n = samples(T), t0 = shift, t1 = shift + T;
   $('winVal').textContent = fmtT(T);
   c.clearRect(0, 0, W, H);
+  c.font = '600 20px system-ui'; L = Math.max(60, c.measureText('sum').width + 18);
   // over a long time a fast wave is a solid block, so the separate waves are shown over a short stretch
   // (the first 20 ms of the window) while the sum keeps the whole window, where the beats show
   const zoom = Math.max(...on().map(w => w.f), 0) * T > 60, Tz = zoom ? 0.02 : T, nz = samples(Tz);
