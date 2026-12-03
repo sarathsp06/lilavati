@@ -46,7 +46,7 @@
       <h2>What a Riemann sum is</h2>
       <p>A <strong>Riemann sum</strong> estimates the area under a curve by cutting it into thin strips, turning each strip into a rectangle and adding up the rectangles.</p>
       <ul>
-        <li><strong>The strips:</strong> the stretch from a to b is cut into n equal pieces, each Δx = (b − a) ÷ n wide.</li>
+        <li><strong>The strips:</strong> pick where the area starts, a, and where it ends, b. The stretch from a to b is cut into n equal pieces, each Δx = (b − a) ÷ n wide (Δx, said "delta x", is the width of one strip).</li>
         <li><strong>The heights:</strong> each rectangle is as tall as the curve at one point of its strip: its left edge, its right edge or its middle. (The trapezoid rule slants the top to join both edges.)</li>
         <li><strong>The sum:</strong> add up width × height for every strip. That is the Riemann sum.</li>
         <li><strong>The limit:</strong> make the strips thinner and thinner and the sum closes in on one number, the exact area. That number is the <em>integral</em>, and this is how Bernhard Riemann defined it.</li>
@@ -126,17 +126,17 @@
 
       <div class="step reveal">
         <div><h3><span class="num">3</span>Halve the width, halve the miss</h3>
-          <p>Each strip's miss fits inside a box Δx wide and as tall as the curve rises or falls inside that strip. Slide all the boxes to the right and stack them: they make one column, Δx wide.</p>
+          <p>Each strip's miss fits inside a box Δx wide and as tall as the curve rises or falls inside that strip. Slide all the boxes to the right and stack them: they make one column, Δx wide, and that column is at least as big as the whole miss.</p>
           <p>Cut the strips in half and the column gets half as wide, but no taller: the curve still rises and falls by the same total. So the miss is at most half what it was. Keep halving and the miss shrinks to nothing.</p></div>
-        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+        <figure><canvas id="ex3" width="640" height="440"></canvas><figcaption id="cap3"></figcaption></figure>
       </div>
 
       <div class="step reveal">
         <div><h3><span class="num">4</span>Why the middle does much better</h3>
           <p>Here is one strip, magnified. Turn the flat top of the middle rectangle about its centre until it touches the curve. The triangle it cuts off on one side is the triangle it adds on the other, so the area doesn't change.</p>
-          <p>Now the only miss is the thin curved gap between the slanted top and the curve. Halving the strip makes that gap about 8 times smaller, and there are twice as many strips: the total miss falls about 4 times, not 2.</p>
+          <p>Now the only miss is the thin curved gap between the slanted top and the curve. Halving the strip makes that gap about 8 times smaller (half as wide, and its bulge a quarter as tall, because the bulge grows with the width squared), and there are twice as many strips: the total miss falls about 4 times, not 2.</p>
           <div class="figctl"><label for="stripK">Strip <strong id="stripVal"></strong></label><input type="range" id="stripK" min="1" max="8" step="1" value="1"></div></div>
-        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+        <figure><canvas id="ex4" width="640" height="440"></canvas><figcaption id="cap4"></figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -149,7 +149,7 @@
       <div class="step reveal">
         <div><h3><span class="num">6</span>Below the line takes away</h3>
           <p>A rectangle's height is the curve's height, and below the line that is a negative number. So rectangles under the line subtract from the total.</p>
-          <p>The gauge on the right adds them in order: it climbs with each blue rectangle and drops with each red one. For a speed, negative means going backwards, so the total is how far you ended up from the start.</p>
+          <p>The gauge on the right adds them in order: it climbs with each amber rectangle above the line and drops with each grey one below it. For a speed, negative means going backwards, so the total is how far you ended up from the start.</p>
           <div class="figctl"><button id="useWave" class="outline">Use this wave above</button></div></div>
         <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
       </div>
