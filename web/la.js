@@ -2,7 +2,8 @@
 // moves it, arrows, shapes and points you can drag, and a 2×2 matrix you can type into.
 // A matrix is [a, b, c, d] = [[a, b], [c, d]]; its columns (a, c) and (b, d) are where the arrows
 // î = (1, 0) and ĵ = (0, 1) land.
-export const COL = { i: '#16a34a', j: '#dc2626', v: '#f59e0b', w: '#7c3aed', grid: 'rgba(37,99,235,.38)', old: 'rgba(0,0,0,.07)', ink: '#1c1917', blue: '#2563eb' };
+// green and red mean x / î and y / ĵ only; a sign (positive or negative, flipped or not) uses pos and neg
+export const COL = { i: '#16a34a', j: '#dc2626', v: '#f59e0b', w: '#7c3aed', grid: 'rgba(37,99,235,.38)', old: 'rgba(0,0,0,.07)', ink: '#1c1917', blue: '#2563eb', pos: '#0891b2', neg: '#db2777' };
 export const I2 = [1, 0, 0, 1];
 export const apply = (m, x, y) => [m[0] * x + m[1] * y, m[2] * x + m[3] * y];
 export const det = m => m[0] * m[3] - m[1] * m[2];
@@ -45,9 +46,16 @@ export class Plane {
     const [l, t, w] = this.box; return [(px - l - w / 2) / this.s, (t + w / 2 - py) / this.s]; }
   clear(bg = '#fff') { const { c } = this, [l, t, w] = this.box; c.fillStyle = bg; c.fillRect(l, t, w, w); return this; }
   // keep drawing inside this plane's square until done()
-  clip() { const { c } = this, [l, t, w] = this.box; c.save(); c.beginPath(); c.rect(l, t, w, w); c.clip(); return this; }
+  clip() { const { c } = this, [l, t, w, h] = this.frame; c.save(); c.beginPath(); c.rect(l, t, w, h); c.clip(); return this; }
+  // the part of the canvas this plane shows: its square, or view = [left, top, width, height] when set
+  get frame() { return this.view || [...this.box, this.box[2]]; }
   done() { this.c.restore(); return this; }
-  title(str, color = '#333') { const [l, t] = this.box; return this.text(str, l + 10, t + 26, color, 20); }
+  // a heading at the top of this plane's square, as large as a label and shrunk to fit the square's width
+  title(str, color = '#333', size = 20) {
+    const { c } = this, [l, t, w] = this.box; size *= this.zoom; c.font = `600 ${size}px system-ui`;
+    const tw = c.measureText(str).width; if (tw > w - 16) { size *= (w - 16) / tw; c.font = `600 ${size}px system-ui`; }
+    c.lineWidth = 5; c.strokeStyle = 'rgba(255,255,255,.9)'; c.strokeText(str, l + 8, t + 8 + size); c.fillStyle = color; c.fillText(str, l + 8, t + 8 + size); return this;
+  }
   // the grid lines x = k and y = k after the move m (m = I2: the plain grid)
   grid(m = I2, color = COL.grid, width = 1.4) {
     const n = Math.ceil(this.range * 4), { c } = this; c.strokeStyle = color; c.lineWidth = width; c.beginPath();
@@ -76,10 +84,12 @@ export class Plane {
   }
   // text stays readable however small the canvas is shown (on a phone 800 px becomes about 320)
   get zoom() { const w = this.cv.getBoundingClientRect().width; return w ? Math.max(1, Math.min(2.2, 0.8 * this.cv.width / w)) : 1; }
+  // a label just up and right of the point (x, y), kept inside this plane's square
   label(text, x, y, color, size = 22) {
     size *= this.zoom;
-    const { c } = this, [px, py] = this.P(x, y); c.font = `600 ${size}px system-ui`; c.fillStyle = color;
-    c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.85)'; c.strokeText(text, px + 8, py - 8); c.fillText(text, px + 8, py - 8); return this;
+    const { c } = this, [l, t, w, h] = this.frame, [px, py] = this.P(x, y); c.font = `600 ${size}px system-ui`; c.fillStyle = color;
+    const tw = c.measureText(text).width, lx = Math.max(l + 4, Math.min(l + w - 4 - tw, px + 8)), ly = Math.max(t + size + 2, Math.min(t + h - 6, py - 8));
+    c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.85)'; c.strokeText(text, lx, ly); c.fillText(text, lx, ly); return this;
   }
   dot(x, y, r = 6, color = COL.ink) { const { c } = this; c.fillStyle = color; c.beginPath(); c.arc(...this.P(x, y), r, 0, 7); c.fill(); return this; }
   ring(x, y, r = 10, color = COL.ink) { const { c } = this; c.strokeStyle = color; c.lineWidth = 2; c.beginPath(); c.arc(...this.P(x, y), r, 0, 7); c.stroke(); return this; }
@@ -94,7 +104,12 @@ export class Plane {
     const pts = []; for (let k = 0; k < 96; k++) { const t = 2 * Math.PI * k / 96; pts.push(Math.cos(t), Math.sin(t)); }
     return this.poly(pts, m, fill, stroke, width);
   }
-  text(str, px, py, color = '#333', size = 20) { const { c } = this; c.font = `${size}px system-ui`; c.fillStyle = color; c.fillText(str, px, py); return this; }
+  // text at canvas pixel (px, py), measured from the top-left corner at normal size; on a phone the text grows like
+  // label() and so does its distance from that corner, so lines written one under another stay apart
+  text(str, px, py, color = '#333', size = 20) {
+    const { c } = this, z = this.zoom; c.font = `${size * z}px system-ui`; c.fillStyle = color;
+    c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.85)'; c.strokeText(str, px * z, py * z); c.fillText(str, px * z, py * z); return this;
+  }
 }
 
 // four number boxes shaped like a matrix; returns a function that shows a matrix in them
@@ -166,8 +181,15 @@ export function basis(P, m, labels = true) {
 }
 export function figPlane(id, range = 4, box) { const cv = document.getElementById(id); const p = new Plane(cv, range, box || [(cv.width - cv.height) / 2, 0, cv.height]); return p; }
 export function clearFig(id) { const cv = document.getElementById(id); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); return cv; }
-// n square panels side by side across a figure canvas
+// n square panels across a figure canvas, in whichever rows × columns makes them biggest (a 640 × 640 canvas
+// holds three or four as 2 × 2; a short last row is centred)
 export function panels(id, n, range = 3.2) {
-  const cv = clearFig(id), w = Math.min(cv.width / n, cv.height);
-  return Array.from({ length: n }, (_, k) => new Plane(cv, range, [k * cv.width / n + (cv.width / n - w) / 2, (cv.height - w) / 2, w]));
+  const cv = clearFig(id);
+  let cols = 1, w = 0;
+  for (let k = 1; k <= n; k++) { const s = Math.min(cv.width / k, cv.height / Math.ceil(n / k)); if (s > w + 0.5) { w = s; cols = k; } }
+  const rows = Math.ceil(n / cols), top = (cv.height - rows * w) / 2;
+  return Array.from({ length: n }, (_, k) => {
+    const r = Math.floor(k / cols), inRow = Math.min(cols, n - r * cols), left = (cv.width - inRow * w) / 2;
+    return new Plane(cv, range, [left + (k % cols) * w, top + r * w, w]);
+  });
 }
