@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bayes' theorem · Why a positive test can still mean you're probably fine · Lilavati</title>
+  <meta name="description" content="A good test, a rare illness, a positive result: how likely are you to be ill? Count 1000 people, set how common the illness is and how good the test is, and watch Bayes' theorem work the answer out.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/bayes-theorem/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="Bayes' theorem · Why a positive test can still mean you're probably fine">
+  <meta property="og:description" content="A good test, a rare illness, a positive result: how likely are you to be ill? Count 1000 people, set how common the illness is and how good the test is, and watch Bayes' theorem work the answer out.">
+  <meta property="og:url" content="https://lilavati.pages.dev/bayes-theorem/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/bayes-theorem.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Bayes' theorem: Why a positive test can still mean you're probably fine">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bayes' theorem · Why a positive test can still mean you're probably fine">
+  <meta name="twitter:description" content="A good test, a rare illness, a positive result: how likely are you to be ill? Count 1000 people, set how common the illness is and how good the test is, and watch Bayes' theorem work the answer out.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/bayes-theorem.png">
+  <meta name="twitter:image:alt" content="Bayes' theorem: Why a positive test can still mean you're probably fine">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="bayes-theorem">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>Bayes' theorem</h1>
+      <p class="hook">Why a positive test can still mean you're probably fine</p>
+      <p class="idea">A rare illness, a test that is right 9 times in 10, a positive result: count the people and most positives turn out to be false alarms.</p>
+      <p>The question Bayes' theorem answers: you have just seen a clue (a positive test), so how likely is the thing behind it (being ill) now? Below, 1000 people take a test. Set how common the illness is, how many ill people the test catches and how many healthy people it wrongly flags, and watch who ends up among the positives.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What Bayes' theorem is</h2>
+      <p><strong>Bayes' theorem</strong> is the rule for changing a chance when you learn something new: how likely a cause is, once you have seen one of its effects.</p>
+      <ul>
+        <li><strong>Before the clue:</strong> how likely the cause was to begin with. Here, how common the illness is: 1 person in 100. This is called the <em>prior</em>.</li>
+        <li><strong>The clue:</strong> how often the cause produces it, and how often something else does. Here, the test is positive for 90 % of ill people and, by mistake, for 9 % of healthy people.</li>
+        <li><strong>After the clue:</strong> of everyone who shows the clue, the share who have the cause. Here, of everyone who tests positive, the share who are ill. This is the <em>posterior</em>.</li>
+        <li><strong>The trick:</strong> count people instead of juggling percentages. Out of 1000, 10 are ill and 9 of them test positive; 990 are healthy and 89 of them test positive too. So only 9 of the 98 positives are ill: about 9 %.</li>
+      </ul>
+      <p>It builds on the <a href="../monty-hall/">Monty Hall problem</a>, where the host's door is the clue. You need nothing more than multiplying and dividing.</p>
+    </section>
+
+    <section id="idea" data-label="The idea" class="block reveal">
+      <h2>The idea with five bags of sweets</h2>
+      <p class="lead">Five bags of 4 sweets each. A bags hold mostly lemon sweets (yellow), B bags mostly mint (green). Pick a bag without looking, pull a sweet: it is a lemon. Which kind of bag did it come from? Every one of the 20 sweets was equally likely to be pulled, so cross out the mints and count the lemons that are left.</p>
+      <figure class="idea-fig"><canvas id="ideaCanvas" width="900" height="400" aria-label="Five bags of sweets; the mints fade and the lemons gather into a pile from A bags and a pile from B bags"></canvas>
+        <figcaption id="ideaCap"></figcaption></figure>
+      <div class="idea-controls">
+        <label>A bags (of 5) <b id="naVal">1</b> <input id="na" type="range" min="1" max="4" step="1" value="1"></label>
+        <label>Lemons in an A bag <b id="raVal">3</b> <input id="ra" type="range" min="0" max="4" step="1" value="3"></label>
+        <label>Lemons in a B bag <b id="rbVal">1</b> <input id="rb" type="range" min="0" max="4" step="1" value="1"></label>
+      </div>
+      <p>The A bag is the lemony one, yet a lemon more likely came from a B bag, because there are more B bags. How many there are to begin with matters as much as how well each fits the clue. A medical test is the same sum, with people instead of sweets.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="560" aria-label="1000 people as dots, the ill ones red; everyone is tested, the positives move into a box, and a bar shows how many of them are ill"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label class="sl"><span>How common <b id="pVal">1 %</b></span><input id="prev" type="range" min="0" max="13" step="1" value="4" aria-label="How common the illness is"></label>
+              <label class="sl"><span>Ill caught <b id="sVal">90 %</b></span><input id="sens" type="range" min="50" max="100" step="1" value="90" aria-label="Share of ill people the test catches"></label>
+              <label class="sl"><span>Healthy flagged <b id="fVal">9 %</b></span><input id="fpr" type="range" min="0" max="20" step="1" value="9" aria-label="Share of healthy people the test wrongly flags"></label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>Out of 1000 people</h4>
+          <table class="tally"><tbody>
+            <tr class="grp"><td><span class="dot ill"></span>Ill</td><td id="cIll"></td></tr>
+            <tr><td class="sub"><span class="ring"></span>test positive</td><td id="cTP"></td></tr>
+            <tr><td class="sub">missed by the test</td><td id="cFN"></td></tr>
+            <tr class="grp"><td><span class="dot ok"></span>Healthy</td><td id="cOK"></td></tr>
+            <tr><td class="sub"><span class="ring"></span>test positive anyway</td><td id="cFP"></td></tr>
+            <tr><td class="sub">test negative</td><td id="cTN"></td></tr>
+          </tbody></table>
+          <h4>What a result means</h4>
+          <table class="tally"><tbody>
+            <tr class="ans"><td>Positive: chance you are ill</td><td id="post"></td></tr>
+            <tr><td>Negative: chance you are healthy</td><td id="neg"></td></tr>
+          </tbody></table>
+          <p class="hint-s">Red dots are ill people, grey dots healthy. A dark ring means the test came back positive; those people move into the box on the right.</p>
+          <div class="btns"><button id="replay" class="outline">Replay the test</button><button id="reset" class="outline secondary">Put the numbers back</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Watch the test once with the starting numbers.</strong> <span>10 people are ill and 9 of them test positive. But 9 % of 990 healthy people is 89 false alarms, so the box fills up mostly grey: 9 ill out of 98.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Make the illness common: 30 %.</strong> <span>Same test, but now most positives are ill (about 81 %). A test result means different things in different crowds.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Make the test catch everyone: 100 %.</strong> <span>The answer barely moves, from 9 % to 10 %. Catching more ill people doesn't help much; the false alarms are the problem.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Cut the false alarms to 1 %.</strong> <span>Now 9 ill against 10 false alarms: nearly half. For a rare illness, a test is only as good as how rarely it flags healthy people.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Set "How common" to 10 %, close to your answer after one positive.</strong> <span>That is what a second test does: the people taking it are the 98 positives, of whom about 9 % are ill. Now a positive means about 53 % (step 5 does it exactly).</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>From 1000 people to your chance, step by step</h2>
+      <p class="lead">These pictures use your three numbers from above: how common the illness is, how many ill people the test catches, and how many healthy people it flags.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>Start with how common it is</h3>
+          <p>Before any test, the only thing you know is how common the illness is. Picture 1000 people and colour in that share of them. With 1 %, that is 1000 × 1 % = 10 ill people and 990 healthy ones.</p>
+          <p>This starting chance is the prior, written P(ill): "the chance of being ill", a number from 0 to 1 (or 0 % to 100 %). Everything after this only sorts these same 1000 people.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Split each group by the test</h3>
+          <p>Now test everyone. Of the ill, the test catches its share (90 %): 10 × 90 % = 9 positive, 1 missed. Of the healthy, it wrongly flags its share (9 %): 990 × 9 % ≈ 89 positive, 901 negative.</p>
+          <p>The two shares are written P(+ | ill), read "the chance of a positive given ill", and P(+ | healthy). The bar | means "given": among the people who are ill, how many test positive.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Keep only the positives, then divide</h3>
+          <p>You tested positive, so you are one of the positives. Throw away everyone who tested negative: they are not you. What is left is 9 ill people and 89 healthy ones, all with a positive result.</p>
+          <p>Stretch what is left back to full width: the red share is your chance. 9 ÷ (9 + 89) ≈ 9 %. That number is P(ill | +), the chance of being ill given a positive test, and the whole of Bayes' theorem is this one division.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>How common it is changes everything</h3>
+          <p>Keep the same test and change only how common the illness is. When it is rare, the few ill positives are swamped by false alarms from the huge healthy crowd. When it is common, the ill positives win.</p>
+          <p>The marker sweeps along: at each point the bar on top counts the positives per 1000 people, red ill and grey healthy, and the curve's height is the red share. Your setting is the dark dot.</p></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>Test again: your answer is the next prior</h3>
+          <p>Doctors confirm a positive with a second test. The people taking it are the positives from the first, and about 9 % of them are ill: the answer from step 3 becomes the new "how common".</p>
+          <p>Each test multiplies the red part by the share it catches (90 %) and the grey part by the share it flags (9 %), then the bar is stretched back to full height. Watch two positives in a row take you from 1 % to about 50 %, and three to about 91 % (if the tests' mistakes are independent).</p></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>P(A)</strong> is the chance of A, from 0 to 1. <strong>P(A | B)</strong> is "the chance of A given B": among the cases where B is true, the share where A is. <strong>ill</strong> and <strong>healthy</strong> are the two possibilities; <strong>+</strong> is a positive test. The numbers below are yours from above.</p>
+      <div class="symbols">
+        <div><code class="formula" id="f1">P(ill | +) = P(+ | ill) · P(ill) ÷ P(+)</code><p>In words: Bayes' theorem. The chance of being ill after a positive = the chance an ill person tests positive, times how common the illness is, divided by how common a positive is overall.</p></div>
+        <div><code class="formula" id="f2">P(+) = P(+ | ill) · P(ill) + P(+ | healthy) · P(healthy)</code><p>In words: positives come from two places, ill people caught and healthy people flagged; add them. This is the 9 + 89 of step 3.</p></div>
+        <div><code class="formula" id="f3"></code><p>In words: the same with your numbers. The top is the red part of step 3, the bottom is all the positives.</p></div>
+        <div><code class="formula" id="f4"></code><p>In words: the odds form, the quickest by hand. Odds are "this many for every that many against". A positive multiplies the odds of being ill by P(+ | ill) ÷ P(+ | healthy), here 90 % ÷ 9 % = 10. A second positive multiplies by 10 again (step 5).</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Screening tests.</strong> Mammograms, newborn screening and home COVID tests all have this catch: when few people have the illness, many positives are false alarms, which is why a positive is followed by a second, different test.</li>
+        <li><strong>Spam filters.</strong> Each word in an email is a clue. A Bayesian filter multiplies the odds by how much more often that word turns up in spam than in real mail, word after word, the odds form above.</li>
+        <li><strong>Courtrooms.</strong> "Only 1 person in a million matches this DNA" is not "the chance he is innocent is 1 in a million": in a city of 10 million, about 10 people match. Mixing up the two is called the prosecutor's fallacy.</li>
+        <li><strong>Search and rescue.</strong> Searchers give every square of sea a chance of holding the wreck, then lower the chance of each square they search without finding it, and search the most likely square next.</li>
+        <li><strong>Machine learning.</strong> A model that sorts photos or emails gives the chance of each answer given what it sees; how common each answer is in the real world (the prior) changes what those chances mean, exactly as on this page.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Published after he died</h4><p>Thomas Bayes, a Presbyterian minister, died in 1761. His friend Richard Price found the essay among his papers, edited it, and had it read at the Royal Society on 23 December 1763: <em>An Essay towards solving a Problem in the Doctrine of Chances</em>.</p></article>
+        <article><h4>Laplace found it again</h4><p>In 1774 Pierre-Simon Laplace worked out the same rule, apparently without knowing Bayes' essay, and went on to use it on real data, from births in Paris to the masses of planets.</p></article>
+        <article><h4>21 % of doctors</h4><p>In 2007 Gerd Gigerenzer gave 160 gynaecologists this page's numbers (1 %, 90 %, 9 %) as percentages. Only 21 % chose the right answer, about 1 in 10. After learning to count people as on this page, 87 % did.</p></article>
+        <article><h4>Turing's ban</h4><p>At Bletchley Park in 1940, Alan Turing and Jack Good measured clues against the Enigma machine in "bans": one ban multiplies the odds by 10. The name comes from Banbury, the town where the big punched sheets they used were printed.</p></article>
+        <article><h4>A lost plane found in a week</h4><p>Air France flight 447 vanished over the Atlantic in June 2009. After two years of failed searches, a Bayesian chance map drawn up by the firm Metron pointed to an area near the last known position, and the wreck was found there in April 2011, after one week of searching.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "The test is 90 % accurate, so a positive means a 90 % chance I'm ill." <strong>But:</strong> 90 % is P(+ | ill), the chance an ill person tests positive. You want P(ill | +), the other way round, and it depends on how common the illness is.</li>
+        <li><strong>Not:</strong> "How common the illness is doesn't matter, it's about my test." <strong>But:</strong> it is the biggest piece. The same positive means 9 % in a crowd where 1 in 100 are ill and 81 % where 30 in 100 are (step 4).</li>
+        <li><strong>Not:</strong> "A test that catches everyone is a perfect test." <strong>But:</strong> a test that says "positive" to everybody catches every ill person too. What makes a positive mean something is how rarely healthy people get one.</li>
+        <li><strong>Not:</strong> "So the test is useless." <strong>But:</strong> one positive raised the chance from 1 % to 9 %, nine times higher, and a negative leaves you 99.9 % sure you are healthy. It tells you a lot; just not "you are ill".</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://www.youtube.com/watch?v=HZGCoVF3YvM" target="_blank" rel="noopener">Bayes theorem, the geometry of changing beliefs</a><span>3Blue1Brown's video: the same counting of people, drawn as areas.</span></li>
+        <li><a href="https://pure.mpg.de/rest/items/item_2100705_5/component/file_2100704/content" target="_blank" rel="noopener">Helping Doctors and Patients Make Sense of Health Statistics</a><span>Gigerenzer and colleagues (2007): the doctors' study, and why counting people works better than percentages (PDF).</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Bayes%27_theorem" target="_blank" rel="noopener">Bayes' theorem</a><span>Wikipedia: the history, the odds form, and more worked examples.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Base_rate_fallacy" target="_blank" rel="noopener">Base rate fallacy</a><span>Wikipedia: the mistake of ignoring how common something is, with more examples.</span></li>
+        <li><a href="https://arxiv.org/abs/1405.4720" target="_blank" rel="noopener">Search for the Wreckage of Air France Flight AF 447</a><span>Stone and colleagues (2014): how the chance map that found the plane was built.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
