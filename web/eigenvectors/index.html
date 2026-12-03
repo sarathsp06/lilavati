@@ -74,7 +74,7 @@
       <h2>Try this</h2>
       <ol class="try">
         <li><strong>Pick "Stretch sideways" and drag v onto the x-axis.</strong> <span>Av stays on the x-axis, twice as long: eigenvalue 2. On the y-axis it halves: eigenvalue 0.5.</span><button class="outline" data-try="0">Show me</button></li>
-        <li><strong>Pick "Turn a quarter".</strong> <span>No arrow stays on its line. There are no real eigenvectors, only complex ones.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Pick "Turn a quarter".</strong> <span>No arrow keeps its line: every one is turned by 90°, so there is no eigenvector to find.</span><button class="outline" data-try="1">Show me</button></li>
         <li><strong>Pick "Symmetric" and press "Apply again" five times.</strong> <span>v swings onto the (1, 1) line and stays: the biggest eigenvector, eigenvalue 3. That is power iteration.</span><button class="outline" data-try="2">Show me</button></li>
         <li><strong>Pick "Fibonacci rabbits" and keep applying.</strong> <span>The arrow settles where its two parts are in the ratio 1.618…, the golden ratio.</span><button class="outline" data-try="3">Show me</button></li>
       </ol>
@@ -86,7 +86,7 @@
 
       <div class="step reveal">
         <div><h3><span class="num">1</span>Most arrows get turned</h3><p>Take arrows pointing every way round a circle and apply the matrix. Most land pointing in a new direction. That is what makes a matrix hard to read at a glance.</p></div>
-        <figure><canvas id="ex1" width="640" height="420"></canvas><figcaption id="cap1">Arrows all round a circle (grey) and where your matrix sends them (coloured by how far they turned).</figcaption></figure>
+        <figure><canvas id="ex1" width="640" height="420"></canvas><figcaption id="cap1">Eight arrows v round a circle (grey) and where your matrix sends each one, Av, joined by a dotted arc. Purple means it barely turned; the paler, the more it turned.</figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -100,8 +100,8 @@
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">4</span>Finding them: where the determinant hits zero</h3><p>Av = λv means (A − λI)v = 0: the matrix A − λI squashes v to nothing. A matrix squashes something only if its determinant is 0. For a 2×2 matrix that gives a quadratic: λ² − (a + d)λ + (ad − bc) = 0.</p><p>Its two roots add up to a + d (the <em>trace</em>) and multiply to ad − bc (the determinant).</p></div>
-        <figure><canvas id="ex4" width="640" height="420"></canvas><figcaption id="cap4">The quadratic for your matrix; its roots are the eigenvalues.</figcaption></figure>
+        <div><h3><span class="num">4</span>Finding them: where the determinant hits zero</h3><p>Write the stretch λ as a matrix too: <strong>I</strong> is the do-nothing matrix [[1, 0], [0, 1]], so λI stretches everything by λ. Then Av = λv becomes Av − λIv = 0, or (A − λI)v = 0. <strong>A − λI</strong> is just A with λ taken off the diagonal, and it sends the arrow v to nothing.</p><p>A matrix can squash an arrow to nothing only if it flattens the plane, which means its determinant (the area factor from the <a href="../determinant/">determinant page</a>) is 0. The figure works out that determinant for your matrix: a quadratic in λ, and where it hits 0 are the eigenvalues. Shortcut: the two roots add up to a + d (the <em>trace</em>, the diagonal's sum) and multiply to ad − bc, the determinant of A.</p></div>
+        <figure><canvas id="ex4" width="640" height="500"></canvas><figcaption id="cap4">The quadratic for your matrix; its roots are the eigenvalues.</figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -110,21 +110,19 @@
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">6</span>In its own directions, a matrix just stretches</h3><p>Use the eigenvectors as your grid. Then the matrix only stretches along each grid direction: it becomes a diagonal matrix. This is the eigendecomposition A = P D P⁻¹, and it makes powers easy: Aⁿ = P Dⁿ P⁻¹.</p><p>Symmetric matrices are the best case: their eigenvectors are always at right angles. Covariance matrices in data science are symmetric, which is why PCA works.</p></div>
-        <figure><canvas id="ex6" width="640" height="420"></canvas><figcaption id="cap6">A grid along your eigenvectors, before and after: its lines stay on the same lines.</figcaption></figure>
+        <div><h3><span class="num">6</span>In its own directions, a matrix just stretches</h3><p>Use the two eigenvector lines as a new grid and draw a square on it. The matrix stretches one side by λ₁ and the other by λ₂ and turns nothing, so the square becomes a λ₁ × λ₂ rectangle. Seen in its own directions, the matrix is just two stretches.</p><p>Written as a formula this is A = P D P⁻¹, read right to left: P⁻¹ switches to the eigen grid, D does the two stretches, P switches back. It makes repeats easy: applying A n times just stretches by λ₁ⁿ and λ₂ⁿ. Symmetric matrices are the best case: their eigen grid is always square, the starting point of the <a href="../svd/">next page</a>.</p></div>
+        <figure><canvas id="ex6" width="640" height="420"></canvas><figcaption id="cap6">A square on the grid of your eigenvectors becomes a rectangle: along these directions your matrix is just two stretches.</figcaption></figure>
       </div>
     </section>
 
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
-      <p class="lead">Reading the symbols: <strong>A</strong> is the matrix, <strong>v</strong> an arrow, <strong>λ</strong> (lambda) a plain number, so <strong>A v = λ v</strong> reads "A applied to v gives λ times v". <strong>λ₁, λ₂</strong> are the two eigenvalues; <strong>λ₁·λ₂</strong> is their product. <strong>I</strong> is the do-nothing matrix. <strong>Aⁿ</strong> is A applied n times.</p>
+      <p class="lead">Reading the symbols: <strong>A</strong> is the matrix, <strong>v</strong> an arrow, <strong>λ</strong> (lambda) a plain number, so <strong>A v = λ v</strong> reads "A applied to v gives λ times v". <strong>λ₁, λ₂</strong> are the two eigenvalues; <strong>λ₁·λ₂</strong> is their product. <strong>I</strong> is the do-nothing matrix. <strong>P</strong> holds the eigenvectors, <strong>P⁻¹</strong> undoes P, and <strong>D</strong> has the eigenvalues on its diagonal.</p>
       <div class="symbols">
         <div><code class="formula">A v = λ v</code><p>In words: v is only stretched by λ, not turned.</p></div>
         <div><code class="formula">det(A − λI) = 0</code><p>In words: the equation the eigenvalues solve.</p></div>
         <div><code class="formula">λ₁ + λ₂ = a + d,   λ₁·λ₂ = a·d − b·c</code><p>In words: they add up to the trace and multiply to the determinant.</p></div>
-        <div><code class="formula">A = P D P⁻¹</code><p>In words: eigendecomposition: change to eigen-directions, stretch, change back.</p></div>
-        <div><code class="formula">Aⁿ = P Dⁿ P⁻¹</code><p>In words: repeating the move just raises each stretch to a power.</p></div>
-        <div><code class="formula">A = Q Λ Qᵀ (A symmetric)</code><p>In words: for symmetric matrices the directions are at right angles, so Q is a turn.</p></div>
+        <div><code class="formula">A = P D P⁻¹</code><p>In words: switch to the eigen grid, stretch, switch back; so Aⁿ = P Dⁿ P⁻¹, each stretch raised to the power n.</p></div>
       </div>
     </section>
 
@@ -132,7 +130,7 @@
       <h2>Where you meet it</h2>
       <ul class="uses">
         <li><strong>Google search.</strong> PageRank scored every web page by the biggest eigenvector of a huge matrix of links between pages.</li>
-        <li><strong>Data science.</strong> Principal component analysis finds the eigenvectors of the data's covariance matrix: the directions it varies most.</li>
+        <li><strong>Data science.</strong> Principal component analysis (PCA, on the <a href="../svd/">SVD page</a>) finds the directions a cloud of data spreads out most, as eigenvectors of a symmetric table of how its coordinates vary together.</li>
         <li><strong>Training neural networks.</strong> When a signal is multiplied by the same matrix again and again, eigenvalues above 1 make it explode and below 1 make it vanish: the classic problem of recurrent networks.</li>
         <li><strong>Bridges and guitars.</strong> The ways a structure or a string likes to vibrate are eigenvectors; the eigenvalues give the frequencies.</li>
         <li><strong>Quantum physics.</strong> The energy levels of an atom are the eigenvalues of its energy matrix.</li>
