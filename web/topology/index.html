@@ -101,7 +101,7 @@
         <li><strong>Play the doughnut into a mug.</strong> <span>The outline gets longer and the area changes, but V − E + F stays at 0 and there is still one hole.</span><button class="outline" data-try="mug">Show me</button></li>
         <li><strong>Pull the rubber hard in a few places.</strong> <span>Squares get long and thin and angles change. No dot, edge or square appears or disappears, so the count cannot change.</span><button class="outline" data-try="pull">Show me</button></li>
         <li><strong>Cut the mug's handle.</strong> <span>V − E + F goes from 0 to 1 and the hole is gone: the mug has become a lump. A cut is not a stretch.</span><button class="outline" data-try="cut">Show me</button></li>
-        <li><strong>Punch a hole in the pretzel.</strong> <span>V − E + F drops from −2 to −3: each new hole takes exactly 1 off.</span><button class="outline" data-try="punch">Show me</button></li>
+        <li><strong>Punch a hole in the pretzel.</strong> <span>V − E + F drops from −2 to −3: each new hole in the sheet takes exactly 1 off. (The whole closed surface loses 2 per tunnel; step 5 says why.)</span><button class="outline" data-try="punch">Show me</button></li>
         <li><strong>Cut the lump of clay right across.</strong> <span>Now there are two pieces and V − E + F is 2. Pieces count +1 each, holes −1 each.</span><button class="outline" data-try="split">Show me</button></li>
       </ol>
     </section>
@@ -135,7 +135,8 @@
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">5</span>Closed surfaces: a sphere has 2, a doughnut 0</h3><p>Do the same count on a surface with no edge at all. A cube is a sphere with corners: 8 − 12 + 6 = 2, and blowing it up into a ball moves dots but changes nothing. Every convex solid, from a pyramid to a football, gives 2.</p><p>The surface of a doughnut (a <strong>torus</strong>) is a rectangle with its left edge glued to its right and its top glued to its bottom. Glued dots and edges are only counted once, and the count comes to 0. Each extra hole takes away 2 more: χ = 2 − 2·g.</p></div>
+        <div><h3><span class="num">5</span>Closed surfaces: a sphere has 2, a doughnut 0</h3><p>Do the same count on a surface with no edge at all. A cube is a sphere with corners: 8 − 12 + 6 = 2, and blowing it up into a ball moves dots but changes nothing. Every convex solid, from a pyramid to a football, gives 2.</p><p>The surface of a doughnut (a <strong>torus</strong>) is a rectangle with its left edge glued to its right and its top glued to its bottom. Glued dots and edges are only counted once, and the count comes to 0. Each extra hole takes away 2 more: χ = 2 − 2·g, where g is the number of tunnels.</p>
+          <p>Why 2 per tunnel here, when step 3 and the counts above took off 1 per hole? Those counted the sheet on the shape's front: a flat piece with holes in it, where each hole costs 1. A closed surface is two such sheets, front and back, glued along their edges, and each tunnel is a hole in both of them, so it costs 2. The pretzel's front sheet gives 1 − 3 = −2; the whole pretzel surface gives 2 − 2·3 = −4.</p></div>
         <figure><canvas id="s5" width="600" height="400"></canvas>
           <div class="row kpick" role="group" aria-label="Pick a surface"><button data-surf="0" class="on">Sphere (a cube blown up)</button><button data-surf="1">Torus (a glued rectangle)</button></div>
           <figcaption id="cap5"></figcaption></figure>
@@ -180,7 +181,7 @@
       <ul class="mixups">
         <li><strong>Not:</strong> "A cup has a hole, where the coffee goes." <strong>But:</strong> that is a dent, not a hole: you can't pass a string through it. A cup without a handle is the same as a plate or a ball.</li>
         <li><strong>Not:</strong> "A drinking straw has two holes, one at each end." <strong>But:</strong> it has one hole, running right through. Squash it short and it is a ring, like a doughnut.</li>
-        <li><strong>Not:</strong> "V − E + F is always 2." <strong>But:</strong> that is for solids shaped like a ball. A solid with a tunnel through it, like a picture frame, gives 0, and each extra tunnel takes off 2 more.</li>
+        <li><strong>Not:</strong> "V − E + F is always 2." <strong>But:</strong> that is for solids shaped like a ball. A solid with a tunnel through it, like a picture frame, gives 0, and each extra tunnel takes off 2 more. (A flat sheet with holes, like the one drawn on the shapes above, loses only 1 per hole: it is one side, not the whole surface.)</li>
         <li><strong>Not:</strong> "Topology means the shapes look alike." <strong>But:</strong> a mug and a doughnut look nothing alike. Topology ignores lengths, angles and curves, and keeps only pieces and holes.</li>
       </ul>
     </section>

@@ -18,7 +18,7 @@ const MAXPULL = 1.5;                             // how far (in units of the 3D 
 let sheet = new Sheet(1);
 let t = 0;                                       // the morph, 0 to 1
 let offs = new Float64Array(3 * sheet.vertex_count());   // the reader's pulls, in 3D, per vertex id
-let playing = false, dir = 1, last = 0;
+let playing = false, dir = 1, last = 0, bounce = false;   // bounce: on reaching the mug, play back to the doughnut
 let startChi = sheet.counts()[3];                // V − E + F before any cut or punch
 const view = { yaw: -0.42, pitch: 0.38, S, cx: W / 2, cy: H / 2 + 8, dist: 7 };   // personal: not shared
 let dragMode = 'turn';
@@ -138,7 +138,7 @@ function draw() {
   const dots = $('showDots').checked;
   shown = draw3d(ctx, pos, mesh, view, { lines: dots, dots, lw: W / 600, ao });
   const [V, E, F, chi, pieces, holes] = sheet.counts(), me = measure3d(pos, mesh);
-  $('keep').innerHTML = `<strong class="keep">Counts:</strong> ${holes} hole${holes === 1 ? '' : 's'} · ${pieces} piece${pieces === 1 ? '' : 's'} · V − E + F = ${V} − ${E} + ${F} = <b>${m(chi)}</b>`;
+  $('keep').innerHTML = `<strong class="keep">Counts</strong> (for the sheet on its front, not the whole surface): ${holes} hole${holes === 1 ? '' : 's'} · ${pieces} piece${pieces === 1 ? '' : 's'} · V − E + F = ${V} − ${E} + ${F} = <b>${m(chi)}</b>`;
   $('change').innerHTML = `<strong class="change">Measures:</strong> surface ${(me.area * CM * CM).toFixed(0)} cm² · volume ${(me.volume * CM ** 3).toFixed(0)} cm³ · outline ${(me.edge * CM).toFixed(1)} cm`;
   $('tVal').textContent = `${Math.round(t * 100)}%`;
   const note = chi === startChi ? 'Cutting and punching are not stretching. Watch V − E + F when you do them.'
@@ -241,7 +241,7 @@ function explain() {
   const pre = []; for (let k = 1; k <= faces.length / 4; k++) pre.push(count_mesh(faces.slice(0, 4 * k), 4));
   fig = { faces, P, edges: edgesOf(faces), ids: usedIds(faces), run, pre, counts: sheet.counts() };
   const [V, E, F, chi, pieces, holes] = fig.counts;
-  $('cap1').textContent = `Your sheet: ${V} dots, ${E} edges, ${F} squares. V − E + F = ${V} − ${E} + ${F} = ${m(chi)}.`;
+  $('cap1').textContent = `The patch from the front, laid flat; the squares got stretched, which is allowed. Your sheet: ${V} dots, ${E} edges, ${F} squares. V − E + F = ${V} − ${E} + ${F} = ${m(chi)}.`;
   $('cap3').textContent = `Your sheet built one square at a time, row by row. It ends at ${m(chi)} = ${pieces} piece${pieces === 1 ? '' : 's'} − ${holes} hole${holes === 1 ? '' : 's'}.`;
   step4();
 }
@@ -310,7 +310,7 @@ function step3(sec) {
   if (!fig) return;
   const [c, w, h] = ctxOf('s3'), { faces, P, run, pre } = fig, n = faces.length / 4;
   const per = Math.min(0.35, 9 / n), T = sec % (n * per + 3.5), k = Math.min(n, Math.floor(T / per) + 1);   // squares placed
-  const map = fitIds(P, faces, 0, 70, w, h - 70, 16);
+  const map = fitIds(P, faces, 0, 70, w, h - 130, 16);
   for (let f = 0; f < k; f++) {
     const d = f ? run[f] - run[f - 1] : 0;
     c.beginPath(); for (let j = 0; j < 4; j++) { const [x, y] = map(faces[4 * f + j]); j ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath();
@@ -322,6 +322,15 @@ function step3(sec) {
   const why = f === 0 ? 'the first square: 4 − 4 + 1 = 1'
     : `this square: +${dv} dot${dv === 1 ? '' : 's'}, +${de} edge${de === 1 ? '' : 's'}, +1 face → ${d > 0 ? '+1 (a new piece)' : d < 0 ? '−1 (it closes a ring round a hole)' : 'no change'}`;
   text(c, why, 16, 54, { color: d < 0 ? COL.hot : d > 0 ? COL.ink : '#555' });
+  // the key to the colours, two short lines under the sheet
+  const key = [[['#4ade80', 'just added'], [COL.face, 'no change']], [['#fca5a5', 'closes a ring round a hole: −1'], ['#93c5fd', 'starts a new piece: +1']]];
+  key.forEach((row, r) => {
+    let x = 16; const y = h - 40 + r * 26;
+    for (const [col, s2] of row) {
+      c.fillStyle = col; c.fillRect(x, y - 11, 16, 13); c.strokeStyle = COL.line; c.lineWidth = 1; c.strokeRect(x, y - 11, 16, 13);
+      text(c, s2, x + 22, y, { color: '#444', font: '14px system-ui' }); c.font = '14px system-ui'; x += 22 + c.measureText(s2).width + 22;
+    }
+  });
 }
 
 // step 4: before and after a cut or a punch, with the changed dots marked
@@ -435,7 +444,9 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (playing) {
-    t += dir * dt / 4; if (t >= 1 || t <= 0) { t = Math.max(0, Math.min(1, t)); playing = false; $('playMorph').textContent = 'Play the morph'; explain(); }
+    t += dir * dt / 4;
+    if (t >= 1 && bounce) { t = 1; dir = -1; bounce = false; explain(); }
+    else if (t >= 1 || t <= 0) { t = Math.max(0, Math.min(1, t)); playing = false; $('playMorph').textContent = 'Play the morph'; explain(); }
     $('morph').value = String(t); draw();
   }
   const sec = now / 1000;
@@ -443,6 +454,12 @@ function frame(now) {
 }
 setShape(1);
 requestAnimationFrame(frame);
+// the first time the shape is on screen, it morphs into the mug and back once by itself (not with reduced motion)
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver((es, o) => {
+  if (!es.some(e => e.isIntersecting)) return;
+  o.disconnect();
+  if (!playing && t === 0 && sheet.shape() === 1) { playing = true; dir = 1; bounce = true; $('playMorph').textContent = 'Pause'; }
+}, { threshold: 0.5 }).observe(cv);
 
 // ---------- together: the shape, the morph, the cut and punch, and the pulls (the view's turn is personal) ----------
 share(() => ({ s: sheet.shape(), t, cut: sheet.is_cut(), punch: sheet.is_punched(), offs: [...offs] }), st => {
