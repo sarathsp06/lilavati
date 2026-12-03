@@ -39,6 +39,7 @@
       <h1>How Spotify knows two songs are alike</h1>
       <p class="idea">Turn things into arrows; similar things point the same way.</p>
       <p>Every piece of data an AI touches is a vector: a picture, a word, a song, you. Drag the two arrows below and watch the one number that compares them. Then switch to <em>A neuron</em> and see that the most basic building block of a neural network is nothing but a dot product.</p>
+      <p>Part 1 of the chapter, so it builds on no earlier part: all you need is Pythagoras, for the length of an arrow.</p>
     </header>
 
     <section id="what" data-label="What it is" class="block what reveal">
@@ -65,11 +66,11 @@
             <p class="key">Drag the tips of <b class="v">a</b> (orange) and <b class="w">b</b> (purple).</p>
             <label>Try a pair <select id="pairs"></select></label>
             <label>Length measured as <select id="norm"><option value="2">L² (straight line)</option><option value="1">L¹ (city blocks)</option><option value="inf">L∞ (biggest part)</option></select></label>
-            <p class="hint-s">The dashed outline shows every arrow with the same length as <b>a</b> in that measure.</p>
+            <p class="hint-s">The dashed orange outline shows every arrow with the same length as <b>a</b> in that measure. The thick bar along a is the shadow of b on a.</p>
           </div>
           <div id="neuronBox" hidden>
-            <p class="key">Drag the tip of the weights <b class="w">w</b>. The neuron says <em>yes</em> on the shaded side, where w·x + b &gt; 0.</p>
-            <label>Bias b <strong id="bVal">0.5</strong><input type="range" id="bias" min="-6" max="6" step="0.1" value="0.5"></label>
+            <p class="key">Drag the tip of the weights <b class="w">w</b>. The neuron says <em>yes</em> on the blue side, where w·x + w₀ &gt; 0 (w₀ is the bias, a plain number).</p>
+            <label>Bias w₀ <strong id="bVal">0.5</strong><input type="range" id="bias" min="-6" max="6" step="0.1" value="0.5"></label>
             <div class="row"><button id="learn">Let it learn</button><button id="shuffle" class="outline">New points</button></div>
           </div>
         </aside>
@@ -96,18 +97,18 @@
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">2</span>How long is an arrow? It depends on how you measure</h3><p>The usual length is the straight line, from Pythagoras: √(3² + 1²) ≈ 3.16. That is the L² norm. If you can only walk along streets, the length is 3 + 1 = 4: the L¹ norm. If only the biggest step counts, it is 3: the L∞ norm.</p><p>Machine learning uses all three. L² is the ordinary distance; L¹ is used to make models prefer using only a few inputs; the "size" of a whole matrix (the Frobenius norm) is just L² over all its numbers.</p></div>
-        <figure><canvas id="ex2" width="640" height="420"></canvas><figcaption id="cap2">All arrows of length 1 in each measure: a circle (L²), a diamond (L¹) and a square (L∞). Orange: your arrow.</figcaption></figure>
+        <div><h3><span class="num">2</span>How long is an arrow? It depends on how you measure</h3><p>The usual length is the straight line, from Pythagoras: for a = (3, 1) it is √(3² + 1²) ≈ 3.16. That is the L² norm (a <em>norm</em> is a way of measuring length). If you can only walk along streets, 3 across and then 1 up, the length is 3 + 1 = 4: the L¹ norm. If only the biggest step counts, it is 3: the L∞ norm.</p><p>Machine learning uses all three. L² is the ordinary distance; L¹ is used to make models prefer using only a few inputs; the "size" of a whole matrix (the Frobenius norm) is just L² over all its numbers.</p></div>
+        <figure><canvas id="ex2" width="640" height="560"></canvas><figcaption id="cap2">Every arrow as long as your a, in each measure: a circle (L²), a diamond (L¹) and a square (L∞).</figcaption></figure>
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">3</span>The dot product: multiply matching parts, then add</h3><p>To compare two arrows, multiply their first numbers together, their second numbers together, and add it all up. That single number is the dot product, a·b. It works the same for lists of any length.</p><p>Big and positive means they point roughly the same way. Zero means they are at right angles. Negative means they point away from each other.</p></div>
-        <figure><canvas id="ex3" width="640" height="420"></canvas><figcaption id="cap3">Your two arrows, number by number.</figcaption></figure>
+        <div><h3><span class="num">3</span>The dot product: multiply matching parts, then add</h3><p>To compare two arrows, multiply their first numbers together, their second numbers together, and add the two products. That single number is the dot product, a·b. It works the same for lists of any length: one product per matching pair, all added up.</p><p>Big and positive means they point roughly the same way. Zero means they are at right angles. Negative means they point away from each other.</p></div>
+        <figure><canvas id="ex3" width="640" height="420"></canvas><figcaption id="cap3">Your two arrows, number by number: each column multiplied, then the products added.</figcaption></figure>
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">4</span>It is really about the angle between them</h3><p>The dot product also equals |a| × |b| × cos θ, where θ is the angle between the arrows. Turn b around a full circle and the dot product rises and falls like a wave: largest when they line up, zero at right angles, most negative when opposite.</p><p>So the dot product mixes two things: how long the arrows are and how well they line up. The shadow of b on a (the dashed line in the picture above) has length a·b / |a|.</p></div>
-        <figure><canvas id="ex4" width="640" height="420"></canvas><figcaption id="cap4">Every direction b could point, coloured by its dot product with your a: green same way, grey right angles, red opposite.</figcaption></figure>
+        <div><h3><span class="num">4</span>It is really about the angle between them</h3><p>Drop a line from the tip of b straight onto the line of a, meeting it at a right angle. The piece of a's line from 0 to that foot is the <em>shadow</em> of b on a. Its length is |b| × cos θ: |b| is the length of b, θ (theta) is the angle between the arrows, and cos θ is the share of b that points along a (1 when they line up, 0 at right angles, negative when b points backwards).</p><p>Now multiply the shadow by the length of a: |a| × shadow comes out exactly equal to a·b, so a·b = |a| × |b| × cos θ. The dot product mixes two things: how long the arrows are and how well they line up. Turn b around a full circle and it rises and falls like a wave (Try this, number 2).</p></div>
+        <figure><canvas id="ex4" width="640" height="560"></canvas><figcaption id="cap4">Your a and b, the line dropped from b's tip, and the shadow of b on a.</figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -116,21 +117,21 @@
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">6</span>A neuron is a dot product with a threshold</h3><p>A single artificial neuron takes the inputs x, takes the dot product with its weights w, adds a bias b, and says <em>yes</em> if the result is above zero. All points where w·x + b = 0 form a straight line (in more dimensions, a flat plane): one side is yes, the other no.</p><p>Learning means nudging w and b whenever the neuron gets a point wrong. Rosenblatt's perceptron did exactly this in 1958. A modern network stacks millions of these, with a bend between layers.</p></div>
+        <div><h3><span class="num">6</span>A neuron is a dot product with a threshold</h3><p>A single artificial neuron takes the inputs x, takes the dot product with its weights w, adds a plain number called the bias, and says <em>yes</em> if the result is above zero. We write the bias w₀ ("w nought"), so it isn't mixed up with the arrow b above. All points where w·x + w₀ = 0 form a straight line (in more dimensions, a flat plane): one side is yes, the other no.</p><p>Learning means nudging w and w₀ whenever the neuron gets a point wrong. Rosenblatt's perceptron did exactly this in 1958. A modern network stacks millions of these, with a bend between layers.</p></div>
         <figure><canvas id="ex6" width="640" height="420"></canvas><figcaption id="cap6">The neuron from above: weights w, the dividing line, and how it sorts the points.</figcaption></figure>
       </div>
     </section>
 
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
-      <p class="lead">Reading the symbols: <strong>a</strong> and <strong>b</strong> are vectors; <strong>a₁, a₂, …</strong> ("a sub 1") are their numbers, so <strong>a₁·b₁</strong> is a's first number times b's first number. <strong>|a|</strong> or <strong>‖a‖</strong> is the length of a. <strong>θ</strong> (theta) is the angle between the arrows.</p>
+      <p class="lead">Reading the symbols: <strong>a</strong> and <strong>b</strong> are vectors; <strong>a₁, a₂, …</strong> ("a sub 1") are their numbers, so <strong>a₁·b₁</strong> is a's first number times b's first number. <strong>|a|</strong> or <strong>‖a‖</strong> is the length of a. <strong>θ</strong> (theta) is the angle between the arrows. <strong>w₀</strong> is a neuron's bias, and <strong>step(z)</strong> is 1 ("yes") when the number z is above 0 and 0 ("no") otherwise.</p>
       <div class="symbols">
         <div><code class="formula">a·b = a₁·b₁ + a₂·b₂ + … + aₙ·bₙ</code><p>In words: multiply the matching numbers and add them up.</p></div>
         <div><code class="formula">a·b = |a| · |b| · cos θ</code><p>In words: the same number, from the lengths and the angle between the arrows.</p></div>
         <div><code class="formula">‖a‖₂ = √(a·a),  ‖a‖₁ = Σ|aᵢ|,  ‖a‖∞ = max|aᵢ|</code><p>In words: three ways to measure length: straight line, city blocks, biggest part.</p></div>
         <div><code class="formula">cos θ = a·b / (‖a‖ · ‖b‖)</code><p>In words: cosine similarity: only the direction counts, not the length.</p></div>
         <div><code class="formula">proj = (a·b / a·a) a</code><p>In words: the shadow of b on the line of a.</p></div>
-        <div><code class="formula">y = step(w·x + b)</code><p>In words: a neuron: weigh the inputs, add the bias, say yes above zero.</p></div>
+        <div><code class="formula">y = step(w·x + w₀)</code><p>In words: a neuron: weigh the inputs, add the bias, say yes above zero.</p></div>
       </div>
     </section>
 

@@ -10,7 +10,7 @@ const P = new Plane($('plane'), 4);
 const SQ = [0, 0, 1, 0, 1, 1, 0, 1];
 const fill = d => (d > 1e-9 ? 'rgba(22,163,74,.3)' : d < -1e-9 ? 'rgba(220,38,38,.3)' : 'rgba(0,0,0,.2)');
 const edge = d => (d > 1e-9 ? '#15803d' : d < -1e-9 ? '#b91c1c' : '#444');
-const fp = v => { const t = fmt(v, 1); return t[0] === "-" ? `(${t})` : t; };   // negatives in brackets: 0.6×(−0.4), not 0.6×-0.4
+const fp = v => { const t = fmt(v, 1); return t[0] === '−' ? `(${t})` : t; };   // negatives in brackets: 0.6×(−0.4), not 0.6×-0.4
 const st = matrixToy(P, { start: 9, change: draw });
 $('showCircle').addEventListener('change', () => draw(st));
 

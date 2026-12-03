@@ -11,7 +11,7 @@ const P = new Plane($('plane'), 4);
 let a = [3, 1], b = [1, 2], mode = 'arrows', norm = '2';
 let w = [1, -1], bias = 0.5, learning = null;
 
-const PAIRS = [['Pointing roughly the same way', [3, 1], [2, 2]], ['At right angles', [3, 1], [-1, 3]], ['Opposite', [2, 1], [-2.4, -1.2]], ['Same direction, twice as long', [1.5, 1], [3, 2]]];
+const PAIRS = [['Pointing roughly the same way', [3, 1], [1, 2]], ['At right angles', [3, 1], [-1, 3]], ['Opposite', [2, 1], [-2.4, -1.2]], ['Same direction, twice as long', [1.5, 1], [3, 2]]];
 PAIRS.forEach(([n], k) => $('pairs').append(new Option(n, k)));
 $('pairs').append(Object.assign(new Option('Your own', 'own'), { disabled: true }));
 $('pairs').addEventListener('change', () => { if ($('pairs').value === 'own') return; [, a, b] = PAIRS[+$('pairs').value]; a = [...a]; b = [...b]; draw(); });
@@ -24,12 +24,15 @@ P.handle(() => (mode === 'arrows' ? a : [NaN, NaN]), (x, y) => { a = [x, y]; $('
  .handle(() => (mode === 'neuron' ? w : [NaN, NaN]), (x, y) => { w = [x, y]; draw(); });
 
 const len = (v, n = norm) => (n === '1' ? Math.abs(v[0]) + Math.abs(v[1]) : n === 'inf' ? Math.max(Math.abs(v[0]), Math.abs(v[1])) : Math.hypot(...v));
-// the outline of all arrows with length r in a norm
-function ball(p, r, n, color) {
-  const pts = n === '1' ? [r, 0, 0, r, -r, 0, 0, -r] : n === 'inf' ? [r, r, -r, r, -r, -r, r, -r] : null;
-  if (pts) p.poly(pts, undefined, null, color, 2); else p.poly(Array.from({ length: 96 }, (_, k) => [r * Math.cos(k * Math.PI / 48), r * Math.sin(k * Math.PI / 48)]).flat(), undefined, null, color, 2);
+// the outline of all arrows with length r in a norm (dashed if asked)
+function ball(p, r, n, color, dash, width = 2) {
+  const pts = n === '1' ? [r, 0, 0, r, -r, 0, 0, -r] : n === 'inf' ? [r, r, -r, r, -r, -r, r, -r] : Array.from({ length: 96 }, (_, k) => [r * Math.cos(k * Math.PI / 48), r * Math.sin(k * Math.PI / 48)]).flat();
+  p.c.setLineDash(dash || []); p.poly(pts, undefined, null, color, width); p.c.setLineDash([]);
 }
-const fp = v => { const t = fmt(v, 1); return t[0] === "-" ? `(${t})` : t; };   // negatives in brackets: 2×(−1), not 2×-1
+const fp = v => { const t = fmt(v, 1); return t[0] === '−' ? `(${t})` : t; };   // negatives in brackets: 2×(−1), not 2×-1
+const n1 = v => fmt(v, 1).replace(/\.0$/, ''), b1 = v => (v < 0 ? `(${n1(v)})` : n1(v));   // 3, not 3.0; (−2) in a product
+const n2 = v => fmt(v, 2).replace(/\.?0+$/, '');
+const sgn = v => (v >= 0 ? COL.pos : COL.neg);   // positive / negative (green and red mean across and up)
 const deg = v => (v * 180 / Math.PI).toFixed(0);
 
 // ---------- the neuron: two kinds of points, a line that sorts them ----------
@@ -44,7 +47,7 @@ newPoints(3);
 const says = p => w[0] * p[0] + w[1] * p[1] + bias;
 const correct = () => pts.filter(p => Math.sign(says(p)) === p[2]).length;
 $('shuffle').addEventListener('click', () => { newPoints(Math.floor(Math.random() * 1000) + 2); draw(); });
-// the perceptron rule: for a wrong point, w += label · x and b += label (scaled down so you can watch)
+// the perceptron rule: for a wrong point, w += label · x and the bias w₀ += label (scaled down so you can watch)
 $('learn').addEventListener('click', () => {
   if (learning) { clearInterval(learning); learning = null; $('learn').textContent = 'Let it learn'; return; }
   $('learn').textContent = 'Stop'; let k = 0, n = 0;
@@ -82,16 +85,17 @@ function draw(hit) {
   P.clear().grid(undefined, 'rgba(0,0,0,.07)').axes();
   if (mode === 'arrows') {
     const d = dot(F(...a), F(...b)), aa = a[0] ** 2 + a[1] ** 2, k = aa > 1e-9 ? d / aa : 0, pr = [a[0] * k, a[1] * k];
-    ball(P, len(a), norm, 'rgba(245,158,11,.55)');
+    ball(P, len(a), norm, 'rgba(245,158,11,.7)', [10, 8]);
     P.through(a[0], a[1], 'rgba(245,158,11,.25)', 1.5);
     P.line(b[0], b[1], pr[0], pr[1], '#888', 1.5, [6, 6]);
-    P.line(0, 0, pr[0], pr[1], d >= 0 ? 'rgba(22,163,74,.75)' : 'rgba(220,38,38,.75)', 9);
+    P.line(0, 0, pr[0], pr[1], sgn(d), 12);
     // the angle between them
     const ta = Math.atan2(a[1], a[0]), tb = Math.atan2(b[1], b[0]), [ox, oy] = P.P(0, 0);
     let dt = tb - ta; while (dt > Math.PI) dt -= 2 * Math.PI; while (dt < -Math.PI) dt += 2 * Math.PI;
     P.c.strokeStyle = '#555'; P.c.lineWidth = 2; P.c.beginPath(); P.c.arc(ox, oy, 46, -ta, -(ta + dt), dt > 0); P.c.stroke();
     P.arrow(a[0], a[1], COL.v, { label: 'a' }).arrow(b[0], b[1], COL.w, { label: 'b' });
     P.dot(a[0], a[1], 7, COL.v).dot(b[0], b[1], 7, COL.w);
+    shadowLabel(P, a, b, pr, d);
     const cs = cosine(F(...a), F(...b)), ang = Math.acos(Math.max(-1, Math.min(1, cs)));
     const nm = norm === '1' ? '‖a‖₁' : norm === 'inf' ? '‖a‖∞' : '|a|';
     $('say').innerHTML = `a·b = ${fp(a[0])}×${fp(b[0])} + ${fp(a[1])}×${fp(b[1])} = <b>${fmt(d)}</b>. Angle θ (theta) between them: <b>${deg(ang)}°</b>, cos θ = <b>${fmt(cs)}</b>. Lengths: ${nm} = <b>${fmt(len(a))}</b>, |b| = <b>${fmt(Math.hypot(...b))}</b>.`;
@@ -99,10 +103,30 @@ function draw(hit) {
     neuronShade(P, w, bias); points(P, hit);
     P.arrow(w[0], w[1], COL.w, { label: 'w' }).dot(w[0], w[1], 7, COL.w);
     $('bVal').textContent = fmt(bias, 1);
-    $('say').innerHTML = `The neuron says <b>yes</b> (blue side) when w·x + b = ${fmt(w[0], 1)}·x + ${fmt(w[1], 1)}·y + ${fmt(bias, 1)} &gt; 0. Sorted right: <b>${correct()} of ${pts.length}</b>.`;
+    $('say').innerHTML = `The neuron says <b>yes</b> (blue side) when w·x + w₀ = ${fmt(w[0], 1)}·x + ${fmt(w[1], 1)}·y + ${fmt(bias, 1)} &gt; 0. Sorted right: <b>${correct()} of ${pts.length}</b>.`;
   }
   explain();
 }
+
+// the shadow of b on a gets its name, beside the bar on the side away from b
+function shadowLabel(p, a, b, pr, d, str = 'shadow of b on a') {
+  const la = Math.hypot(...a), L = Math.hypot(...pr); if (la < 1e-9 || L < 0.09 * p.range) return;
+  let nx = -a[1] / la, ny = a[0] / la; if (nx * b[0] + ny * b[1] > 0) { nx = -nx; ny = -ny; }
+  const size = 20 * p.zoom; p.c.font = `600 ${size}px system-ui`;
+  const tw = p.c.measureText(str).width / p.s, th = size / p.s, k = 0.06 * p.range + Math.abs(nx) * tw / 2 + Math.abs(ny) * th / 2;
+  const mx = pr[0] / 2 + nx * k, my = pr[1] / 2 + ny * k;   // the label's centre; label() writes from 8 px right and up of its point
+  p.label(str, mx - tw / 2 - 8 / p.s, my - th / 2 + 8 / p.s, sgn(d), 20);
+}
+// a plane that fits the points [x0, y0, x1, y1, ...] into the region [left, top, width, height] of the canvas, origin wherever it falls
+function fitPlane(cv, pts, [L, T, W, H], pad = 0.16) {
+  const xs = pts.filter((_, k) => k % 2 === 0), ys = pts.filter((_, k) => k % 2), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sx = Math.max(x1 - x0, 1), sy = Math.max(y1 - y0, 1), s = Math.min(W / (sx * (1 + 2 * pad)), H / (sy * (1 + 2 * pad))), R = 2 * Math.max(Math.abs(x0), Math.abs(x1), Math.abs(y0), Math.abs(y1), 1), w = 2 * R * s;
+  const p = new Plane(cv, R, [L + W / 2 - (x0 + x1) / 2 * s - w / 2, T + H / 2 + (y0 + y1) / 2 * s - w / 2, w]);
+  p.view = [L, T, W, H];
+  return p;
+}
+const fp2 = v => { const t = fmt(v); return t[0] === '−' ? `(${t})` : t; };
+const NORM = { '2': '#2563eb', '1': '#475569', inf: '#a16207' };
 
 // ---------- the step-by-step figures ----------
 function fig(id, range = 4) { const cv = $(id), p = new Plane(cv, range, [(cv.width - cv.height) / 2, 0, cv.height]); p.c.clearRect(0, 0, cv.width, cv.height); return p; }
@@ -111,25 +135,59 @@ function explain() {
   { const p = fig('ex1'); p.grid(undefined, 'rgba(0,0,0,.07)').axes();
     p.line(0, 0, a[0], 0, COL.i, 4, [8, 6]).line(a[0], 0, a[0], a[1], COL.j, 4, [8, 6]).arrow(a[0], a[1], COL.v, { label: `a = ${vec(a[0], a[1], 1)}` });
     $('cap1').textContent = `Your arrow a: ${fmt(a[0], 1)} across, then ${fmt(a[1], 1)} up. As a list: [${fmt(a[0], 1)}, ${fmt(a[1], 1)}].`; }
-  { const p = fig('ex2', 4.5); p.grid(undefined, 'rgba(0,0,0,.06)').axes();
-    const r1 = len(a, '1'), r2 = len(a, '2'), ri = len(a, 'inf');
-    ball(p, 1, '2', '#2563eb'); ball(p, 1, '1', '#16a34a'); ball(p, 1, 'inf', '#dc2626');
-    p.arrow(a[0], a[1], COL.v, { label: 'a' });
-    p.text(`L² (circle): ${fmt(r2)}`, 12, 26, '#2563eb').text(`L¹ (diamond): ${fmt(r1)}`, 12, 52, '#16a34a').text(`L∞ (square): ${fmt(ri)}`, 12, 78, '#dc2626'); }
-  { const cv = $('ex3'), c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
-    const cells = [['a', a, COL.v], ['b', b, COL.w]], x0 = 70, cw = 130;
-    c.font = '600 22px system-ui';
-    cells.forEach(([n, v, col], r) => { c.fillStyle = col; c.fillText(n, 30, 90 + r * 70); v.forEach((x, k) => { c.strokeStyle = col; c.lineWidth = 2; c.strokeRect(x0 + k * cw, 58 + r * 70, cw - 20, 48); c.fillText(fmt(x, 1), x0 + k * cw + 30, 90 + r * 70); }); });
-    c.fillStyle = '#333'; c.fillText('×', x0 + 45, 254); c.fillText('×', x0 + cw + 45, 254);
+  { // every arrow as long as a, in each measure: all three outlines pass through a's tip
+    const cv = $('ex2'), z = new Plane(cv).zoom, band = 100 * z, w = Math.min(cv.width, cv.height - band);
+    const r1 = len(a, '1'), r2 = len(a, '2'), ri = len(a, 'inf'), p = new Plane(cv, Math.max(1, r1, ri) * 1.12, [(cv.width - w) / 2, band, w]);
+    p.c.clearRect(0, 0, cv.width, cv.height); p.clip().grid(undefined, 'rgba(0,0,0,.06)').axes();
+    ball(p, r2, '2', NORM['2'], null, 2.5); ball(p, r1, '1', NORM['1'], null, 2.5); ball(p, ri, 'inf', NORM.inf, null, 2.5);
+    p.line(0, 0, a[0], 0, COL.i, 4, [8, 6]).line(a[0], 0, a[0], a[1], COL.j, 4, [8, 6]).arrow(a[0], a[1], COL.v, { label: 'a' }).done();
+    const ab = v => (v < 0 ? `|${n1(v)}|` : n1(v));
+    p.text(`L², straight line: √(${b1(a[0])}² + ${b1(a[1])}²) = ${fmt(r2)}`, 12, 26, NORM['2'], 19)
+     .text(`L¹, city blocks: ${ab(a[0])} across + ${ab(a[1])} up = ${n2(r1)}`, 12, 54, NORM['1'], 19)
+     .text(`L∞, biggest part: the larger of ${ab(a[0])} and ${ab(a[1])} = ${n2(ri)}`, 12, 82, NORM.inf, 19);
+    $('cap2').textContent = `Every arrow as long as your a, in each measure: a circle (L²), a diamond (L¹) and a square (L∞). All three pass through a's tip. Dashed: the city-block walk, ${n1(Math.abs(a[0]))} across then ${n1(Math.abs(a[1]))} up.`; }
+  { // multiply matching numbers (columns), then add the products
+    const cv = $('ex3'), c = cv.getContext('2d'), z = new Plane(cv).zoom, f = 22 * z, rh = 2 * f, L = 1.8 * f, cw = (cv.width - L - 20) / 2;
+    c.clearRect(0, 0, cv.width, cv.height); c.textAlign = 'center'; c.textBaseline = 'middle';
+    const font = (wt, sz, str, maxW) => { c.font = `${wt} ${sz}px system-ui`; const tw = c.measureText(str).width; if (maxW && tw > maxW) c.font = `${wt} ${sz * maxW / tw}px system-ui`; };
+    const cx = k => L + 10 + cw * (k + 0.5), H = 0.9 * f + 3 * rh + 0.9 * f + rh;
+    let y = (cv.height - H) / 2 + 0.45 * f;
+    c.fillStyle = '#666'; ['1st numbers', '2nd numbers'].forEach((t, k) => { font(400, 0.75 * f, t); c.fillText(t, cx(k), y); });
+    y += 0.45 * f + rh / 2;
+    [['a', a, COL.v], ['b', b, COL.w]].forEach(([n, v, col]) => {
+      font(600, f, n); c.fillStyle = col; c.fillText(n, L / 2, y);
+      v.forEach((x, k) => { c.strokeStyle = col; c.lineWidth = 2; c.strokeRect(cx(k) - cw * 0.38, y - 0.75 * f, cw * 0.76, 1.5 * f); c.fillText(n1(x), cx(k), y); });
+      y += rh;
+    });
     const pr = [a[0] * b[0], a[1] * b[1]];
-    pr.forEach((x, k) => { c.strokeStyle = '#333'; c.strokeRect(x0 + k * cw, 270, cw - 20, 48); c.fillText(fmt(x), x0 + k * cw + 20, 302); });
-    c.fillText('+', x0 + cw - 16, 302);
-    c.font = '700 26px system-ui'; c.fillStyle = '#111'; c.fillText(`a·b = ${fmt(pr[0])} + ${fmt(pr[1])} = ${fmt(pr[0] + pr[1])}`, 40, 380); }
-  { const p = fig('ex4'); p.axes('rgba(0,0,0,.2)'); const ua = Math.hypot(...a) || 1;
-    for (let k = 0; k < 48; k++) { const t = 2 * Math.PI * k / 48, x = 3.2 * Math.cos(t), y = 3.2 * Math.sin(t), cs = (a[0] * x + a[1] * y) / (ua * 3.2);
-      const col = cs > 0.05 ? `rgba(22,163,74,${0.25 + 0.75 * cs})` : cs < -0.05 ? `rgba(220,38,38,${0.25 - 0.75 * cs})` : '#999'; p.arrow(x, y, col, { width: 2.5, head: 9 }); }
-    p.arrow(a[0] * 2 / ua, a[1] * 2 / ua, COL.v, { width: 5, label: 'a' });
-    const cs = cosine(F(...a), F(...b)), t = Math.atan2(b[1], b[0]); p.arrow(3.6 * Math.cos(t), 3.6 * Math.sin(t), COL.w, { width: 4, label: `b: ${fmt(cs)}` }); }
+    font(600, 0.8 * f, 'a×b'); c.fillStyle = '#333'; c.fillText('a×b', L / 2, y);
+    pr.forEach((x, k) => { const t = `${b1(a[k])} × ${b1(b[k])} = ${n2(x)}`; font(600, f, t, cw - 12); c.fillStyle = '#111'; c.fillText(t, cx(k), y); });
+    // a bracket under both products, collecting them with a +
+    const by = y + 0.8 * f, x1 = cx(0) - cw * 0.3, x2 = cx(1) + cw * 0.3, mid = (cx(0) + cx(1)) / 2;
+    c.strokeStyle = '#555'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x1, by - 0.35 * f); c.lineTo(x1, by); c.lineTo(x2, by); c.lineTo(x2, by - 0.35 * f); c.moveTo(mid, by); c.lineTo(mid, by + 0.4 * f); c.stroke();
+    font(700, 1.2 * f, '+'); c.fillStyle = '#555'; c.fillText('+', mid, y);
+    y = by + 0.4 * f + rh / 2;
+    const tot = `a·b = ${n2(pr[0])} + ${b1(+pr[1].toFixed(2))} = ${n2(pr[0] + pr[1])}`; font(700, 1.15 * f, tot, cv.width - 20); c.fillStyle = '#111'; c.fillText(tot, mid, y);
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
+  { // the shadow of b on a, worked into |a| × shadow = a·b
+    const cv = $('ex4'), z = new Plane(cv).zoom, band = 122 * z, w = Math.min(cv.width, cv.height - band);
+    const d = a[0] * b[0] + a[1] * b[1], la = Math.hypot(...a), lb = Math.hypot(...b), cs = la && lb ? d / (la * lb) : 0, sh = la ? d / la : 0, pr = la ? [a[0] * sh / la, a[1] * sh / la] : [0, 0];
+    const p = fitPlane(cv, [0, 0, ...a, ...b, ...pr], [0, band, cv.width, cv.height - band]);
+    p.c.clearRect(0, 0, cv.width, cv.height); p.clip().axes('rgba(0,0,0,.15)').through(a[0], a[1], 'rgba(245,158,11,.3)', 1.5);
+    p.line(b[0], b[1], pr[0], pr[1], '#666', 2, [7, 6]);
+    const ux = a[0] / (la || 1), uy = a[1] / (la || 1), gx = b[0] - pr[0], gy = b[1] - pr[1], gl = Math.hypot(gx, gy), q = 13 * z / p.s, sd = Math.sign(sh) || 1;
+    if (gl > 2 * q) p.poly([pr[0], pr[1], pr[0] + gx / gl * q, pr[1] + gy / gl * q, pr[0] + gx / gl * q - ux * q * sd, pr[1] + gy / gl * q - uy * q * sd, pr[0] - ux * q * sd, pr[1] - uy * q * sd], undefined, null, '#666', 1.5);
+    p.line(0, 0, pr[0], pr[1], sgn(d), 9);
+    const [ox, oy] = p.P(0, 0), ta = Math.atan2(a[1], a[0]); let dt = Math.atan2(b[1], b[0]) - ta; while (dt > Math.PI) dt -= 2 * Math.PI; while (dt < -Math.PI) dt += 2 * Math.PI;
+    const ar = 0.32 * Math.min(la, lb) * p.s; p.c.strokeStyle = '#555'; p.c.lineWidth = 2; p.c.beginPath(); p.c.arc(ox, oy, ar, -ta, -(ta + dt), dt > 0); p.c.stroke();
+    const tm = ta + dt / 2, tr = (ar + 16 * z) / p.s, th = 20 * z / p.s; if (ar > 12 * z) p.label('θ', tr * Math.cos(tm) - th * 0.3 - 8 / p.s, tr * Math.sin(tm) - th / 2 + 8 / p.s, '#555', 20);
+    p.arrow(a[0], a[1], COL.v, { label: 'a' }).arrow(b[0], b[1], COL.w, { label: 'b' });
+    shadowLabel(p, a, b, pr, d, `shadow ${fmt(sh)}`); p.done();
+    p.text(`|a| = ${fmt(la)},  |b| = ${fmt(lb)},  θ = ${deg(Math.acos(Math.max(-1, Math.min(1, cs))))}°, cos θ = ${fmt(cs)}`, 12, 26, '#333', 18)
+     .text(`shadow = |b| × cos θ = ${fmt(lb)} × ${fp2(cs)} = ${fmt(sh)}`, 12, 54, sgn(d), 18)
+     .text(`|a| × shadow = ${fmt(la)} × ${fp2(sh)} = ${fmt(d)}`, 12, 82, '#111', 18)
+     .text(`and a·b = ${b1(a[0])}×${b1(b[0])} + ${b1(a[1])}×${b1(b[1])} = ${fmt(d)}: the same`, 12, 110, '#111', 18);
+    $('cap4').textContent = `Your a and b. The dashed line drops from b's tip onto the line of a at a right angle; the thick bar from 0 to its foot is the shadow of b on a${d < 0 ? ', pointing backwards because the angle is over 90°, so it counts as negative' : ''}.`; }
   { const p = fig('ex5'); p.grid(undefined, 'rgba(0,0,0,.06)').axes();
     const cat = F(3, 1.2);
     for (const [wd, x, y] of WORDS) p.arrow(x, y, wd === 'cat' ? COL.v : 'rgba(79,70,229,.6)', { width: 2.5, head: 10 });
@@ -145,7 +203,7 @@ function explain() {
       c.fillStyle = wd === 'cat' ? '#b45309' : '#3730a3'; c.textAlign = 'left'; c.strokeText(str, l, b); c.fillText(str, l, b);
     } }
   { const p = fig('ex6'); neuronShade(p, w, bias, 0.14); p.axes('rgba(0,0,0,.25)'); points(p); p.arrow(w[0], w[1], COL.w, { label: 'w' });
-    $('cap6').textContent = `The neuron from above: w = ${vec(w[0], w[1], 1)}, b = ${fmt(bias, 1)}. Blue side: yes. ${correct()} of ${pts.length} points sorted right. Switch the toy to "A neuron" to change it.`; }
+    $('cap6').textContent = `The neuron from above: w = ${vec(w[0], w[1], 1)}, bias w₀ = ${fmt(bias, 1)}. Blue side: yes. ${correct()} of ${pts.length} points sorted right. Switch the toy to "A neuron" to change it.`; }
 }
 
 const TRY = [
