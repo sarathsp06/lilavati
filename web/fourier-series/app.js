@@ -267,7 +267,8 @@ function penSteps(dt) {
     // arms `from`.. drawn through the mapping f (scale sc); an arm drawn longer than minR px gets its number,
     // unless that would land on a number already written
     // `only`, if given: the arms that get a circle and a number; the others are drawn as a bare arm
-    const chain = (f, sc, from, lw, minR, only = null) => {
+    // `key`, if given: the shown arms' numbers are not written beside them but their middles collected here, [x, y, k]
+    const chain = (f, sc, from, lw, minR, only = null, key = null) => {
       let tip = null; const put = [];
       for (let q = from; q < na; q++) {
         const [x, y] = f(arms[4 * q], arms[4 * q + 1]), r = arms[4 * q + 2] * sc, a = arms[4 * q + 3], shown = !only || only.has(q);
@@ -277,7 +278,8 @@ function penSteps(dt) {
         // beside the middle of the arm, on the other side if the first side is taken
         const spot = [1, -1].map(sd => [x + r * 0.5 * Math.cos(a) - sd * 10 * Math.sin(a), y + r * 0.5 * Math.sin(a) + sd * 10 * Math.cos(a) + 4])
           .find(([lx, ly]) => put.every(([px, py]) => Math.hypot(px - lx, py - ly) > 22));
-        if (shown && r > minR && spot) { const [lx, ly] = spot; put.push(spot); c.fillStyle = '#7f1d1d'; c.font = '600 12px system-ui'; c.textAlign = 'center'; c.fillText(`${ks[q]}`, lx, ly); c.textAlign = 'start'; }
+        if (shown && key) key.push([x + r * 0.5 * Math.cos(a), y + r * 0.5 * Math.sin(a), ks[q]]);
+        else if (shown && r > minR && spot) { const [lx, ly] = spot; put.push(spot); c.fillStyle = '#7f1d1d'; c.font = '600 12px system-ui'; c.textAlign = 'center'; c.fillText(`${ks[q]}`, lx, ly); c.textAlign = 'start'; }
       }
       return tip;
     };
@@ -298,8 +300,15 @@ function penSteps(dt) {
       c.save(); c.beginPath(); c.rect(ix, iy, ib, ib); c.clip();
       // only the 3 biggest of these get their circle and number, so the box stays readable; the rest are short arms to the pen
       const big = new Set([...Array(na - 1).keys()].map(q => q + 1).sort((p, q) => arms[4 * q + 2] - arms[4 * p + 2]).slice(0, 3));
-      const zt = chain(zmap, zs, 1, 1.6, 12, big); c.fillStyle = COL.hot; c.beginPath(); c.arc(zt[0], zt[1], 4.5, 0, 7); c.fill();
+      const key = [], zt = chain(zmap, zs, 1, 1.6, 12, big, key); c.fillStyle = COL.hot; c.beginPath(); c.arc(zt[0], zt[1], 4.5, 0, 7); c.fill();
       c.restore();
+      // their numbers in three fixed places under the box, left to right in the order of the arms' middles, each joined
+      // to the middle of its arm by a thin line: every one always shows, however crowded the box
+      key.sort((p, q) => p[0] - q[0]).forEach(([x, y, k], i) => {
+        const lx = ix + ib * (2 * i + 1) / (2 * key.length), ly = iy + ib + 18;
+        c.strokeStyle = 'rgba(127,29,29,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(lx, ly - 14); c.stroke();
+        c.fillStyle = '#7f1d1d'; c.font = '600 12px system-ui'; c.textAlign = 'center'; c.fillText(`${k}`, lx, ly); c.textAlign = 'start';
+      });
       c.fillStyle = '#555'; c.font = '12px system-ui'; c.fillText(`the smaller arms, ${Math.round(zs / s)}× bigger`, ix, iy - 8);
     }
     c.restore();
