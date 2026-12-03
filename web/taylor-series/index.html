@@ -100,9 +100,9 @@
       <ol class="try">
         <li><strong>Add the terms of sin x one at a time.</strong> <span>Each new term bends the polynomial back towards the curve a little further out, and the green band, where it is within 0.01, keeps growing.</span><button class="outline" data-try="0">Show me</button></li>
         <li><strong>Work out sin(37°) like a calculator.</strong> <span>x = 0.6458. The terms are 0.64577 − 0.044883 + 0.00093587 − 0.0000092923 = 0.6018150. They shrink so fast that four are enough for seven decimals.</span><button class="outline" data-try="1">Show me</button></li>
-        <li><strong>Add up eˣ at x = 1.</strong> <span>1 + 1 + 1/2 + 1/6 + 1/24 + … The total closes in on e = 2.71828: 10 terms give 2.7182818.</span><button class="outline" data-try="2">Show me</button></li>
-        <li><strong>Push ln(1 + x) past x = 1.</strong> <span>With all 24 terms the series is excellent up to 1 and useless beyond it: at x = 1.5 it gives −412.9 instead of 0.916. More terms make it worse.</span><button class="outline" data-try="3">Show me</button></li>
-        <li><strong>Try arctan x around 0, then drag a to 2.</strong> <span>The curve is smooth everywhere, yet around 0 the series fails past 1. The trouble is at the imaginary numbers ±i, at distance √(1 + a²) from a: move a to 2 and it works up to 2.24 away.</span><button class="outline" data-try="4">Show me</button></li>
+        <li><strong>Add up eˣ at x = 1.</strong> <span>1 + 1 + 1/2 + 1/6 + 1/24 + … The total closes in on e = 2.71828: terms up to power 9 give 2.7182818.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Push ln(1 + x) past x = 1.</strong> <span>With terms up to power 24 the series is excellent up to 1 and useless beyond it: at x = 1.5 it gives −412.9 instead of 0.916. More terms make it worse.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Try arctan x around 0, then drag a to 2.</strong> <span>The curve is smooth everywhere, yet around 0 the series fails past 1. Move a to 2 and it works up to 2.24 away, which is √(1 + a²). Why is in the Going further note at the end of Step by step.</span><button class="outline" data-try="4">Show me</button></li>
       </ol>
     </section>
 
@@ -142,7 +142,7 @@
       <div class="step reveal">
         <div><h3><span class="num">5</span>Too far out, the terms grow</h3>
           <p>For ln(1 + x), 1 ÷ (1 − x) and arctan x, the terms at x are roughly (x − a)ᵏ ÷ Rᵏ, for a fixed distance R. Closer than R, they shrink and the sum settles. Further than R, they grow, and adding more only makes it worse.</p>
-          <p>R is the <strong>radius of convergence</strong>: the distance from a to the nearest point where the curve breaks down. For ln(1 + x) that is x = −1; for arctan x it is the imaginary numbers ±i, which is why a smooth curve can still have a short radius.</p>
+          <p>R is the <strong>radius of convergence</strong>: the distance from a to the nearest point where the curve breaks down. For ln(1 + x) that is x = −1, where ln 0 has no value. For arctan x there is no such point on the number line, yet the radius around 0 is still 1: the trouble spot lies off the line (see Going further below).</p>
           <div class="figctl"><button id="useLn" class="outline">Use ln(1 + x) above</button></div></div>
         <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
       </div>
@@ -153,6 +153,11 @@
           <p>That is how a calculator knows when to stop: it adds terms until the next one is smaller than the last digit it shows.</p></div>
         <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
       </div>
+
+      <details class="deeper"><summary>Going further: why arctan x stops at distance 1</summary>
+        <p>The slope of arctan x is 1 ÷ (1 + x²). On the number line 1 + x² is never 0, so nothing goes wrong there. But series also work for imaginary numbers, where i is a number with i·i = −1. At x = i or x = −i, 1 + x² = 1 + (−1) = 0, and the slope divides by zero.</p>
+        <p>Those two points sit 1 above and 1 below 0, on a second axis at right angles to the number line. A series around a works within a circle round a that reaches the nearest trouble spot; around a = 0 that circle has radius 1, so the series fails past x = 1. Around a, the distance to ±i is √(1 + a²) by Pythagoras: for a = 2 it is √5 = 2.24.</p>
+      </details>
     </section>
 
     <section id="symbols" data-label="In symbols" class="block reveal">
@@ -192,7 +197,7 @@
       <h2>Common mix-ups</h2>
       <ul class="mixups">
         <li><strong>Not:</strong> "More terms always give a better answer." <strong>But:</strong> only within the radius of convergence. Beyond it, each extra term makes the answer worse.</li>
-        <li><strong>Not:</strong> "A smooth curve's series works everywhere." <strong>But:</strong> arctan x is smooth everywhere, and its series around 0 still fails past 1, because of trouble at the imaginary numbers ±i.</li>
+        <li><strong>Not:</strong> "A smooth curve's series works everywhere." <strong>But:</strong> arctan x is smooth everywhere, and its series around 0 still fails past 1, because of a trouble spot off the number line.</li>
         <li><strong>Not:</strong> "x³/3! means x³ divided by 3." <strong>But:</strong> 3! is 3 factorial, 1·2·3 = 6. The factorials grow so fast that later terms get tiny.</li>
         <li><strong>Not:</strong> "The Taylor polynomial is the best polynomial for the job." <strong>But:</strong> it is the best very near a. Over a whole range, calculators use polynomials tuned so the worst error is as small as possible.</li>
       </ul>
