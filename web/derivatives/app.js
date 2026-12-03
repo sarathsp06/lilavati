@@ -102,8 +102,10 @@ function graph(k) {
   if (k === src) { c.fillStyle = 'rgba(29,78,216,.04)'; c.fillRect(0, 0, w, h); }
   c.font = '12px system-ui'; c.fillStyle = '#888'; c.strokeStyle = '#eee'; c.lineWidth = 1;
   const { out, st } = ticks(lo, hi);
-  for (const v of out) { c.beginPath(); c.moveTo(PAD.l, Y(v)); c.lineTo(w - PAD.r, Y(v)); c.stroke(); c.fillText((st < 1 ? v.toFixed(1) : v.toFixed(0)), 6, Y(v) + 4); }
-  for (let s = 0; s <= T; s++) { c.fillText(s + ' s', X(s) - 8, h - 8); }
+  // on a phone the writing is enlarged: label every other second, and lift the bottom number off the seconds row
+  const narrow = cv.clientWidth < 560;
+  for (const v of out) { c.beginPath(); c.moveTo(PAD.l, Y(v)); c.lineTo(w - PAD.r, Y(v)); c.stroke(); c.fillText((st < 1 ? v.toFixed(1) : v.toFixed(0)), 6, Y(v) + (Y(v) > h - PAD.b - 6 ? -2 : 4)); }
+  for (let s = 0; s <= T; s += narrow ? 2 : 1) { c.fillText(s + ' s', X(s) - (s ? 8 : 0), h - 8); }
   c.strokeStyle = '#999'; c.beginPath(); c.moveTo(PAD.l, Y(0)); c.lineTo(w - PAD.r, Y(0)); c.stroke();
   const arr = cur[k];
   // the area so far (under velocity or acceleration)
@@ -124,7 +126,9 @@ function graph(k) {
   c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(t), PAD.t); c.lineTo(X(t), h - PAD.b); c.stroke();
   c.fillStyle = info.col; c.beginPath(); c.arc(X(t), Y(valAt(arr, t)), 5, 0, 7); c.fill();
   c.font = 'bold 13px system-ui'; c.fillText(`${info.name} (${info.unit})${k === src ? '  ✎ draw here' : ''}`, PAD.l + 6, PAD.t + 12);
-  if ($('extras').checked) {
+  // what orange and shading mean: top right on a wide screen; on a phone it would run into the name, so it goes in
+  // the legend under the graphs instead
+  if ($('extras').checked && !narrow) {
     c.font = '12px system-ui'; c.fillStyle = '#c2410c';
     const note = k === 's' ? 'orange: slope = velocity' : k === 'v' ? 'orange: slope = acceleration · shaded: area = distance gone' : 'shaded: area = change in velocity';
     c.fillText(note, w - PAD.r - c.measureText(note).width - 4, PAD.t + 12);
@@ -134,7 +138,7 @@ function track() {
   const s = valAt(cur.s, t), v = valAt(cur.v, t), a = valAt(cur.a, t);
   $('readout').textContent = `t = ${t.toFixed(2)} s   position = ${s.toFixed(2)} m   velocity = ${v.toFixed(2)} m/s   acceleration = ${a.toFixed(2)} m/s²`;
 }
-function drawAll() { if (!motion) return; for (const k of KEYS) graph(k); track(); $('time').value = t; }
+function drawAll() { if (!motion) return; for (const k of KEYS) graph(k); track(); $('time').value = t; $('gNotes').hidden = !$('extras').checked || $('g-s').clientWidth >= 560; }
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -160,8 +164,8 @@ function axes(c, w, h, z, arr, k, top = 54, bottom = h, upTo = T) {
   const X = time => L + (R - L) * time / T, Y = v => B - (B - Tp) * (v - lo) / (hi - lo);
   c.font = `${Math.round(11 * z)}px system-ui`; c.lineWidth = 1;
   const { out, st } = ticks(lo, hi, 4);
-  for (const v of out) { c.strokeStyle = '#eee'; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(R, Y(v)); c.stroke(); c.fillStyle = INK2; c.textAlign = 'right'; c.fillText(st < 1 ? v.toFixed(1) : v.toFixed(0), L - 5, Y(v) + 4 * z); }
-  for (let s = 0; s <= T; s += 2) { c.textAlign = s ? 'center' : 'left'; c.fillText(s + ' s', X(s) - (s ? 0 : 3), B + 15 * z); }   // 0 s clear of the 0 beside it
+  for (const v of out) { c.strokeStyle = '#eee'; c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(R, Y(v)); c.stroke(); c.fillStyle = INK2; c.textAlign = 'right'; c.fillText(st < 1 ? v.toFixed(1) : v.toFixed(0), L - 5, Y(v) + (Y(v) > B - 6 * z ? 0 : 4 * z)); }   // the bottom number sits up, off the seconds row
+  for (let s = 0; s <= T; s += 2) { c.textAlign = s ? 'center' : 'left'; c.fillText(s + ' s', X(s) + (s ? 0 : 2), B + 16 * z); }   // 0 s clear of the 0 beside it
   c.textAlign = 'left';
   c.strokeStyle = '#bbb'; c.beginPath(); c.moveTo(L, Y(Math.max(lo, Math.min(hi, 0)))); c.lineTo(R, Y(Math.max(lo, Math.min(hi, 0)))); c.moveTo(L, Tp); c.lineTo(L, B); c.stroke();
   c.strokeStyle = INFO[k].col; c.lineWidth = 2.5; c.beginPath();
@@ -204,7 +208,7 @@ function explainAll() {
 function explainAnim(sec) {
   if (!motion) return;
   // 2: rise over run between s(t) and s(t + h), h shrinking from 4 s to 0.1 s, then a pause on the tangent
-  { const [c, w, h, z] = fig('ex2'), { X, Y } = axes(c, w, h, z, cur.s, 's', 60 * z);
+  { const [c, w, h, z] = fig('ex2'), { X, Y, L } = axes(c, w, h, z, cur.s, 's', 60 * z);
     const t0 = 3, ph = (sec % 7) / 5.5, gap = 4 * Math.pow(0.025, Math.min(1, ph)), s0 = valAt(cur.s, t0), s1 = valAt(cur.s, t0 + gap), m = (s1 - s0) / gap, vt = valAt(cur.v, t0);
     c.save(); c.beginPath(); c.rect(X(0), 0, X(T) - X(0), h); c.clip();
     if (ph >= 1) { c.strokeStyle = '#16a34a'; c.setLineDash([6, 5]); c.lineWidth = 2; c.beginPath(); c.moveTo(X(t0 - 3), Y(s0 - 3 * vt)); c.lineTo(X(t0 + 3), Y(s0 + 3 * vt)); c.stroke(); c.setLineDash([]); }
@@ -222,7 +226,12 @@ function explainAnim(sec) {
     if (roomy) {
       label(c, `s(t) = ${s0.toFixed(1)} m`, X(t0) - 8 * z, Y(s0) - 8 * z, '#dc2626', z, 12, 'right');
       label(c, `s(t + h) = ${s1.toFixed(1)} m`, X(t0 + gap) - 10 * z, Y(s1) - 12 * z, '#dc2626', z, 12, 'right');
-    } else label(c, `s(t) = ${s0.toFixed(1)} m, s(t + h) = ${s1.toFixed(1)} m`, X(t0) - 10 * z, Y(s1) - 14 * z, '#dc2626', z, 12, 'right');   // the dots almost meet: one label
+    } else {   // the dots almost meet: both values stacked left of them, short enough to stay clear of the axis numbers
+      const top = `s(t + h) = ${s1.toFixed(1)} m`; c.font = `600 ${Math.round(11.5 * z)}px system-ui`;
+      const rx = Math.max(X(t0) - 10 * z, L + 8 * z + c.measureText(top).width);   // never back over the axis numbers
+      label(c, top, rx, Y(s1) - 26 * z, '#dc2626', z, 11.5, 'right');
+      label(c, `s(t) = ${s0.toFixed(1)} m`, rx, Y(s1) - 11 * z, '#dc2626', z, 11.5, 'right');
+    }
     label(c, `t = 3 s, h = ${gap.toFixed(3)} s: average speed = rise ÷ h = ${m.toFixed(2)} m/s`, 10, 18 * z, '#dc2626', z, 12.5);
     label(c, ph >= 1 ? `h → 0: the velocity at t = 3 s is ${vt.toFixed(2)} m/s (green, dashed)` : `the velocity at t = 3 s is ${vt.toFixed(2)} m/s`, 10, 38 * z, '#16a34a', z, 12.5);
     $('ex2cap').textContent = `Your motion. The gap h shrinks from 4 s towards 0; the red line's slope, rise ÷ h, settles on the velocity at t = 3 s.`; }

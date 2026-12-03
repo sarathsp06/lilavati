@@ -6,3 +6,5 @@
 .idea-controls label { display: flex; gap: .5rem; align-items: center; margin: 0; }
 .idea-controls input[type=range] { width: min(260px, 52vw); margin: 0; }
 #idea .formula { white-space: normal; overflow-wrap: anywhere; }
+/* on a phone the graphs' orange/shaded notes move here, out of the way of the graph names */
+.g-notes { margin: .4rem .2rem 0; font-size: .85rem; color: #c2410c; }
