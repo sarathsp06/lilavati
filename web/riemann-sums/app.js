@@ -8,6 +8,8 @@ import { share, nums } from '../together/share.js';
 await init();
 const $ = id => document.getElementById(id);
 const AMBER = '#d97706', INK = '#1c1917', INK2 = '#57534e', RED = '#dc2626', GREEN = '#16a34a', BLUE = '#2563eb';
+// one colour, one meaning: red is counted but not there, green is there but left out, slate is area below the line
+const SLATE = '#475569', BELOW = 'rgba(71,85,105,.4)';
 const RULE_COL = ['#2563eb', '#ea580c', '#16a34a', '#7c3aed'];
 const RULE_NAME = ['left edge', 'right edge', 'middle', 'trapezoids'];
 const UNITS = [{ x: 's', y: 'm/s', area: ' m' }, null, null, null, null];
@@ -119,7 +121,7 @@ function drawStage() {
   const ss = strips(n), edge = n <= 90;
   for (const s of ss) {
     const neg = s.l + s.r < 0;
-    shape(c, f, s, neg ? 'rgba(220,38,38,.28)' : 'rgba(217,119,6,.32)', edge ? (neg ? 'rgba(185,28,28,.8)' : 'rgba(180,83,9,.85)') : null, 1.2);
+    shape(c, f, s, neg ? 'rgba(71,85,105,.3)' : 'rgba(217,119,6,.32)', edge ? (neg ? 'rgba(51,65,85,.8)' : 'rgba(180,83,9,.85)') : null, 1.2);
   }
   if (!edge) { c.strokeStyle = 'rgba(180,83,9,.6)'; c.lineWidth = 1; c.beginPath(); ss.forEach((s, i) => { i ? c.lineTo(f.X(s.x0), f.Y(s.l)) : c.moveTo(f.X(s.x0), f.Y(s.l)); c.lineTo(f.X(s.x1), f.Y(s.r)); }); c.stroke(); }
   // the curve: faint outside [a, b], strong inside
@@ -211,7 +213,7 @@ function ex1(sec) {
   g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.strokeRect(bx, bt, bw, bb - bt);
   for (let i = 0; i < k; i++) {
     const y0 = BY(i ? cum[i - 1] : 0), y1 = BY(cum[i]);
-    g.fillStyle = areas[i] < 0 ? 'rgba(220,38,38,.55)' : i % 2 ? 'rgba(217,119,6,.75)' : 'rgba(245,158,11,.75)';
+    g.fillStyle = areas[i] < 0 ? BELOW : i % 2 ? 'rgba(217,119,6,.75)' : 'rgba(245,158,11,.75)';
     g.fillRect(bx, Math.min(y0, y1), bw, Math.abs(y1 - y0));
   }
   g.strokeStyle = INK; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(bx - 8, BY(ex)); g.lineTo(bx + bw + 8, BY(ex)); g.stroke(); g.setLineDash([]);
@@ -260,13 +262,15 @@ function ex2() {
   $('cap2').textContent = `Heights from the ${RULE_NAME[rule]}${fewNote(m)}. Red: counted but not under the curve. Green: under the curve but left out.`;
 }
 
-// 3: each strip's miss fits in a box; the boxes stack into one column Δx wide
+// 3: each strip's miss fits in a box; the boxes stack into one column Δx wide. At most 8 strips, so the boxes stay
+// big enough to follow; they sit still for a moment, slide over one by one, and the stack holds before the next column
 function ex3(sec) {
-  const [g, w, h, z] = fig('ex3'), m = few(2, 32), ss = strips(m), dx = (b - a) / m;
+  const [g, w, h, z] = fig('ex3'), m = few(2, 8), ss = strips(m), dx = (b - a) / m;
   const sp = Array.from(spreads(kind, a, b, m)), sp2 = Array.from(spreads(kind, a, b, 2 * m)), S = sp.reduce((s, v) => s + v, 0), S2 = sp2.reduce((s, v) => s + v, 0);
   // the graph leaves room on the right for the column (one strip wide) and the column for twice as many
   const L = 36 * z, gw = (w - L - 16 * z - 30 * z) / (1 + 1.5 / m);
-  const f = figFrame(w, h, z, a, b, L, L + gw, Math.min(0, ...ss.map(s => Math.min(s.l, s.r))), Math.max(...ss.map(s => Math.max(s.l, s.r))));
+  let [lo, hi] = rangeOf(a, b); lo = Math.min(lo, ...ss.map(s => Math.min(s.l, s.r))); hi = Math.max(hi, ...ss.map(s => Math.max(s.l, s.r)));
+  const f = frameOf(L, L + gw, 78 * z, h - 20 * z, a, b, lo, hi);
   axisLine(g, f);
   // each strip's lowest point (found by looking along it), so its box sits around the curve there
   const los = ss.map(s => { let lo = Infinity; for (let j = 0; j <= 32; j++) lo = Math.min(lo, curve(kind, s.x0 + (s.x1 - s.x0) * j / 32)); return lo; });
@@ -275,27 +279,29 @@ function ex3(sec) {
   // the column, to the right, with its own scale if it would not fit
   const unit = Math.abs(f.Y(0) - f.Y(1));   // pixels for one unit of height
   const room = f.B - f.T, fit = Math.min(1, room / (S * unit || 1)), cw = f.X(a + dx) - f.X(a), cx = f.R + 14 * z;
-  const cyc = 7, u = still ? 1 : (sec % cyc) / cyc;
+  // timing in seconds: 1.2 still, then one box every 0.4 s, each sliding for 0.7 s, 1.2 still, then the second column
+  const slid = 1.2 + (m - 1) * 0.4 + 0.7, cyc = slid + 5, t = still ? cyc : sec % cyc, second = t > slid + 1.2;
   let stack = 0;
   ss.forEach((s, i) => {
-    const hpx = sp[i] * unit, p = ease((u - 0.12 - i * 0.4 / m) / 0.35);
+    const hpx = sp[i] * unit, p = ease((t - 1.2 - i * 0.4) / 0.7);
     const x0 = f.X(s.x0), y0 = f.Y(los[i] + sp[i]), tx = cx, ty = f.B - (stack + hpx) * fit;
-    const x = x0 + (tx - x0) * p, y = y0 + (ty - y0) * p, hh = hpx * (1 + (fit - 1) * p), ww = cw;
-    g.fillStyle = i % 2 ? 'rgba(124,58,237,.22)' : 'rgba(124,58,237,.34)'; g.fillRect(x, y, ww, hh);
-    g.strokeStyle = 'rgba(91,33,182,.8)'; g.lineWidth = 1; g.strokeRect(x, y, ww, hh);
+    const x = x0 + (tx - x0) * p, y = y0 + (ty - y0) * p, hh = hpx * (1 + (fit - 1) * p);
+    // opaque boxes with a dark outline, so a box sliding over the green stays clear
+    g.fillStyle = i % 2 ? '#ddd6fe' : '#c4b5fd'; g.fillRect(x, y, cw, hh);
+    g.strokeStyle = '#5b21b6'; g.lineWidth = 1.5; g.strokeRect(x, y, cw, hh);
     stack += hpx;
   });
   // the column for twice as many strips: half as wide, no taller
-  const cw2 = cw / 2, h2 = S2 * unit * fit;
-  if (u > 0.62) {
+  const cw2 = cw / 2, h2 = S2 * unit * fit, err = Math.abs(riemann(kind, a, b, m, rule) - exact(kind, a, b)), err2 = Math.abs(riemann(kind, a, b, 2 * m, rule) - exact(kind, a, b));
+  text(g, `${m} strips`, cx + cw / 2, f.B + 14 * z, '#5b21b6', 11, z, 600, 'center');
+  if (second) {
     g.setLineDash([4, 3]); g.strokeStyle = '#5b21b6'; g.lineWidth = 1.5; g.strokeRect(cx + cw + 18 * z, f.B - h2, cw2, h2); g.setLineDash([]);
-    text(g, `${m} strips`, cx + cw / 2, f.B + 14 * z, '#5b21b6', 11, z, 600, 'center');
     text(g, `${2 * m}`, cx + cw + 18 * z + cw2 / 2, f.B + 14 * z, '#5b21b6', 11, z, 600, 'center');
   }
-  const err = Math.abs(riemann(kind, a, b, m, rule) - exact(kind, a, b)), err2 = Math.abs(riemann(kind, a, b, 2 * m, rule) - exact(kind, a, b));
-  tag(g, `column: ${fmt(dx)} wide × ${fmt(S)} tall = ${fmt(dx * S)}  ≥  miss ${fmt(err)}`, 14 * z, 22 * z, '#5b21b6', 14, z);
-  tag(g, `${2 * m} strips: ${fmt(dx / 2)} × ${fmt(S2)} = ${fmt(dx / 2 * S2)}  ≥  miss ${fmt(err2)}`, 14 * z, 42 * z, INK2, 13, z);
-  $('cap3').textContent = `Heights from the ${RULE_NAME[rule]}${fewNote(m)}. Each purple box is one strip wide and as tall as the curve rises or falls in it${fit < 1 ? '; the column is drawn smaller to fit' : ''}.`;
+  tag(g, `${m} strips: column ${fmt(dx)} wide × ${fmt(S)} tall = ${fmt(dx * S)}`, 14 * z, 22 * z, '#5b21b6', 14, z);
+  tag(g, `is at least as big as the miss, ${fmt(err)}`, 14 * z, 42 * z, '#5b21b6', 13, z);
+  if (second) tag(g, `${2 * m} strips: ${fmt(dx / 2)} × ${fmt(S2)} = ${fmt(dx / 2 * S2)}, miss ${fmt(err2)}`, 14 * z, 62 * z, INK2, 13, z);
+  $('cap3').textContent = `Heights from the ${RULE_NAME[rule]}${m !== n ? ` (${m} strips here, so the boxes stay big enough to see; above you have ${n})` : ''}. Each purple box is one strip wide and as tall as the curve rises or falls in it${fit < 1 ? '; the column is drawn smaller to fit' : ''}. The dashed column is for twice as many strips: half as wide, no taller.`;
 }
 
 // 4: one strip, magnified: the middle rectangle's top turned onto the curve keeps its area
@@ -308,21 +314,22 @@ function ex4(sec) {
   for (let i = 0; i <= 60; i++) { const y = curve(kind, vx0 + (vx1 - vx0) * i / 60); lo = Math.min(lo, y); hi = Math.max(hi, y); }
   lo = Math.min(lo, fm - Math.abs(slope) * dx * 0.6); hi = Math.max(hi, fm + Math.abs(slope) * dx * 0.6);
   const pad = (hi - lo) * 0.35 || Math.abs(fm) * 0.1 || 0.1;
-  const f = frameOf(30 * z, w - 30 * z, 70 * z, h - 22 * z, vx0, vx1, lo - pad, hi + pad);
+  // the strip on the left; on the right, its gap stretched up so it can be seen, next to the gap of a strip half as wide
+  const f = frameOf(30 * z, w * 0.6, 96 * z, h - 22 * z, vx0, vx1, lo - pad, hi + pad);
   const cyc = 6, u = still ? 1 : (sec % cyc) / cyc, p = ease((u - 0.15) / 0.4);
   const topY = x => fm + p * slope * (x - xm), base = Math.max(f.Y(0) < f.B ? f.Y(0) : f.B, f.T);
   // the rectangle, its top turning about the middle point
   g.beginPath(); g.moveTo(f.X(x0), base); g.lineTo(f.X(x0), f.Y(topY(x0))); g.lineTo(f.X(x1), f.Y(topY(x1))); g.lineTo(f.X(x1), base); g.closePath();
   g.fillStyle = 'rgba(22,163,74,.16)'; g.fill(); g.strokeStyle = 'rgba(21,128,61,.8)'; g.lineWidth = 1.5; g.stroke();
-  if (base === f.B && f.Y(0) > f.B) text(g, '↓ the rectangle goes on down to the line', f.X(x0) + 6, f.B - 6, INK2, 11, z, 500);
+  if (base === f.B && f.Y(0) > f.B) text(g, '↓ goes on down to the line', f.X(x0) + 6, f.B - 6, INK2, 11, z, 500);
   // the two triangles between the flat top and the turned top: one taken off, one put on, the same size
   if (p > 0.02) {
-    for (const [xe, col] of [[x0, slope > 0 ? 'rgba(220,38,38,.45)' : 'rgba(37,99,235,.45)'], [x1, slope > 0 ? 'rgba(37,99,235,.45)' : 'rgba(220,38,38,.45)']]) {
+    for (const [xe, col] of [[x0, slope > 0 ? 'rgba(220,38,38,.45)' : 'rgba(22,163,74,.45)'], [x1, slope > 0 ? 'rgba(22,163,74,.45)' : 'rgba(220,38,38,.45)']]) {
       g.beginPath(); g.moveTo(f.X(xm), f.Y(fm)); g.lineTo(f.X(xe), f.Y(fm)); g.lineTo(f.X(xe), f.Y(topY(xe))); g.closePath(); g.fillStyle = col; g.fill();
     }
     g.setLineDash([4, 4]); g.strokeStyle = 'rgba(21,128,61,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(f.X(x0), f.Y(fm)); g.lineTo(f.X(x1), f.Y(fm)); g.stroke(); g.setLineDash([]);
     const tri = Math.abs(slope) * (dx / 2) ** 2 / 2;
-    tag(g, `each triangle ${fmt(tri)}: one cut off, one added`, w / 2, 62 * z, INK2, 12, z, 'center');
+    tag(g, `each triangle ${fmt(tri)}: one cut off (red), one added (green)`, 14 * z, 82 * z, INK2, 12, z);
   }
   // the curved gap that is left once the top touches the curve
   if (p > 0.95) {
@@ -331,11 +338,38 @@ function ex4(sec) {
   }
   plotCurve(g, f, vx0, vx1, INK, 2.4);
   g.fillStyle = INK; g.beginPath(); g.arc(f.X(xm), f.Y(fm), 4.5 * z, 0, 7); g.fill();
+  if (p > 0.95) gapInset(g, w, h, z, x0, x1, Math.abs(f.Y(1) - f.Y(0)));
   const miss = dx * fm - exact(kind, x0, x1);
   const e1 = Math.abs(riemann(kind, a, b, n, 2) - exact(kind, a, b)), e2 = Math.abs(riemann(kind, a, b, 2 * n, 2) - exact(kind, a, b));
   tag(g, `this strip: ${fmt(dx)} × ${fmt(fm)} = ${fmt(dx * fm)}, misses by ${fmt(Math.abs(miss))} (purple)`, 14 * z, 22 * z, INK, 13, z);
-  tag(g, `all middle rectangles: ${n} miss by ${fmt(e1)}, ${2 * n} by ${fmt(e2)}${e2 > 1e-12 ? `: ${fmt(e1 / e2, 2)} times less` : ''}`, 14 * z, 42 * z, INK2, 13, z);
-  $('cap4').textContent = `Strip ${k + 1} of the ${n} above, magnified. The middle rectangle's top turns about its centre (the dot) until it touches the curve; the red and blue triangles are the same size.`;
+  tag(g, `all ${n} middle rectangles miss by ${fmt(e1)};`, 14 * z, 42 * z, INK2, 13, z);
+  tag(g, `${2 * n} miss by ${fmt(e2)}${e2 > 1e-12 ? `: ${fmt(e1 / e2, 2)} times less` : ''}`, 14 * z, 62 * z, INK2, 13, z);
+  $('cap4').textContent = `Strip ${k + 1} of the ${n} above, magnified. The middle rectangle's top turns about its centre (the dot) until it touches the curve; the red and green triangles are the same size. Right: the purple gap left over, stretched taller, beside the gap of a strip half as wide.`;
+}
+
+// the gap between the curve and the top turned onto it, for this strip and for a strip half as wide round the same
+// middle, both stretched up by the same amount: half as wide and about a quarter as tall, so about 8 times smaller
+function gapInset(g, w, h, z, x0, x1, unit) {
+  const gap = (u0, u1) => {
+    const xm = (u0 + u1) / 2, e = (u1 - u0) * 1e-3, fm = curve(kind, xm), sl = (curve(kind, xm + e) - curve(kind, xm - e)) / (2 * e);
+    return Array.from({ length: 41 }, (_, j) => { const x = u0 + (u1 - u0) * j / 40; return Math.abs(curve(kind, x) - fm - sl * (x - xm)); });
+  };
+  const q = (x1 - x0) / 4, xc = (x0 + x1) / 2, g1 = gap(x0, x1), g2 = gap(xc - q, xc + q), H1 = Math.max(...g1), H2 = Math.max(...g2);
+  if (!(H1 > 1e-12)) return;
+  const L = w * 0.65, R = w - 14 * z, T = 130 * z, B = h - 58 * z, W1 = (R - L) * 0.6, W2 = W1 / 2, gapX = (R - L) - W1 - W2;
+  const sc = (B - T) * 0.85 / H1, grow = sc / unit;   // pixels per unit here, and against the strip on the left
+  const draw = (vals, x, ww) => {
+    g.beginPath(); g.moveTo(x, B); vals.forEach((v, j) => g.lineTo(x + ww * j / 40, B - v * sc)); g.lineTo(x + ww, B); g.closePath();
+    g.fillStyle = 'rgba(124,58,237,.45)'; g.fill(); g.strokeStyle = '#5b21b6'; g.lineWidth = 1.5; g.stroke();
+  };
+  g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.beginPath(); g.moveTo(L, B); g.lineTo(R, B); g.stroke();
+  draw(g1, L, W1); draw(g2, L + W1 + gapX, W2);
+  text(g, grow > 1.5 ? `the purple gap, ${fmt(grow, grow < 10 ? 1 : 0)} times taller` : 'the purple gap', (L + R) / 2, T - 12 * z, '#5b21b6', 11.5, z, 700, 'center');
+  text(g, 'this strip', L, B + 14 * z, INK2, 10.5, z, 600);
+  text(g, '½ as wide', R, B + 14 * z, INK2, 10.5, z, 600, 'right');
+  const A1 = g1.reduce((t, v) => t + v, 0), A2 = g2.reduce((t, v) => t + v, 0) / 2;   // both sampled at 41 points; the second is half as wide
+  text(g, `its bulge ${fmt(H1 / H2, 1)} times lower,`, R, B + 28 * z, INK2, 10.5, z, 600, 'right');
+  text(g, `its area ${fmt(A1 / A2, 1)} times smaller`, R, B + 42 * z, '#5b21b6', 10.5, z, 700, 'right');
 }
 
 // 5: the totals for 1, 2, 4 … 1024 rectangles, every rule, closing in on the exact area
@@ -343,11 +377,11 @@ function ex5(sec) {
   const [g, w, h, z] = fig('ex5'), K = 11, ex = exact(kind, a, b);
   const lines = [0, 1, 2, 3].map(r => Array.from(sums_doubling(kind, a, b, r, K)));
   const all = lines.flat().concat(ex), lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.08 || 1;
-  const f = frameOf(46 * z, w - 20 * z, 64 * z, h - 34 * z, 0, K - 1, lo - pad, hi + pad);
+  const f = frameOf(46 * z, w - 20 * z, 84 * z, h - 34 * z, 0, K - 1, lo - pad, hi + pad);
   g.strokeStyle = INK; g.setLineDash([6, 5]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(f.L, f.Y(ex)); g.lineTo(f.R, f.Y(ex)); g.stroke(); g.setLineDash([]);
   tag(g, `exact ${area(ex)}`, f.R, f.Y(ex) - 6, INK, 12, z, 'right');
   for (let k = 0; k < K; k += 2) text(g, String(2 ** k), f.X(k), h - 16 * z, INK2, 11, z, 500, 'center');
-  text(g, 'rectangles →', f.R, h - 4 * z, INK2, 11, z, 500, 'right');
+  text(g, 'rectangles (each dot doubles them) →', f.R, h - 4 * z, INK2, 11, z, 500, 'right');
   // your number of rectangles
   const xn = f.X(Math.log2(n)); g.strokeStyle = 'rgba(217,119,6,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(xn, f.T); g.lineTo(xn, f.B); g.stroke();
   text(g, `you: ${n}`, xn + 4, f.T + 10 * z, AMBER, 11, z, 700);
@@ -359,10 +393,11 @@ function ex5(sec) {
   });
   // the key, with how much each doubling divides the miss by (from 256 to 512 rectangles)
   lines.forEach((ls, r) => {
-    const e1 = Math.abs(ls[8] - ex), e2 = Math.abs(ls[9] - ex), ratio = e2 > 1e-13 ? `÷${fmt(e1 / e2, 1)}` : 'exact';
-    text(g, `${RULE_NAME[r]} ${ratio}`, 14 * z + (r % 2) * 210 * z, (20 + Math.floor(r / 2) * 19) * z, RULE_COL[r], 13, z, r === rule ? 800 : 600);
+    const e1 = Math.abs(ls[8] - ex), e2 = Math.abs(ls[9] - ex), ratio = e2 > 1e-13 ? `${fmt(e1 / e2, 1)} times smaller` : 'exact';
+    text(g, `${RULE_NAME[r]}: ${ratio}`, 14 * z + (r % 2) * (w / 2), (38 + Math.floor(r / 2) * 19) * z, RULE_COL[r], 13, z, r === rule ? 800 : 600);
   });
-  $('cap5').textContent = `Totals for 1 to 1024 rectangles. The numbers in the key say how much one doubling divides the miss by (256 → 512 rectangles). Your choice, the ${RULE_NAME[rule]}, is the thick line.`;
+  text(g, 'each doubling makes the miss', 14 * z, 18 * z, INK2, 12, z, 600);
+  $('cap5').textContent = `Totals for 1 to 1024 rectangles. The key says how many times smaller the miss gets when the rectangles double (from 256 to 512). Your choice, the ${RULE_NAME[rule]}, is the thick line.`;
 }
 
 // 6: signed areas: a gauge that climbs with rectangles above the line and drops with those below
@@ -375,10 +410,10 @@ function ex6(sec) {
   const cum = []; areas.reduce((t, v, i) => (cum[i] = t + v), 0);
   const saveKind = kind; kind = k6;   // the drawing helpers read the curve from kind
   let [lo, hi] = rangeOf(x0, x1); lo = Math.min(lo, ...ss.map(s => Math.min(s.l, s.r))); hi = Math.max(hi, ...ss.map(s => Math.max(s.l, s.r)));
-  const f = frameOf(30 * z, w - 185 * z, 62 * z, h - 18 * z, x0, x1, lo, hi);
+  const f = frameOf(30 * z, w - 125 * z, 62 * z, h - 18 * z, x0, x1, lo, hi);
   const per = m > 16 ? 0.35 : 0.6, cyc = m * per + 2, t = still ? cyc : sec % cyc, k = Math.min(m, Math.floor(t / per));
   axisLine(g, f);
-  ss.forEach((s, i) => { const neg = areas[i] < 0; shape(g, f, s, i < k ? (neg ? 'rgba(220,38,38,.45)' : 'rgba(37,99,235,.35)') : 'rgba(0,0,0,.04)', i === k ? INK : 'rgba(0,0,0,.2)', i === k ? 2 : 1); });
+  ss.forEach((s, i) => { const neg = areas[i] < 0; shape(g, f, s, i < k ? (neg ? BELOW : 'rgba(217,119,6,.4)') : 'rgba(0,0,0,.04)', i === k ? INK : 'rgba(0,0,0,.2)', i === k ? 2 : 1); });
   plotCurve(g, f, x0, x1, INK, 2);
   kind = saveKind;
   // the gauge: running total
@@ -386,18 +421,15 @@ function ex6(sec) {
   const gx = w - 72 * z, gl = Math.min(0, ...cum), gh = Math.max(0, ...cum, 1e-9), gt = 62 * z, gb = h - 18 * z, GY = v => gb - (gb - gt) * (v - gl) / (gh - gl || 1);
   g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gt); g.lineTo(gx, gb); g.stroke();
   g.beginPath(); g.moveTo(gx - 12, GY(0)); g.lineTo(gx + 12, GY(0)); g.stroke(); text(g, '0', gx - 16, GY(0) + 4, INK2, 11, z, 500, 'right');
-  // the running total so far, as a small trace beside the gauge, one step per rectangle
-  g.strokeStyle = 'rgba(28,25,23,.45)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(gx - 98 * z, GY(0));
-  for (let i = 0; i < k; i++) { const x0 = gx - 98 * z + 88 * z * i / m, x1 = gx - 98 * z + 88 * z * (i + 1) / m; g.lineTo(x0, GY(cum[i])); g.lineTo(x1, GY(cum[i])); }
-  g.stroke();
+  text(g, 'total', gx, gt - 8 * z, INK2, 12, z, 600, 'center');
   const now = k ? cum[k - 1] : 0;
-  g.fillStyle = now < 0 ? RED : BLUE; g.beginPath(); g.moveTo(gx + 4, GY(now)); g.lineTo(gx + 16, GY(now) - 7); g.lineTo(gx + 16, GY(now) + 7); g.fill();
-  text(g, fmt(now), gx + 20, GY(now) + 4, now < 0 ? RED : BLUE, 12, z, 700);
-  if (k < m) tag(g, `rectangle ${k + 1}: height ${fmt((ss[k].l + ss[k].r) / 2)} × width ${fmt(dx)} = ${fmt(areas[k])}`, 14 * z, 22 * z, areas[k] < 0 ? RED : BLUE, 14, z);
+  g.fillStyle = now < 0 ? SLATE : AMBER; g.beginPath(); g.moveTo(gx + 4, GY(now)); g.lineTo(gx + 16, GY(now) - 7); g.lineTo(gx + 16, GY(now) + 7); g.fill();
+  text(g, fmt(now), gx + 20, GY(now) + 4, now < 0 ? SLATE : '#b45309', 12, z, 700);
+  if (k < m) tag(g, `rectangle ${k + 1}: height ${fmt((ss[k].l + ss[k].r) / 2)} × width ${fmt(dx)} = ${fmt(areas[k])}`, 14 * z, 22 * z, areas[k] < 0 ? SLATE : '#b45309', 14, z);
   else tag(g, `above ${fmt(up)} − below ${fmt(down)} = ${fmt(up - down)}`, 14 * z, 22 * z, INK, 14, z);
   tag(g, `total so far ${fmt(now)}`, 14 * z, 42 * z, INK2, 13, z);
-  $('cap6').textContent = dips ? `Your curve from a = ${fmt(a, 2)} to b = ${fmt(b, 2)}${fewNote(m)}: blue rectangles add, red ones take away.`
-    : `Your curve stays above the line here, so this is the wave y = sin x from 0 to 2π, with ${m} rectangles: blue rectangles add, red ones take away.`;
+  $('cap6').textContent = dips ? `Your curve from a = ${fmt(a, 2)} to b = ${fmt(b, 2)}${fewNote(m)}: amber rectangles add, grey ones (below the line) take away.`
+    : `Your curve stays above the line here, so this is the wave y = sin x from 0 to 2π, with ${m} rectangles: amber rectangles add, grey ones (below the line) take away.`;
   $('useWave').hidden = dips;
 }
 $('useWave').addEventListener('click', () => {

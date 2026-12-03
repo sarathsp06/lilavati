@@ -131,15 +131,15 @@
         <div>
           <h3><span class="num">1</span>Position: where is it?</h3>
           <p>The top graph says where the object is at each moment, in metres from the start. Read it like a diary: flat means standing still, going up means moving forward, going down means coming back.</p>
-          <p>Steep means fast. That one word, <em>steep</em>, is where velocity comes from.</p>
+          <p>Steep means fast: in the picture, the bigger the jump up from one dot to the next, the more metres it covered in that second. That one word, <em>steep</em>, is where velocity comes from.</p>
         </div>
-        <figure><canvas id="ex1" width="600" height="320"></canvas><figcaption>Position over time. The dots are one second apart: far apart means fast.</figcaption></figure>
+        <figure><canvas id="ex1" width="600" height="320"></canvas><figcaption>Your motion's position, with a dot every second. The bigger the jump up from one dot to the next, the faster it is going.</figcaption></figure>
       </div>
 
       <div class="step reveal">
         <div>
           <h3><span class="num">2</span>Velocity is the slope of position</h3>
-          <p>Take two moments, a gap h apart. Distance gained divided by time taken is the average speed over that gap: the slope of the red line.</p>
+          <p>Take two moments, t and t + h, a gap of h seconds apart. s(t) is the position at time t, so the distance gained is s(t + h) − s(t): the rise. Divide it by the time taken, h (the run), and you have the average speed over that gap: the slope of the red line.</p>
           <code class="formula">average speed = (s(t + h) − s(t)) / h</code>
           <p>Now shrink the gap. The red line swings round until it just touches the curve: the tangent. Its slope is the velocity at that one instant. That limit is the derivative, written v = ds/dt.</p>
         </div>
@@ -153,7 +153,7 @@
           <p>Positive acceleration means the velocity is going up. Braking while driving forward is negative acceleration. Going round in circles at a steady speed? In two dimensions that's acceleration too, because the direction changes.</p>
           <p>And you can keep going: the slope of acceleration is called <em>jerk</em>. It's what you feel when a bus pulls away suddenly.</p>
         </div>
-        <figure><canvas id="ex3" width="600" height="320"></canvas><figcaption>The velocity graph with its tangent sliding along; its slope is the acceleration below.</figcaption></figure>
+        <figure><canvas id="ex3" width="600" height="420"></canvas><figcaption>The tangent slides along the velocity graph (top). Its slope at each moment is plotted below it: that is the acceleration graph, drawn as you watch.</figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -171,7 +171,7 @@
           <p>Any hand-drawn line wobbles a little. A wobble is a tiny, steep up-and-down, and the slope only cares about steepness. So velocity turns a small wobble into a big one, and acceleration turns that into chaos.</p>
           <p>Area does the opposite: adding things up averages wobbles away. That's why drawing on the acceleration graph gives silky position curves, while drawing position needs the smoothing slider. Try it with smoothing at 0.</p>
         </div>
-        <figure><canvas id="ex5" width="600" height="320"></canvas><figcaption>The same slightly wobbly line (top), its slope (middle) and the slope of that (bottom), without smoothing.</figcaption></figure>
+        <figure><canvas id="ex5" width="600" height="420"></canvas><figcaption>A slightly wobbly position line (top), its slope, the velocity (middle), and the slope of that, the acceleration (bottom), without smoothing. Each row is stretched to fit its own band, so read the printed sizes: each slope makes the wobble bigger.</figcaption></figure>
       </div>
     </section>
 

@@ -106,6 +106,31 @@ function written(k0 = kind, a0 = a, n0 = n, most = 4) {
   return left ? s + ` ${left === 1 ? '+ 1 more term' : `+ ${left} more terms`}` : s;
 }
 
+// ---------- the idea: eˣ and the parabola 1 + x + x²/2 around 0 ----------
+function drawIdea() {
+  const [g, w, h, z] = fig('ideaCanvas'), xv = +$('ideaX').value, ex = Math.exp(xv), p = 1 + xv + xv * xv / 2;
+  $('ideaXVal').textContent = xv.toFixed(2);
+  const f = frameOf(40 * z, w - 16, 18 * z, h - 30 * z, -2, 2, -1, 7.5);
+  axes(g, f, z);
+  plot(g, f, () => 1, 'rgba(87,83,78,.55)', 2, [6, 5]);
+  plot(g, f, v => 1 + v, BLUE, 2.5);
+  plot(g, f, Math.exp, INK, 3);
+  plot(g, f, v => 1 + v + v * v / 2, PINK, 3.5);
+  // the miss at x: from the parabola up (or down) to the curve
+  g.strokeStyle = RED; g.lineWidth = 3; g.beginPath(); g.moveTo(f.X(xv), f.Y(p)); g.lineTo(f.X(xv), f.Y(ex)); g.stroke();
+  dot(g, f.X(xv), f.Y(ex), 5 * z, INK); dot(g, f.X(xv), f.Y(p), 5 * z, PINK);
+  dot(g, f.X(0), f.Y(1), 6 * z, PINK, '#fff');
+  // the names, on the right where the four lines are well apart: each just below its own line
+  const u = 1.55;
+  tag(g, 'eˣ', f.X(u) - 8 * z, f.Y(Math.exp(u)), INK, 14, z, 'right');
+  tag(g, '1 + x + x²/2', f.X(u) + 10 * z, f.Y(1 + u + u * u / 2) + 28 * z, PINK, 13, z, 'left');
+  tag(g, '1 + x', f.X(u) + 10 * z, f.Y(1 + u) + 22 * z, BLUE, 13, z, 'left');
+  tag(g, '1', f.X(-1.85), f.Y(1) - 8 * z, INK2, 13, z, 'center');
+  $('ideaSum').textContent = `1 + ${fmt(xv, 2)} + ${xv < 0 ? `(${fmt(xv, 2)})` : fmt(xv, 2)}²/2 = 1 ${xv < 0 ? '−' : '+'} ${fmt(Math.abs(xv), 2)} + ${fmt(xv * xv / 2, 4)} = ${fmt(p, 4)}   ·   e^${fmt(xv, 2)} = ${fmt(ex, 4)}   ·   off by ${fmt(Math.abs(ex - p), 4)}`;
+  $('ideaCap').textContent = `Black: the curve eˣ. Grey: the first term, 1. Blue: two terms, 1 + x. Pink: three terms, 1 + x + x²/2. Red: the miss at x = ${fmt(xv, 2)}.`;
+}
+$('ideaX').addEventListener('input', drawIdea);
+
 // ---------- the main picture ----------
 const cv = $('stage'), c = cv.getContext('2d');
 let F = null, hot = null, drag = null;
@@ -149,10 +174,10 @@ function readout() {
   const t = Array.from(terms(kind, a, n, x)), fx = curve(x), sum = t.reduce((s, v) => s + v, 0);
   $('nVal').textContent = n;
   $('atX').textContent = `The terms at x = ${fmt(x, 4)}`;
-  const rows = []; let shown = 0, hidden = 0, run = 0;
+  const rows = [], zero = []; let shown = 0, hidden = 0, run = 0;
   t.forEach((v, k) => {
     run += v;
-    if (Math.abs(v) < 1e-15 && Math.abs(coefficients(kind, a, k)[k]) < 1e-12) return;   // terms that are 0 everywhere
+    if (Math.abs(v) < 1e-15 && Math.abs(coefficients(kind, a, k)[k]) < 1e-12) { zero.push(k); return; }   // terms that are 0 everywhere
     if (shown >= 8) { hidden++; return; }
     shown++;
     rows.push(`<tr><td>${k === 0 ? 'f(a)' : `power ${k}`}</td><td>${v >= 0 && rows.length ? '+' : ''}${fmt(v)}</td><td>${fmt(run, 7)}</td></tr>`);
@@ -161,19 +186,27 @@ function readout() {
   rows.push(`<tr class="sum"><td>Sum</td><td></td><td>${fmt(sum, 7)}</td></tr>`);
   rows.push(`<tr><td>${C().name}</td><td></td><td>${fmt(fx, 7)}</td></tr>`);
   rows.push(`<tr><td>Off by</td><td></td><td>${fmt(Math.abs(sum - fx))}</td></tr>`);
+  if (zero.length) {
+    const even = zero.every(k => k % 2 === 0), odd = zero.every(k => k % 2);
+    const which = zero.length < 2 ? `power ${zero[0]}` : even && zero.length * 2 >= n ? 'the even powers' : odd && zero.length * 2 >= n - 1 ? 'the odd powers' : `power${zero.length > 1 ? 's' : ''} ${zero.join(', ')}`;
+    rows.push(`<tr><td colspan="3" class="hint-s">Not listed: ${which}, whose terms are 0 for ${C().name} at this a.</td></tr>`);
+  }
   $('tbody').innerHTML = '<tr class="head"><td></td><td>term</td><td>total</td></tr>' + rows.join('');
   const R = radius(kind, a);
   $('note').textContent = Number.isFinite(R)
-    ? `This series only works closer to a than ${fmt(R, 3)}: the distance from a to ${kind === 3 ? 'x = −1, where ln(1 + x) breaks down' : kind === 4 ? 'x = 1, where 1 ÷ (1 − x) breaks down' : 'the imaginary numbers ±i, where arctan breaks down'}. Your x is ${fmt(Math.abs(x - a), 3)} away${Math.abs(x - a) < R ? ', inside it' : ', outside it: more terms make it worse'}.`
+    ? `This series only works closer to a than ${fmt(R, 3)}: the distance from a to ${kind === 3 ? 'x = −1, where ln(1 + x) breaks down' : kind === 4 ? 'x = 1, where 1 ÷ (1 − x) breaks down' : 'a trouble spot of arctan off the number line (see Going further in Step by step)'}. Your x is ${fmt(Math.abs(x - a), 3)} away${Math.abs(x - a) < R ? ', inside it' : ', outside it: more terms make it worse'}.`
     : `The series of ${C().name} works for every x; far from a it just needs more terms.`;
-  $('say').innerHTML = `${n + 1} term${n ? 's' : ''} (powers 0 to ${n}) · at x = ${fmt(x, 3)}: polynomial <b>${fmt(sum, 6)}</b>, curve <b>${fmt(fx, 6)}</b>, off by <b>${fmt(Math.abs(sum - fx))}</b>`;
+  $('say').innerHTML = `Terms up to power ${n} · at x = ${fmt(x, 3)}: polynomial <b>${fmt(sum, 6)}</b>, curve <b>${fmt(fx, 6)}</b>, off by <b>${fmt(Math.abs(sum - fx))}</b>`;
 }
 
 // ---------- the controls ----------
-const SEQ = Array.from({ length: 16 }, (_, i) => i);
-let autoT = 0, autoK = 0;
+// adding terms by itself goes up to power TOP, skipping powers whose term is 0 (sin has no even powers), so it never
+// looks stuck
+const TOP = 15;
+let autoT = 0;
+function nextPower(m) { const c = coefficients(kind, a, TOP); for (let j = m + 1; j <= TOP; j++) if (Math.abs(c[j]) > 1e-12) return j; return 0; }
 function setN(v) { n = clamp(Math.round(v), 0, 24); $('n').value = n; }
-function setAuto(on) { auto = on; $('auto').textContent = on ? '■ Stop' : '▶ Add terms one by one'; if (on) { autoK = 0; autoT = 0; setN(SEQ[0]); } }
+function setAuto(on) { auto = on; $('auto').textContent = on ? '■ Stop' : '▶ Add terms one by one'; if (on) { autoT = 0; setN(0); } }
 $('n').addEventListener('input', () => { setAuto(false); setN(+$('n').value); readout(); });
 $('auto').addEventListener('click', () => setAuto(!auto));
 $('kind').addEventListener('change', () => { const k = clamp(+$('kind').value | 0, 0, 5); if (k !== kind) useKind(k); readout(); });
@@ -207,9 +240,21 @@ function localFrame(w, h, z, extra = []) {
   return frameOf(40 * z, w - 16, 72 * z, h - 30 * z, x0, x1, lo - pad, hi + pad);
 }
 const xIn = f => clamp(x, f.x0 + (f.x1 - f.x0) * 0.04, f.x1 - (f.x1 - f.x0) * 0.04);
+// Example inputs (docs/CONCEPT_PAGE.md): when the reader's curve leaves a step's figure empty (sin at 0 has height 0,
+// no bend and no even powers), the figure borrows eˣ around 0 for the moment it draws, and its caption says so
+function borrow(what, draw) {
+  if (!what) return draw('');
+  const note = `With your ${C().name} at a = ${fmt(a, 2)} ${what}, so this figure uses eˣ around 0 instead. `, keep = [kind, a, x];
+  kind = 2; a = 0; if (Math.abs(x) > 2) x = 1;
+  try { draw(note); } finally { [kind, a, x] = keep; }
+}
 
 // 1: the flat line turns into the tangent; the slope triangle from a to x
 function ex1(sec) {
+  const c1 = coefficients(kind, a, 1);
+  borrow(Math.abs(c1[0]) < 1e-9 ? 'the height f(a) is 0 and the first term would lie on the axis' : Math.abs(c1[1]) < 1e-9 ? 'the slope f′(a) is 0' : '', note => ex1Draw(sec, note));
+}
+function ex1Draw(sec, note) {
   const [g, w, h, z] = fig('ex1'), c0 = coefficients(kind, a, 1), fa = c0[0], m = c0[1];
   const f = localFrame(w, h, z, [fa, fa + m * (x - a)]), xv = xIn(f), hgt = xv - a;
   axes(g, f, z, false);
@@ -230,15 +275,17 @@ function ex1(sec) {
   }
   tag(g, `first term: the height f(a) = ${fmt(fa, 4)} (grey)`, 10, 22 * z, INK2, 13, z);
   tag(g, turn > 0.98 ? `plus the slope: f′(a)·(x − a) with f′(a) = ${fmt(m, 4)} (blue)` : 'add the second term: the line tilts to the slope at a', 10, 44 * z, BLUE, 13, z);
-  $('cap1').textContent = `Your curve, ${C().name}, around a = ${fmt(a, 2)}, with x = ${fmt(xv, 3)}${xv !== x ? ` (moved into view; above it is ${fmt(x, 3)})` : ''}. Two terms: ${fmt(fa + m * hgt, 4)}; the curve: ${fmt(curve(xv), 4)}.`;
+  $('cap1').textContent = note ? `${note}At x = ${fmt(xv, 3)}, two terms give ${fmt(fa + m * hgt, 4)}; the curve: ${fmt(curve(xv), 4)}.` : `Your curve, ${C().name}, around a = ${fmt(a, 2)}, with x = ${fmt(xv, 3)}${xv !== x ? ` (moved into view; above it is ${fmt(x, 3)})` : ''}. Two terms: ${fmt(fa + m * hgt, 4)}; the curve: ${fmt(curve(xv), 4)}.`;
 }
 
 // 2: the polynomials after 1, 2, 3 … terms, and the miss at x after each
 function ex2(sec) {
-  const [g, w, h, z] = fig('ex2'), mmax = clamp(n, 2, 6), xv = x;
-  const misses = Array.from({ length: mmax + 1 }, (_, k) => Math.abs(taylor(kind, a, k, xv) - curve(xv)));
+  borrow(Math.abs(coefficients(kind, a, 2)[2]) < 1e-9 ? 'the bend term f″(a)/2·(x − a)² is 0' : '', note => ex2Draw(sec, note));
+}
+function ex2Draw(sec, note) {
+  const [g, w, h, z] = fig('ex2'), mmax = clamp(n, 2, 6);
   const f = localFrame(w * 0.62, h, z), cur = still ? 2 : Math.floor(sec / 1.3) % (mmax + 1);
-  const xs = xIn(f);
+  const xs = xIn(f), misses = Array.from({ length: mmax + 1 }, (_, k) => Math.abs(taylor(kind, a, k, xs) - curve(xs)));
   axes(g, f, z, false);
   for (let k = 0; k <= mmax; k++) if (k !== cur) plot(g, f, v => taylor(kind, a, k, v), 'rgba(219,39,119,.18)', 1.5);
   plot(g, f, curve, INK, 2.5);
@@ -251,40 +298,47 @@ function ex2(sec) {
   const BY = v => B - (B - T) * clamp((Math.log10(Math.max(v, 1e-15)) - lmin) / (lmax - lmin || 1)), bw = (Rr - L) / (mmax + 1);
   for (let k = 0; k <= mmax; k++) {
     g.fillStyle = k === cur ? RED : 'rgba(220,38,38,.3)'; g.fillRect(L + k * bw + 2, BY(misses[k]), bw - 4, B - BY(misses[k]));
-    text(g, String(k + 1), L + (k + 0.5) * bw, B + 14 * z, INK2, 11, z, 600, 'center');
+    text(g, String(k), L + (k + 0.5) * bw, B + 14 * z, INK2, 11, z, 600, 'center');
   }
-  text(g, 'terms', (L + Rr) / 2, B + 28 * z, INK2, 11, z, 500, 'center');
+  text(g, 'up to power', (L + Rr) / 2, B + 28 * z, INK2, 11, z, 500, 'center');
   text(g, 'miss at x', L, T - 8 * z, RED, 12, z, 700);
-  tag(g, `${cur + 1} term${cur ? 's' : ''}: miss at x = ${fmt(xv, 3)} is ${fmt(misses[cur])}`, 10, 22 * z, RED, 13, z);
-  tag(g, cur >= 2 ? `the bend term: f″(a)/2 = ${fmt(coefficients(kind, a, 2)[2], 4)}` : cur === 1 ? 'height and slope: a straight line' : 'just the height: a flat line', 10, 44 * z, INK2, 13, z);
-  $('cap2').textContent = `Your ${C().name} around a = ${fmt(a, 2)}. Bars: how far the polynomial is from the curve at x after each number of terms, each line on the scale ten times smaller than the one above.${Math.abs(x - a) >= radius(kind, a) ? ' Your x is beyond the radius, so the misses grow.' : ''}`;
+  tag(g, `up to power ${cur}: miss at x = ${fmt(xs, 3)} is ${fmt(misses[cur])}`, 10, 22 * z, RED, 13, z);
+  tag(g, cur > 2 ? `plus the term with power ${cur}` : cur === 2 ? `plus the bend: f″(a)/2 = ${fmt(coefficients(kind, a, 2)[2], 4)}, a parabola` : cur === 1 ? 'height and slope: a straight line' : 'just the height: a flat line', 10, 44 * z, INK2, 13, z);
+  $('cap2').textContent = `${note || `Your ${C().name} around a = ${fmt(a, 2)}. `}Bars: how far the polynomial is from the curve at x = ${fmt(xs, 3)} with terms up to each power, each line on the scale ten times smaller than the one above.${Math.abs(x - a) >= radius(kind, a) ? ' Your x is beyond the radius, so the misses grow.' : ''}`;
 }
 
 // 3: the derivatives of (x − a)^k, the power coming down each time
 function ex3(sec) {
-  const [g, w, h, z] = fig('ex3'), k = clamp(+$('kPick').value | 0, 1, 7), shown = still ? k : Math.min(k, Math.floor((sec % (k * 1.1 + 3)) / 1.1));
+  const k = clamp(+$('kPick').value | 0, 1, 7);
   $('kVal').textContent = k;
-  const rowH = Math.min(40 * z, (h - 110 * z) / (k + 1)), L = 26 * z, cfs = coefficients(kind, a, k), ck = cfs[k];
-  const h0 = a === 0 ? 'x' : '(x − a)';
+  borrow(Math.abs(coefficients(kind, a, k)[k]) < 1e-12 ? `the term with power ${k} is 0` : '', note => ex3Draw(sec, k, note));
+}
+function ex3Draw(sec, k, note) {
+  const [g, w, h, z] = fig('ex3'), cyc = sec % (k * 1.1 + 3), shown = still ? k : Math.min(k, Math.floor(cyc / 1.1));
+  const rowH = Math.min(40 * z, (h - 110 * z) / (k + 1)), L = 26 * z, ck = coefficients(kind, a, k)[k];
+  const h0 = '(x − a)', col = L + 120 * z, row = j => {
+    const front = Array.from({ length: j }, (_, i) => k - i), pw = k - j, body = pw === 0 ? '' : pw === 1 ? h0 : h0 + sup(pw);
+    return [(front.length ? front.join('·') + (body ? '·' : '') : '') + body || '1', front.join('·')];
+  };
+  const width = s => { g.font = `700 ${Math.round(17 * z)}px system-ui`; return g.measureText(s).width; };
   for (let j = 0; j <= shown; j++) {
-    const y = 34 * z + j * rowH, front = Array.from({ length: j }, (_, i) => k - i);
-    const pw = k - j, body = pw === 0 ? '' : pw === 1 ? h0 : h0 + sup(pw);
-    const lhs = j === 0 ? 'the term:' : `derivative ${j}:`;
-    text(g, lhs, L, y, INK2, 15, z, 600);
-    const expr = (front.length ? front.join('·') + (body ? '·' : '') : '') + body;
-    text(g, expr || '1', L + 150 * z, y, j === k ? PINK : INK, 17, z, 700);
-    if (j > 0 && j === shown && j < k + 1 && !still) {
-      // the power that just came down, flying from the exponent to the front
-      const t = clamp(((sec % (k * 1.1 + 3)) - j * 1.1) / 0.6), from = [L + 150 * z + 130 * z, y - rowH - 8 * z], to = [L + 150 * z + (front.length - 1) * 22 * z, y];
+    const y = 34 * z + j * rowH, [expr] = row(j);
+    text(g, j === 0 ? 'the term:' : `derivative ${j}:`, L, y, INK2, 14, z, 600);
+    text(g, expr, col, y, j === k ? PINK : INK, 17, z, 700);
+    if (j > 0 && j === shown && !still) {
+      // the power that just came down, flying from the exponent above to the front
+      const t = clamp((cyc - j * 1.1) / 0.6), from = [col + width(row(j - 1)[0]) - 8 * z, y - rowH - 8 * z], to = [col + width(row(j)[1]) - width(String(k - j + 1)), y];
       if (t < 1) text(g, String(k - j + 1), from[0] + (to[0] - from[0]) * ease(t), from[1] + (to[1] - from[1]) * ease(t), AMBER, 16, z, 800);
     }
   }
   if (shown >= k) {
-    const y = 34 * z + (k + 1) * rowH + 8 * z;
-    tag(g, `= ${k}! = ${FACT[k]}. So cₖ = f⁽${sup(k)}⁾(a) ÷ ${FACT[k]}`, L, y, PINK, 15, z);
-    tag(g, `for your ${C().name} at a = ${fmt(a, 2)}: f⁽${sup(k)}⁾(a) = ${fmt(ck * FACT[k], 4)}, so c${'₀₁₂₃₄₅₆₇'[k]} = ${fmt(ck * FACT[k], 4)} ÷ ${FACT[k]} = ${fmt(ck)}`, L, y + 26 * z, INK, 13, z);
+    const y = 34 * z + (k + 1) * rowH + 8 * z, c = 'c' + '₀₁₂₃₄₅₆₇'[k];
+    tag(g, `= ${k}! = ${FACT[k]}. So ${c} = f⁽${sup(k)}⁾(a) ÷ ${FACT[k]}`, L, y, PINK, 15, z);
+    const dk = fmt(ck * FACT[k], 4).replace(/\.?0+$/, '');
+    tag(g, `${note ? '' : 'your '}${C().name} at a = ${fmt(a, 2)}: f⁽${sup(k)}⁾(a) = ${dk},`, L, y + 26 * z, INK, 13, z);
+    tag(g, `so ${c} = ${dk} ÷ ${FACT[k]} = ${fmt(ck)}`, L, y + 46 * z, INK, 13, z);
   }
-  $('cap3').textContent = `Each derivative brings the power down in front and lowers it by one. After ${k} of them only the number ${k}·…·1 = ${k}! = ${FACT[k]} is left.`;
+  $('cap3').textContent = `${note}Each derivative brings the power down in front and lowers it by one. After ${k} of them only the number ${k}·…·1 = ${k}! = ${FACT[k]} is left.`;
 }
 
 // 4: the terms at x as bars, and their running total closing in on the curve's value
@@ -350,22 +404,31 @@ function ex6(sec) {
     next.push(t);
     bound.push(kind <= 1 ? Math.abs(x - a) ** (m + 1) / FACT[m + 1] : NaN);
   }
-  const all = [...err, ...next].filter(v => v > 1e-17 && Number.isFinite(v));
-  const lmax = Math.ceil(Math.log10(Math.max(...all, 1e-12))), lmin = Math.max(lmax - 12, Math.floor(Math.log10(Math.min(...all, 1))));
+  // the scale reaches down to the smallest error the computer can still see (about 10⁻¹⁶ of the value): below that,
+  // what is left is its own rounding, so those points are left off and marked "too small to show"
+  const tiny = 1e-15 * Math.max(1, Math.abs(curve(x)));
+  for (let m = 0; m <= N; m++) if (err[m] < tiny) err[m] = 0;
+  const all = [...err, ...next].filter(v => v > 0 && Number.isFinite(v));
+  const lmax = Math.ceil(Math.log10(Math.max(...all, 1e-12))), lmin = Math.max(lmax - 18, Math.floor(Math.log10(Math.min(...all, 1))) - 1);
   const L = 50 * z, R = w - 16, T = 74 * z, B = h - 34 * z, X = m => L + (R - L) * m / N, Y = v => B - (B - T) * clamp((Math.log10(Math.max(v, 1e-20)) - lmin) / (lmax - lmin || 1));
-  for (let e = lmin; e <= lmax; e += Math.ceil((lmax - lmin) / 6)) { g.strokeStyle = 'rgba(0,0,0,.07)'; g.beginPath(); g.moveTo(L, Y(10 ** e)); g.lineTo(R, Y(10 ** e)); g.stroke(); text(g, e === 0 ? '1' : `10${e < 0 ? '⁻' : ''}${sup(Math.abs(e))}`, L - 6, Y(10 ** e) + 4, INK2, 10, z, 500, 'right'); }
+  for (let e = lmax, de = Math.ceil((lmax - lmin) / 6); e >= lmin; e -= de) { g.strokeStyle = 'rgba(0,0,0,.07)'; g.beginPath(); g.moveTo(L, Y(10 ** e)); g.lineTo(R, Y(10 ** e)); g.stroke(); text(g, e === 0 ? '1' : `10${e < 0 ? '⁻' : ''}${sup(Math.abs(e))}`, L - 10 * z, Y(10 ** e) + 4, INK2, 10, z, 500, 'right'); }
   const reveal = still ? N : Math.min(N, Math.floor((sec % 9) / 0.45));
-  const line = (vals, col, w2, dash) => { g.strokeStyle = col; g.lineWidth = w2; g.setLineDash(dash || []); g.beginPath(); let pen = false; for (let m = 0; m <= reveal; m++) { if (!(vals[m] > 1e-17) || !Number.isFinite(vals[m])) { pen = false; continue; } pen ? g.lineTo(X(m), Y(vals[m])) : g.moveTo(X(m), Y(vals[m])); pen = true; } g.stroke(); g.setLineDash([]); };
+  const line = (vals, col, w2, dash) => { g.strokeStyle = col; g.lineWidth = w2; g.setLineDash(dash || []); g.beginPath(); let pen = false; for (let m = 0; m <= reveal; m++) { if (!(vals[m] > 0) || !Number.isFinite(vals[m])) { pen = false; continue; } pen ? g.lineTo(X(m), Y(vals[m])) : g.moveTo(X(m), Y(vals[m])); pen = true; } g.stroke(); g.setLineDash([]); };
   if (kind <= 1) line(bound, 'rgba(37,99,235,.6)', 2, [6, 4]);
   line(err, RED, 4);
-  line(next, AMBER, 2.5, [7, 5]);   // dashed on top: for sin it lies almost on the red line
+  // the first term left out as amber rings: they sit on or near the red line, and a ring can be seen on top of it
+  for (let m = 0; m <= reveal; m++) if (next[m] > 0) { g.strokeStyle = AMBER; g.lineWidth = 2.5; g.beginPath(); g.arc(X(m), Y(next[m]), 6 * z, 0, 7); g.stroke(); }
+  const gone = err.findIndex((v, m) => m <= reveal && !(v > 0));
+  if (gone >= 0) tag(g, `from ${gone} on: error too small to show`, X(gone), B - 26 * z, RED, 11, z, gone > N / 2 ? 'right' : 'left');
   for (let m = 0; m <= N; m += 2) text(g, String(m), X(m), B + 14 * z, INK2, 11, z, 600, 'center');
   text(g, 'terms up to power', (L + R) / 2, B + 28 * z, INK2, 11, z, 500, 'center');
   const mm = clamp(n, 0, N);
   g.strokeStyle = 'rgba(219,39,119,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(mm), T); g.lineTo(X(mm), B); g.stroke();
-  tag(g, `red: the real error at x = ${fmt(x, 3)} · amber: the first term left out${kind <= 1 ? ' · blue: the sure limit' : ''}`, 10, 22 * z, INK, 12, z);
+  tag(g, `red line: the real error at x = ${fmt(x, 3)}`, 10, 22 * z, RED, 13, z);
+  if (reveal >= 2 && next[1] > 0) tag(g, 'amber rings: the first term left out', L + 8 * z, B - 52 * z, AMBER, 12, z);   // low on the left, under the falling lines
+  if (kind <= 1 && reveal >= 4) tag(g, 'blue: the sure limit', X(3) + 8 * z, Y(bound[3]) - 14 * z, BLUE, 12, z);
   tag(g, `your ${mm}: error ${fmt(err[mm])}, next term ${fmt(next[mm])}`, 10, 44 * z, PINK, 13, z);
-  $('cap6').textContent = `Your ${C().name} around a = ${fmt(a, 2)} at x = ${fmt(x, 3)}, on a scale of powers of ten. ${kind <= 1 ? 'For sin and cos the red line never goes above the blue limit |x − a|ⁿ⁺¹ ÷ (n + 1)!.' : 'The red and amber lines run close together: the error is about the first term left out.'}`;
+  $('cap6').textContent = `Your ${C().name} around a = ${fmt(a, 2)} at x = ${fmt(x, 3)}, on a scale of powers of ten. ${kind <= 1 ? 'The amber rings sit on the red line: the error is about the first term left out. For sin and cos the red line never goes above the blue limit |x − a|ⁿ⁺¹ ÷ (n + 1)!.' : 'The amber rings sit close to the red line: the error is about the first term left out.'}`;
 }
 
 // ---------- the animation: only what is on screen ----------
@@ -380,8 +443,10 @@ function frame(now) {
   if (document.hidden) return;
   if (auto) {
     autoT += dt;
-    const hold = autoK === SEQ.length - 1 ? 2.6 : 0.9;
-    if (autoT > hold) { autoT = 0; autoK = (autoK + 1) % SEQ.length; setN(SEQ[autoK]); if (onScreen.has('stage')) readout(); }
+    if (autoT > 0.9) {
+      const next = nextPower(n);
+      if (next || autoT > 2.6) { autoT = 0; setN(next); if (onScreen.has('stage')) readout(); }   // hold the last one longer
+    }
   }
   if (now - lastFigs < 33) return;
   lastFigs = now;
@@ -409,6 +474,7 @@ readout();
 for (const id in FIGS) FIGS[id](still ? 1e3 : 0);
 requestAnimationFrame(frame);
 new ResizeObserver(() => readout()).observe(cv);
+drawIdea(); new ResizeObserver(drawIdea).observe($('ideaCanvas'));
 
 // Together (together/share.js): the curve and the number of terms are controls; a, x and whether the
 // terms are being added by themselves live here
