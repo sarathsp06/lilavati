@@ -2,6 +2,19 @@
 
 For maintainers and agents. The site is the Cloudflare Pages project `lilavati`, uploaded directly (no Git integration).
 
+## With wrangler (the usual way)
+
+Once per machine, `npx wrangler login`. Then, from an up-to-date `main`:
+
+```sh
+sh tools/deploy.sh <slug>     # build.sh, keeps the committed og pictures, deploys, waits for /<slug>/ and checks /fourier
+```
+
+wrangler uploads only the files that changed and sends `web/_redirects` with the deployment.
+
+## Without wrangler: the API
+
+
 Get the project's upload token (`GET /accounts/{id}/pages/projects/lilavati/upload-token`, `result.jwt`)
 into a private file, then:
 
