@@ -2,7 +2,8 @@
 // is packed, the real head beside it; the Fibonacci squares closing in on φ; and the step figures, each deriving
 // its result on screen: the ratios walking down y = 1 + 1/x to φ, the square cut off a golden rectangle, a
 // number peeled into its continued fraction, leaves placed round a stem, how far m seeds are from lining up,
-// and the matrix [[1, 1], [1, 0]] squared up to the 100th Fibonacci number. Maths: pkg/lilavati.js (golden.rs).
+// and F(n) built as φⁿ ÷ √5 rounded, with the matrix [[1, 1], [1, 0]] squared up to the 100th Fibonacci number in
+// Going further. Maths: pkg/lilavati.js (golden.rs).
 import init, { phi as phiOf, golden_angle, fibs, fib_ratios, fib_squares, sunflower, evenness, spiral_counts,
   continued_fraction, convergents, directions, direction_gaps, fib_text, fib_matrix_steps } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
@@ -44,10 +45,17 @@ const cv = $('stage'), c = cv.getContext('2d');
 let head = null, headKey = '';
 function seeds() {
   const key = `${n}|${turn}`;
-  if (key !== headKey) { head = Array.from(sunflower(n, turn)); headKey = key; counts = Array.from(spiral_counts(n, turn)); even = evenness(n, turn); }
+  if (key !== headKey) { head = Array.from(sunflower(n, turn)); headKey = key; countsN = Array.from(spiral_counts(n, turn)); evenN = evenness(n, turn); measured = -1; }
+  // the spirals and packing of the seeds shown: while growing, the head so far (seed positions do not depend on how
+  // many follow), worked out again each time it has grown by a tenth; once grown, the whole head
+  if (growing && shown < n) {
+    if (shown < 30) { counts = [0, 0, 0, 0]; even = 0; measured = shown; }
+    else if (measured < 0 || shown >= measured * 1.1 || shown < measured) { counts = Array.from(spiral_counts(shown, turn)); even = evenness(shown, turn); measured = shown; }
+  } else { counts = countsN; even = evenN; }
   return head;
 }
-let counts = [0, 0, 0, 0], even = 0;
+let counts = [0, 0, 0, 0], even = 0, countsN = counts, evenN = 0, measured = -1;
+const FIB = new Set([1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377]);
 // the seeds k, k + m, k + 2m, … that are neighbours: draw the short links only, so a family shows where it is real
 function family(g, p, m, X, Y, s, col, upto, lw) {
   if (!m) return;
@@ -105,9 +113,12 @@ function drawStage() {
     c.beginPath(); c.arc(X(p[2 * k]), Y(p[2 * k + 1]), rs, 0, 7); c.fill();
   }
   if (spirals && upto > 30) {
-    const lw = (n > 700 ? 1.1 : 1.7) * Math.min(z, 1.6);
-    family(c, p, counts[0], X, Y, s, 'rgba(234,88,12,.8)', upto, lw);
-    family(c, p, counts[1], X, Y, s, 'rgba(37,99,235,.75)', upto, lw);
+    // each family over a pale halo, so the lines read on top of the dark seeds
+    const lw = (n > 700 ? 1.8 : 2.6) * Math.min(z, 1.6);
+    for (const [m, col] of [[counts[0], 'rgba(234,88,12,.95)'], [counts[1], 'rgba(37,99,235,.9)']]) {
+      family(c, p, m, X, Y, s, 'rgba(255,255,255,.75)', upto, lw + 2.2 * Math.min(z, 1.6));
+      family(c, p, m, X, Y, s, col, upto, lw);
+    }
   }
   // growing: the newest seed, the one before, and the turn between them
   if (growing && upto >= 2 && upto < n) {
@@ -120,7 +131,8 @@ function drawStage() {
     dot(c, X(p[2 * k]), Y(p[2 * k + 1]), rs + 3 * z, GOLD, '#fff');
     tag(c, `seed ${upto}: turned ${fmt(turn, 2)}° from seed ${upto - 1}`, 12, 24 * z, GOLD, 14, z);
   } else {
-    const fam = counts[1] ? `spirals: ${counts[0]} one way (orange), ${counts[1]} the other (blue)` : counts[0] ? `${counts[0]} straight arms with gaps between` : '';
+    const notFib = counts.slice(0, 2).some(m => m && !FIB.has(m)) ? ': not both Fibonacci numbers' : '';
+    const fam = counts[1] ? `spirals: ${counts[0]} one way (orange), ${counts[1]} the other (blue)${notFib}` : counts[0] ? `${counts[0]} straight arms with gaps between` : '';
     tag(c, `${upto} seeds, each turned ${fmt(turn, 2)}° from the last`, 12, 24 * z, INK, 14, z);
     if (upto > 30) tag(c, fam, 12, 46 * z, counts[1] ? ORANGE : RED, 13, z);
   }
@@ -133,11 +145,15 @@ function readout() {
   $('frac').textContent = fmt(turn / 360, 5);
   const off = turn - GA;
   $('offG').textContent = Math.abs(off) < 0.005 ? 'the golden angle' : `${off > 0 ? '+' : '−'}${fmt(Math.abs(off), 2)}° from the golden angle`;
-  $('fam').textContent = counts[1] ? `${counts[0]} and ${counts[1]}` : `${counts[0]} straight arms`;
-  $('even').textContent = Math.round(100 * even) + '%';
+  const few = growing && shown < 30, grown = growing && shown < n ? ` (${shown} seeds so far)` : '';
+  const famTxt = few ? 'too few seeds yet' : (counts[1] ? `${counts[0]} and ${counts[1]}` : `${counts[0]} straight arms`) + (counts.slice(0, 2).some(m => m && !FIB.has(m)) ? ', not Fibonacci' : '');
+  $('fam').textContent = famTxt;
+  $('even').textContent = few ? '–' : Math.round(100 * even) + '%' + grown;
   $('evenBar').style.width = Math.round(100 * even) + '%';
   $('evenBar').style.background = even > 0.8 ? GREEN : even > 0.5 ? GOLD : RED;
-  $('say').innerHTML = `Turn <b>${fmt(turn, 2)}°</b> per seed · spirals <b>${counts[1] ? counts[0] + ' and ' + counts[1] : counts[0] + ' arms'}</b> · packed <b>${Math.round(100 * even)}%</b>`;
+  $('say').innerHTML = grown
+    ? `Turn <b>${fmt(turn, 2)}°</b> per seed · seed <b>${shown}</b> of ${n}` + (few ? '' : ` · so far: spirals <b>${famTxt}</b>, packed <b>${Math.round(100 * even)}%</b>`)
+    : `Turn <b>${fmt(turn, 2)}°</b> per seed · spirals <b>${famTxt}</b> · packed <b>${Math.round(100 * even)}%</b>`;
   for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('secondary', b.dataset.view !== view);
 }
 
@@ -210,34 +226,60 @@ $('ideaK').addEventListener('input', () => { ideaK = clamp(+$('ideaK').value | 0
 $('ideaPlay').addEventListener('click', () => { ideaPlay = !ideaPlay; ideaT = 0; $('ideaPlay').textContent = ideaPlay ? '■ Stop' : '▶ Add squares'; });
 
 // ---------- step 1: the next ratio is 1 + 1 ÷ this one ----------
+// The walk is played one move at a time: up to the curve (work out 1 + 1/x), then across to y = x (that answer is the
+// new x). Only the move being made is bright and written out; a box at the bottom right magnifies the moves near φ.
 function ex1(sec) {
   const [g, w, h, z] = fig('ex1');
-  const L = 50 * z, R = w - 20, T = 50 * z, B = h - 36 * z, X = v => L + (R - L) * (v - 0.9) / 1.25, Y = v => B - (B - T) * (v - 0.9) / 1.25;
+  const L = 44 * z, R = w - 16, T = 66 * z, B = h - 30 * z, X = v => L + (R - L) * (v - 0.9) / 1.25, Y = v => B - (B - T) * (v - 0.9) / 1.25;
   for (const v of [1, 1.5, 2]) { line(g, X(v), T, X(v), B, 'rgba(0,0,0,.07)'); line(g, L, Y(v), R, Y(v), 'rgba(0,0,0,.07)'); text(g, String(v), X(v), B + 15 * z, INK2, 11, z, 500, 'center'); text(g, String(v), L - 6, Y(v) + 4, INK2, 11, z, 500, 'right'); }
-  line(g, X(0.9), Y(0.9), X(2.15), Y(2.15), 'rgba(28,25,23,.35)', 1.5, [5, 4]);
-  g.strokeStyle = GOLD; g.lineWidth = 3 * z; g.beginPath();
-  for (let i = 0; i <= 200; i++) { const x = 0.9 + 1.25 * i / 200, y = 1 + 1 / x; if (y > 2.15) continue; i && g.lineTo(X(x), Y(y)) || g.moveTo(X(x), Y(y)); }
-  g.stroke();
-  text(g, 'y = 1 + 1/x', X(1.05), Y(2.0), GOLD, 13, z, 700);
-  text(g, 'y = x', X(2.0), Y(2.07), INK2, 12, z, 600, 'right');
-  // the walk: from x = 1 up to the curve, across to y = x, up or down to the curve again
-  const f = Array.from(fibs(14)), steps = Math.min(ideaK + 2, 11), per = 0.7;
-  const shownSteps = still ? steps : Math.min(steps, Math.floor((sec % (steps * per + 2.5)) / per));
-  let x = 1;
-  for (let i = 0; i < shownSteps; i++) {
-    const y = 1 + 1 / x;
-    line(g, X(x), Y(i ? x : 0.9), X(x), Y(y), i % 2 ? BLUE : ORANGE, 2 * z);
-    line(g, X(x), Y(y), X(y), Y(y), 'rgba(28,25,23,.5)', 1.5 * z);
-    dot(g, X(x), Y(y), 4 * z, i % 2 ? BLUE : ORANGE);
-    if (i < 4) tag(g, `${f[i + 2]}/${f[i + 1]} = ${fmt(y, 3)}`, X(y) + 8 * z, Y(y) + (i % 2 ? 16 : -6) * z, i % 2 ? BLUE : ORANGE, 12, z);
-    x = y;
-  }
-  dot(g, X(PHI), Y(PHI), 7 * z, GOLD, '#fff');
-  line(g, X(PHI), Y(PHI), X(1.12), Y(1.16), GOLD, 1.5);
-  tag(g, 'φ = 1.618: where 1 + 1/x = x', X(1.1), Y(1.16) + 16 * z, GOLD, 13, z);
-  const gap = k => Math.abs(f[k + 1] / f[k] - PHI);
-  tag(g, `gaps to φ: ${[1, 2, 3, 4, 5].map(k => fmt(gap(k), 3)).join(', ')} … each about 2.6 times smaller`, 10, 22 * z, INK, 12, z);
-  $('cap1').textContent = `Start at 1/1. Up to the gold curve gives the next ratio, 1 + 1/x; across to the dashed line makes it the new x. The steps zig-zag in on the crossing point, φ. Shown: ${steps} steps, to ${f[steps + 1]}/${f[steps]} = ${fmt(f[steps + 1] / f[steps], 6)}.`;
+  const f = Array.from(fibs(14)), steps = Math.min(ideaK + 2, 11), per = 0.9, cyc = steps * 2 * per + 3;   // hold the end 3 s
+  const moves = still ? steps * 2 : Math.min(steps * 2, Math.floor((sec % cyc) / per) + 1);
+  // the moves: 2i is up from (x, x) to (x, 1 + 1/x), 2i + 1 is across to (y, y)
+  const seq = []; let x = 1;
+  for (let i = 0; i < steps; i++) { const y = 1 + 1 / x; seq.push([x, x, x, y, i], [x, y, y, y, i]); x = y; }
+  const ratio = i => `${f[i + 2]}/${f[i + 1]}`;
+  // curve, diagonal and walk, drawn by a mapping, so the magnified box can draw them again
+  const scene = (X, Y, x0, x1, lw) => {
+    line(g, X(x0), Y(x0), X(x1), Y(x1), 'rgba(28,25,23,.35)', lw * 1.2, [5, 4]);
+    g.strokeStyle = GOLD; g.lineWidth = 2.6 * lw; g.beginPath();
+    for (let i = 0; i <= 200; i++) { const u = x0 + (x1 - x0) * i / 200; i ? g.lineTo(X(u), Y(1 + 1 / u)) : g.moveTo(X(u), Y(1 + 1 / u)); }
+    g.stroke();
+    seq.slice(0, moves).forEach(([a, b, c, d], k) => {
+      const now = k === moves - 1;
+      line(g, X(a), Y(k ? b : Math.max(b, x0)), X(c), Y(d), now ? (k % 2 ? INK : ORANGE) : 'rgba(87,83,78,.45)', (now ? 3 : 1.4) * lw);
+      if (k % 2 === 0) dot(g, X(c), Y(d), (now ? 4.5 : 2.5) * lw, now ? ORANGE : INK2);
+    });
+  };
+  g.save(); g.beginPath(); g.rect(L, T - 4, R - L, B - T + 4); g.clip();
+  scene(X, Y, 0.9, 2.15, z);
+  g.restore();
+  text(g, 'y = 1 + 1/x', X(1.05), Y(1.53), GOLD, 13, z, 700);   // under the curve, left of the walk
+  text(g, 'y = x', X(1.98), Y(2.1), INK2, 12, z, 600, 'right');
+  // φ: the crossing, with a plain arrow from its label
+  dot(g, X(PHI), Y(PHI), 6 * z, GOLD, '#fff');
+  const lx = X(1.05), ly = Y(1.08);
+  tag(g, 'φ = 1.618', lx, ly, GOLD, 13, z); tag(g, 'where 1 + 1/x = x', lx, ly + 17 * z, GOLD, 12, z);
+  g.font = `600 ${Math.round(13 * z)}px system-ui`;
+  const ax = lx + g.measureText('φ = 1.618').width + 8 * z, ay = ly - 6 * z, bx = X(PHI) - 7 * z, by = Y(PHI) + 7 * z, an = Math.atan2(by - ay, bx - ax);
+  line(g, ax, ay, bx, by, GOLD, 1.8 * z);
+  g.fillStyle = GOLD; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx - 9 * z * Math.cos(an - 0.4), by - 9 * z * Math.sin(an - 0.4)); g.lineTo(bx - 9 * z * Math.cos(an + 0.4), by - 9 * z * Math.sin(an + 0.4)); g.fill();
+  // the magnified box near φ, in the empty corner under the curve
+  const bL = X(1.7), bR = R - 4, bB = B - 4, side = Math.min(bR - bL, Y(0.93) - Y(1.42)), bT = bB - side, half = 0.04;
+  const zx = v => bL + (bR - bL) * (v - PHI + half) / (2 * half), zy = v => bB - side * (v - PHI + half) / (2 * half);
+  g.strokeStyle = 'rgba(28,25,23,.5)'; g.lineWidth = 1; g.strokeRect(X(PHI - half), Y(PHI + half), X(PHI + half) - X(PHI - half), Y(PHI - half) - Y(PHI + half));
+  g.fillStyle = '#fff'; g.fillRect(bL, bT, bR - bL, side); g.strokeRect(bL, bT, bR - bL, side);
+  g.save(); g.beginPath(); g.rect(bL, bT, bR - bL, side); g.clip();
+  scene(zx, zy, PHI - half * 1.2, PHI + half * 1.2, z * 0.8);
+  dot(g, zx(PHI), zy(PHI), 5 * z, GOLD, '#fff');
+  g.restore();
+  text(g, `near φ, ×${Math.round(1.25 / (2 * half) * (R - L) / (bR - bL))}`, bL + 4, bT - 5 * z, INK2, 11, z, 600);
+  // the move being made, in words, and the ratios so far
+  const k = moves - 1, [, , c, d, i] = seq[k];
+  const now = k % 2 === 0 ? `up to the curve: 1 + 1/${fmt(seq[k][0], 3)} = ${fmt(d, 3)}  (${ratio(i)})` : `across to y = x: ${fmt(c, 3)} is the new x`;
+  tag(g, now, 10, 22 * z, k % 2 ? INK : ORANGE, 14, z);
+  const rs = ['1/1', ...Array.from({ length: Math.floor(moves / 2 + 0.5) }, (_, j) => ratio(j))];
+  tag(g, (rs.length > 4 ? '… → ' : '') + rs.slice(-4).join(' → ') + `   gap to φ: ${fmt(Math.abs(d - PHI), 4)}`, 10, 44 * z, INK2, 12, z);
+  $('cap1').textContent = `Start at x = 1/1. Up to the gold curve works out the next ratio, 1 + 1/x; across to the dashed line y = x makes it the new x. The moves zig-zag in on the crossing point, φ; the box magnifies the last moves. Shown: ${steps} steps, to ${f[steps + 1]}/${f[steps]} = ${fmt(f[steps + 1] / f[steps], 6)}.`;
 }
 
 // ---------- step 2: cut a square off a rectangle ----------
@@ -387,14 +429,56 @@ function ex5(sec) {
   $('cap5').textContent = `Gold bars: a new record, closer to lining up than any smaller m. ${Math.abs(turn - GA) < 0.01 ? 'For the golden angle the records are 1, 2, 3, 5, 8, 13, 21, 34, 55: the Fibonacci numbers.' : `For your angle the records are ${recs.join(', ')}.`} Seeds that are a record m apart sit next to each other, and m of them side by side make m spirals.`;
 }
 
-// ---------- step 6: the Fibonacci matrix ----------
+// ---------- step 6: F(n) is φⁿ ÷ √5, rounded ----------
+// A table that builds a row at a time (n, φⁿ, φⁿ ÷ √5, the nearest whole number, how far off), scrolling when it is
+// taller than the picture, then jumps to the reader's n. The whole numbers are exact (BigInt); the hair is
+// (−1/φ)ⁿ ÷ √5, which is exactly φⁿ ÷ √5 − F(n).
 let matN = 100;
-function ex6(sec) {   // rows are M¹, M², M⁴, …: one fewer squaring than rows
-  const [g, w, h, z] = fig('ex6');
+const SUP = n => String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+function fibBig(n) { let a = 0n, b = 1n; for (let i = 0; i < n; i++) [a, b] = [b, a + b]; return a; }
+function sci(v, d = 2) { const [m, e] = v.toExponential(d).split('e'); return `${m.replace('-', '−')}·10${(+e < 0 ? '⁻' : '') + SUP(Math.abs(+e))}`; }
+function ex6(sec) {
+  const [g, w, h, z] = fig('ex6'), R5 = Math.sqrt(5), last = 15, per = 0.75;
+  const t = still ? 1e3 : sec % (last * per + 6), built = Math.min(last, Math.floor(t / per) + 1), jumped = t > last * per + 1;
+  const num = v => (v < 1e6 ? fmt(v, v < 1000 ? 4 : 2) : sci(v));
+  const off = n => { const v = (-1 / PHI) ** n / R5; return (v >= 0 ? '+' : '−') + (Math.abs(v) >= 0.001 ? Math.abs(v).toFixed(4) : sci(Math.abs(v), 1)); };
+  tag(g, 'F(n) = φⁿ ÷ √5, rounded', 10, 24 * z, GOLD, 16, z);
+  const lh = 21 * z, top = 100 * z, room = Math.floor((h - top - (jumped ? 3.4 : 1.6) * lh) / lh), first = Math.max(1, built - room + 1);
+  const cols = [[0.07, 'n'], [0.31, 'φⁿ'], [0.55, 'φⁿ ÷ √5'], [0.76, 'F(n)'], [0.97, 'off by']];
+  cols.forEach(([x, s2]) => text(g, s2, w * x, top - 14 * z, INK2, 12, z, 700, 'right'));
+  line(g, 10, top - 8 * z, w - 10, top - 8 * z, 'rgba(0,0,0,.2)');
+  const row = (n, y, hot) => {
+    const p = PHI ** n, F = fibBig(n).toString();
+    if (hot) { g.fillStyle = 'rgba(202,138,4,.12)'; g.fillRect(10, y - 15 * z, w - 20, lh); }
+    const vals = [String(n), num(p), num(p / R5), F.length > 9 ? sci(+F, 3) : big(F), off(n)];
+    vals.forEach((v, i) => text(g, v, w * cols[i][0], y, i === 3 ? INK : i === 4 ? BLUE : INK2, 13, z, i === 3 ? 700 : 500, 'right'));
+  };
+  if (first > 1) text(g, '⋮', w * 0.07, top + 2 * z, INK2, 13, z, 700, 'right');
+  for (let n = first; n <= built; n++) row(n, top + (n - first + (first > 1 ? 0.7 : 0)) * lh + 6 * z, n === built && !jumped);
+  let yb = top + (built - first + 1 + (first > 1 ? 0.7 : 0)) * lh + 6 * z;
+  if (jumped) {
+    text(g, '⋮', w * 0.07, yb, INK2, 13, z, 700, 'right');
+    row(matN, yb + lh * 0.8, true);
+    yb += lh * 1.8;
+  }
+  // the check, in words: the whole number is the two before it added up, and the hair keeps shrinking
+  const n = jumped ? matN : built, F = fibBig(n);
+  const say = n < 3 ? `F(${n}) = 1: the first two Fibonacci numbers are 1 and 1` : `F(${n}) = ${big(F.toString())}`;
+  const say2 = n < 3 ? '' : `= F(${n - 1}) + F(${n - 2}), the two before it added up`;
+  tag(g, say, 10, 48 * z, INK, 13, z);
+  if (say2) { g.font = `600 ${Math.round(13 * z)}px system-ui`; const sw = g.measureText(say + '  ').width; if (10 + sw + g.measureText(say2).width < w - 10) tag(g, say2, 10 + sw, 48 * z, INK2, 13, z); }
+  $('mVal').textContent = matN;
+  $('cap6').textContent = `Each row: φ multiplied by itself n times, divided by √5, lands next to a whole number, F(n). The last column is how far off it lands (blue): under ½ every time and shrinking, so rounding always gives F(n). Then the jump: F(${matN}) = ${big(fibBig(matN).toString())}.`;
+}
+
+// ---------- Going further: the Fibonacci matrix ----------
+function exM(sec) {   // rows are M¹, M², M⁴, …: one fewer squaring than rows
+  const [g, w, h, z] = fig('exM');
   const lines = fib_matrix_steps(matN).split(';'), sqs = lines.filter(l => !l.startsWith('use') && !l.startsWith('result'));
   const used = lines.find(l => l.startsWith('use')).split('|').slice(1).map(Number), res = lines.find(l => l.startsWith('result')).split('|').slice(1);
   const rows = still ? sqs.length + 2 : Math.min(sqs.length + 2, Math.floor((sec % 11) / 0.45) + 1);
-  tag(g, `square M = [[1, 1], [1, 0]] again and again, then multiply the ones that add up to ${matN}`, 10, 20 * z, INK, 12, z);
+  const narrow = ($('exM').clientWidth || w) < 500;   // phones: the matrices only; the two arrows need the width
+  tag(g, narrow ? `square M again and again; multiply the gold ones` : `square M = [[1, 1], [1, 0]] again and again, then multiply the ones that add up to ${matN}`, 10, 20 * z, INK, 12, z);
   const short = s => { if (s.length <= 10) return big(s); const [m, e] = (+s).toExponential(1).split('e+'); return `${m}·10${e.split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')}`; };
   sqs.slice(0, Math.min(rows, sqs.length)).forEach((l, i) => {
     const [p, a, b, d] = l.split('|'), y = 50 * z + i * 24 * z, on = used.includes(+p);
@@ -406,6 +490,7 @@ function ex6(sec) {   // rows are M¹, M², M⁴, …: one fewer squaring than r
     text(g, `${matN} = ${used.slice().reverse().join(' + ')}, so M${String(matN).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')} = ${used.slice().reverse().map(p => 'M' + String(p).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('')).join(' · ')}`, 14, y, GOLD, 13, z, 700);
     if (rows > sqs.length + 1) tag(g, `F(${matN}) = ${big(res[1])}`, 14, y + 26 * z, INK, 14, z);
   }
+  if (narrow) { $('capM').textContent = `${sqs.length - 1} squarings and ${used.length - 1} more multiplications give F(${matN}) = ${big(res[1])}, instead of ${matN - 1} additions.`; return; }
   // the two directions M only stretches: (φ, 1) by φ and (1, −φ) by −1/φ
   const ox = w * 0.8, oy = h * 0.5, s = 36 * z;
   line(g, ox - 2.4 * s, oy, ox + 2.8 * s, oy, 'rgba(0,0,0,.2)'); line(g, ox, oy - 2.4 * s, ox, oy + 2.4 * s, 'rgba(0,0,0,.2)');
@@ -416,10 +501,9 @@ function ex6(sec) {   // rows are M¹, M², M⁴, …: one fewer squaring than r
   arrow(1 * m2 * 0.9, -PHI * m2 * 0.9, 'rgba(37,99,235,.45)', 5 * z); arrow(0.9, -PHI * 0.9, BLUE, 2.5 * z);
   text(g, 'M·(φ, 1) = (φ + 1, φ) = φ·(φ, 1)', ox, oy - 2.6 * s, GOLD, 11, z, 700, 'center');
   text(g, 'M·(1, −φ) = −1/φ·(1, −φ)', ox, oy + 2.75 * s, BLUE, 11, z, 700, 'center');
-  $('mVal').textContent = matN;
-  $('cap6').textContent = `${sqs.length - 1} squarings and ${used.length - 1} more multiplications give F(${matN}) = ${big(res[1])}, instead of ${matN - 1} additions. Right: M stretches the gold arrow by φ and flips and shrinks the blue one by 1/φ.`;
+    $('capM').textContent = `${sqs.length - 1} squarings and ${used.length - 1} more multiplications give F(${matN}) = ${big(res[1])}, instead of ${matN - 1} additions. Right: M stretches the gold arrow by φ and flips and shrinks the blue one by 1/φ.`;
 }
-$('mPick').addEventListener('input', () => { matN = clamp(+$('mPick').value | 0, 10, 180); refigs(); });
+$('mPick').addEventListener('input', () => { matN = clamp(+$('mPick').value | 0, 16, 180); refigs(); });
 
 // ---------- the nautilus: a golden spiral does not fit ----------
 // the shell's centre and the spiral along its outer edge, in the photo's pixels (img/nautilus.jpg, 800 × 531)
@@ -453,9 +537,9 @@ $('nautG').addEventListener('change', () => { nautGolden = $('nautG').checked; n
 // ---------- figures: only what is on screen ----------
 const onScreen = new Set();
 const io = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? onScreen.add(e.target.id) : onScreen.delete(e.target.id); }, { rootMargin: '80px' });
-for (const id of ['stage', 'ideaCanvas', 'ex1', 'ex2', 'ex3', 'ex4', 'ex5', 'ex6', 'naut']) io.observe($(id));
+for (const id of ['stage', 'ideaCanvas', 'ex1', 'ex2', 'ex3', 'ex4', 'ex5', 'ex6', 'exM', 'naut']) io.observe($(id));
 new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { nautilus(); o.disconnect(); } }, { rootMargin: '200px' }).observe($('naut'));
-const FIGS = { ideaCanvas: ideaFig, ex1, ex2, ex3, ex4, ex5, ex6 };
+const FIGS = { ideaCanvas: ideaFig, ex1, ex2, ex3, ex4, ex5, ex6, exM };
 function refigs(sec = performance.now() / 1000) { for (const id in FIGS) if (onScreen.has(id) || still) FIGS[id](still ? 1e3 : sec); }
 let last = 0, lastFigs = 0;
 function frame(now) {
@@ -465,7 +549,7 @@ function frame(now) {
   if (growing) {
     growT += dt;
     // slow for the first seeds, so the turn can be seen, then faster
-    const rate = shown < 12 ? 2.2 : shown < 60 ? 12 : 120;
+    const rate = shown < 12 ? 4.4 : shown < 60 ? 24 : 240;
     if (growT > 1 / rate) { shown += Math.max(1, Math.floor(growT * rate)); growT = 0; if (shown >= n) { shown = n; setGrow(false); } if (onScreen.has('stage')) readout(); }
   }
   if (ideaPlay) {

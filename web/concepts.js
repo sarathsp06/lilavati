@@ -69,7 +69,7 @@ export const CONCEPTS = [
     idea: 'A curve near one point, rebuilt from its height, slope, bend and so on there.',
     blurb: 'Add terms one at a time and watch a polynomial hug sin, eˣ or ln(1 + x) further and further out, and see where some series stop working however many terms you take.',
     related: ['derivatives', 'riemann-sums', 'fourier-series'] },
-  { slug: 'golden-ratio', kind: 'application', title: 'The golden ratio', hook: 'Why a sunflower has 34 and 55 spirals', tagline: 'Turn by the same angle for every new seed and the most irrational number on earth packs them perfectly.', name: 'The golden ratio', status: 'live', topic: 'Numbers and nature', level: 'Starter', color: '#ca8a04', previewFile: true,
+  { slug: 'golden-ratio', kind: 'application', title: 'The golden ratio', hook: 'Why a sunflower has 34 and 55 spirals', tagline: 'Turn by the same angle for every new seed, and the number that fractions fit worst packs them perfectly.', name: 'The golden ratio', status: 'live', topic: 'Numbers and nature', level: 'Starter', color: '#ca8a04', previewFile: true,
     idea: 'φ = 1.618…, the number with φ·φ = φ + 1, which Fibonacci ratios close in on and sunflowers use to pack their seeds.',
     blurb: 'Grow a sunflower seed by seed, nudge the angle off 137.5° and watch the spirals break, then count spirals in real pine cones and petals, and see which golden ratio claims are myths.',
     related: ['eigenvectors', 'taylor-series'] },
