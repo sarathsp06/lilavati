@@ -165,14 +165,30 @@ function drawStage(sec = performance.now() / 1000) {
   c.strokeStyle = INK; c.lineWidth = 2 * z; c.setLineDash([5 * z, 5 * z]);
   c.beginPath(); c.moveTo(f.X(me[0]), f.Y(me[1])); c.lineTo(f.X(out[0]), f.Y(out[1])); c.stroke(); c.setLineDash([]);
   c.restore();
-  // the words
+  // the words: each label block (name over percentage) beside its dot; two words close together get their blocks
+  // pushed apart up and down, a few small steps, so the names don't overlap
+  const lab = P.map((p, j) => {
+    const x = f.X(p[0]), y = f.Y(p[1]), right = x < f.L + f.W - 110 * z;
+    c.font = `600 ${Math.round(19 * z)}px system-ui`; const wd = Math.max(c.measureText(WORDS[j]).width, 60 * z);
+    return { x, y, right, dy: 0, x0: right ? x + 13 * z : x - 19 * z - wd, x1: right ? x + 19 * z + wd : x - 13 * z };
+  });
+  for (let it = 0; it < 8; it++) for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+    const a = lab[i], b = lab[j], need = 46 * z, gap = (b.y + b.dy) - (a.y + a.dy);
+    if (a.x1 < b.x0 || b.x1 < a.x0 || Math.abs(gap) >= need) continue;
+    const push = (need - Math.abs(gap)) / 2 * (gap >= 0 ? 1 : -1); a.dy -= push; b.dy += push;
+  }
+  // and a block that lands on another word's dot moves off it, up or down, whichever is nearer
+  for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+    const a = lab[i], d = lab[k], r = 18 * z, t = a.y + a.dy - 27 * z, b = a.y + a.dy + 22 * z;
+    if (k === i || d.x < a.x0 - r || d.x > a.x1 + r || d.y < t - r || d.y > b + r) continue;
+    a.dy += d.y - (t + b) / 2 > 0 ? d.y - r - b : d.y + r - t;
+  }
   for (let j = 0; j < N; j++) {
-    const [x, y] = [f.X(P[j][0]), f.Y(P[j][1])];
+    const { x, y, right, dy } = lab[j];
     if (j === ask) { c.strokeStyle = ACC; c.lineWidth = 3 * z; c.beginPath(); c.arc(x, y, 17 * z, 0, 7); c.stroke(); }
     dot(c, x, y, z, COL[j], '#fff', 10);
-    const right = x < f.L + f.W - 110 * z;
-    tag(c, WORDS[j], x + (right ? 16 : -16) * z, y - 8 * z, COL[j], 19, z, right ? 'left' : 'right');
-    tag(c, j === ask ? `itself ${pct(w[j])}` : pct(w[j]), x + (right ? 16 : -16) * z, y + 18 * z, INK2, 14, z, right ? 'left' : 'right');
+    tag(c, WORDS[j], x + (right ? 16 : -16) * z, y + dy - 8 * z, COL[j], 19, z, right ? 'left' : 'right');
+    tag(c, j === ask ? `itself ${pct(w[j])}` : pct(w[j]), x + (right ? 16 : -16) * z, y + dy + 18 * z, INK2, 14, z, right ? 'left' : 'right');
   }
   diamond(c, f.X(out[0]), f.Y(out[1]), 11 * z, '#fff', INK, 3 * z);
   tag(c, `new ${q(WORDS[ask])}`, f.X(out[0]) + 14 * z, f.Y(out[1]) + 6 * z, INK, 15, z);
@@ -340,14 +356,18 @@ function ex3(sec) {
   const [g, w, h, z] = fig('ex3');
   const ex = row(A.S, ask).map(v => Math.exp(sharp * v)), tot = ex.reduce((a, b) => a + b, 0), mx = Math.max(...ex), wt = row(A.W, ask);
   const cyc = 7, t = still ? cyc : sec % cyc, m = ease((t - 0.8) / 2);
-  const L = 70 * z, W = w - L - 20 * z, top = 40 * z, rh = 30 * z, sy = h - 120 * z, sh = 44 * z;
+  const L = 70 * z, W = w - L - 20 * z, top = 40 * z, sy = h - 84 * z, sh = 44 * z;
+  const rh = Math.min(30 * z, (sy - 44 * z - top) / N);   // the six rows fill the room above the stacked bar, never run into it
   text(g, 'e-numbers', 14 * z, top - 14 * z, INK2, 12, z, 700);
   text(g, `end to end, total = ${tot >= 100 ? fmt(tot, 0) : fmt(tot)}; each ÷ total`, L, sy - 32 * z, INK2, 12, z, 700);
   let cum = 0;
   for (let j = 0; j < N; j++) {
     const y0 = top + j * rh, w0 = (W * 0.6) * ex[j] / mx, x1 = L + W * cum / tot, w1 = W * ex[j] / tot;
     cum += ex[j];
-    text(g, WORDS[j], L - 8 * z, y0 + rh * 0.62, rgba(COL[j], 1 - m * 0.6), 12, z, 700, 'right');
+    text(g, WORDS[j], L - 8 * z, y0 + rh * 0.62, COL[j], 12, z, 700, 'right');
+    // each word's own bar stays behind, lighter, with its e-number, so the stack below can be read against it
+    g.fillStyle = rgba(COL[j], 0.3); g.fillRect(L, y0 + rh * 0.15, w0, rh * 0.6);
+    text(g, fmt(ex[j], ex[j] >= 100 ? 0 : 2), L + w0 + 6 * z, y0 + rh * 0.62, rgba(INK2, m), 11, z, 600);
     g.fillStyle = COL[j]; g.strokeStyle = '#fff'; g.lineWidth = 1.5;
     const x = lerp(L, x1, m), y = lerp(y0 + rh * 0.15, sy, m), ww = lerp(w0, w1, m), hh = lerp(rh * 0.6, sh, m);
     g.fillRect(x, y, ww, hh); g.strokeRect(x, y, ww, hh);
