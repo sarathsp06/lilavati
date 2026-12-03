@@ -181,7 +181,7 @@ export function basis(P, m, labels = true) {
 }
 export function figPlane(id, range = 4, box) { const cv = document.getElementById(id); const p = new Plane(cv, range, box || [(cv.width - cv.height) / 2, 0, cv.height]); return p; }
 export function clearFig(id) { const cv = document.getElementById(id); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); return cv; }
-// n square panels across a figure canvas, in whichever rows × columns makes them biggest (a 640 × 640 canvas
+// n square panels across a figure canvas, a little apart, in whichever rows × columns makes them biggest (a 640 × 640 canvas
 // holds three or four as 2 × 2; a short last row is centred)
 export function panels(id, n, range = 3.2) {
   const cv = clearFig(id);
@@ -190,6 +190,6 @@ export function panels(id, n, range = 3.2) {
   const rows = Math.ceil(n / cols), top = (cv.height - rows * w) / 2;
   return Array.from({ length: n }, (_, k) => {
     const r = Math.floor(k / cols), inRow = Math.min(cols, n - r * cols), left = (cv.width - inRow * w) / 2;
-    return new Plane(cv, range, [left + (k % cols) * w, top + r * w, w]);
+    return new Plane(cv, range, [left + (k % cols) * w + 3, top + r * w + 3, w - 6]);   // a white gap between panels
   });
 }

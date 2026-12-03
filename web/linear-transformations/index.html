@@ -39,6 +39,7 @@
       <h1>What one layer of a neural network does</h1>
       <p class="idea">It stretches, turns and folds space, and a matrix is the recipe.</p>
       <p>Drag the green arrow <b>î</b> and the red arrow <b>ĵ</b>, and the whole grid follows. The four numbers of the matrix are just where those two arrows end up. Every layer of a neural network does this to its data, in many more dimensions, millions of times a second.</p>
+      <p>Part 2 of the chapter. It builds on part 1, vectors and the dot product: a vector here is an arrow (x, y), and step 3 shows a matrix working row by row as dot products.</p>
     </header>
 
     <section id="what" data-label="What it is" class="block what reveal">
@@ -86,32 +87,32 @@
 
       <div class="step reveal">
         <div><h3><span class="num">1</span>Follow the two arrows and you know where everything goes</h3><p>Any vector v = (x, y) is x steps of î plus y steps of ĵ. A linear move keeps that recipe: after the move, v lands at x steps of the <em>new</em> î plus y steps of the <em>new</em> ĵ.</p><p>That is why two arrows are enough to describe the whole move, and why a 2×2 matrix only needs four numbers.</p></div>
-        <figure><canvas id="ex1" width="640" height="420"></canvas><figcaption id="cap1">Your v, built from steps of the moved î and ĵ.</figcaption></figure>
+        <figure><canvas id="ex1" width="640" height="420"></canvas><figcaption id="cap1">Your v, built from steps of the moved î and ĵ, drawn in half steps (each short arrow is half a step).</figcaption></figure>
       </div>
 
       <div class="step reveal">
         <div><h3><span class="num">2</span>Lines stay lines, and the middle stays put</h3><p>"Linear" means: grid lines stay straight, stay parallel, stay evenly spaced, and the origin doesn't move. Squares become parallelograms, all the same.</p><p>Moves that bend lines, or slide everything sideways, are not linear. A shift added afterwards is called <em>affine</em>; neural networks add one, the bias.</p></div>
-        <figure><canvas id="ex2" width="640" height="420"></canvas><figcaption id="cap2">Before (left) and after (right) your matrix.</figcaption></figure>
+        <figure><canvas id="ex2" width="640" height="330"></canvas><figcaption id="cap2">Before (left) and after (right) your matrix.</figcaption></figure>
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">3</span>The matrix is the two landing spots, written as columns</h3><p>Write where î lands as the first column and where ĵ lands as the second. Multiplying the matrix by a vector (x, y) means: x times the first column plus y times the second. Row by row, that is a dot product of each row with the vector.</p><p>Some matrices have names. A <em>diagonal</em> one only stretches along the axes. A <em>symmetric</em> one has the same number above and below the diagonal. An <em>orthogonal</em> one only turns or mirrors, keeping every length.</p></div>
-        <figure><canvas id="ex3" width="640" height="420"></canvas><figcaption id="cap3">Your matrix: green column = where î lands, red column = where ĵ lands.</figcaption></figure>
+        <div><h3><span class="num">3</span>The matrix is the two landing spots, written as columns</h3><p>Write where î lands as the first column and where ĵ lands as the second, inside round brackets. Multiplying the matrix by a vector (x, y) means: x times the first column plus y times the second; the line in the picture does this with your v. Row by row, that is a dot product of each row with the vector (part 1).</p><p>Some matrices have names. A <em>diagonal</em> one only stretches along the axes. A <em>symmetric</em> one has the same number above and below the diagonal. An <em>orthogonal</em> one only turns or mirrors, keeping every length.</p></div>
+        <figure><canvas id="ex3" width="640" height="600"></canvas><figcaption id="cap3">Your matrix A: green column = where î lands, red column = where ĵ lands. Below, your v is worked out from the columns and drawn as that walk.</figcaption></figure>
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">4</span>One move after another is matrix multiplication</h3><p>Doing B first and then A is a single move, the matrix product AB. Read right to left: the move nearest the vector happens first.</p><p>Order matters. Turning and then stretching is not the same as stretching and then turning, so AB and BA are usually different matrices.</p></div>
-        <figure><canvas id="ex4" width="640" height="420"></canvas><figcaption id="cap4">Your matrix A and a quarter turn B, in both orders.</figcaption></figure>
+        <div><h3><span class="num">4</span>One move after another is matrix multiplication</h3><p>Take a second move B; here B is a quarter turn anticlockwise. Doing B first and then A is a single move, the matrix product AB. Read right to left: the move nearest the vector happens first, so A first and then B is BA.</p><p>Order matters. In the picture the top row does A and then the turn, the bottom row the turn and then A, each in two stages. Turning and then stretching is not the same as stretching and then turning, so AB and BA are usually different matrices.</p></div>
+        <figure><canvas id="ex4" width="640" height="640"></canvas><figcaption id="cap4">Your matrix A and a quarter turn B, in both orders. The faint flag is where each stage starts.</figcaption></figure>
       </div>
 
       <div class="step reveal">
         <div><h3><span class="num">5</span>Undoing a move is the inverse matrix</h3><p>If a move can be undone, the matrix that undoes it is the inverse, A⁻¹. Do A and then A⁻¹, and every point is back where it started.</p><p>Solving equations is the same question backwards: which v lands on b, so that Av = b? If A can be undone, v = A⁻¹b. If A squashes space onto a line, there is no inverse, and most b can't be reached at all.</p></div>
-        <figure><canvas id="ex5" width="640" height="420"></canvas><figcaption id="cap5">The flag, moved by A, then moved back by A⁻¹.</figcaption></figure>
+        <figure><canvas id="ex5" width="640" height="640"></canvas><figcaption id="cap5">The flag, moved by A, then moved back by A⁻¹.</figcaption></figure>
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">6</span>A layer of a neural network: a matrix, then a bend</h3><p>A neural network layer computes W x + b: a matrix move and a shift. On its own that could only ever stretch and turn the data. So after it comes a bend, usually ReLU: any negative number becomes 0.</p><p>The bend folds space along the axes. Stack layers, move-fold-move-fold, and a network can untangle data no single matrix could.</p></div>
-        <figure><canvas id="ex6" width="640" height="420"></canvas><figcaption id="cap6">Left: the grid moved by your matrix. Right: after the ReLU bend, everything negative is folded onto the axes.</figcaption></figure>
+        <div><h3><span class="num">6</span>A layer of a neural network: a matrix, then a bend</h3><p>A neural network layer computes W x + w₀: W is the layer's matrix (the same kind of thing as A; the picture uses your A), x is the data point, and w₀ is a shift, the bias, as in part 1. On its own that could only ever stretch and turn the data. So after it comes a bend, usually ReLU: any negative number becomes 0.</p><p>The bend folds space along the axes: every point with a negative part (pink) is pushed onto an axis, and only the corner where both numbers are positive is left as it was. Stack layers, move-fold-move-fold, and a network can untangle data no single matrix could.</p></div>
+        <figure><canvas id="ex6" width="640" height="330"></canvas><figcaption id="cap6">Left: a cloud of points round the origin, moved by your matrix; pink points have a negative part. Right: ReLU sets each negative part to 0, folding them onto the axes.</figcaption></figure>
       </div>
     </section>
 
@@ -124,7 +125,7 @@
         <div><code class="formula">(AB) v = A (B v)</code><p>In words: multiplying matrices means doing one move after the other, right to left.</p></div>
         <div><code class="formula">AB ≠ BA</code><p>In words: usually; the order of the moves matters.</p></div>
         <div><code class="formula">A⁻¹ = 1/(a·d − b·c) · [[d, −b], [−c, a]]</code><p>In words: the inverse of a 2×2 matrix; it doesn't exist when a·d − b·c = 0.</p></div>
-        <div><code class="formula">y = ReLU(W x + b)</code><p>In words: one neural network layer: move, shift, then fold negatives to zero.</p></div>
+        <div><code class="formula">y = ReLU(W x + w₀)</code><p>In words: one neural network layer: move by the matrix W, shift by the bias w₀, then fold negatives to zero.</p></div>
       </div>
     </section>
 
