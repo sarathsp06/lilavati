@@ -158,8 +158,8 @@ function label(c, text, x, y, col, z, size = 12.5, align = 'left', weight = 600)
   c.fillStyle = col; c.fillText(text, x, y); c.textAlign = 'left';
 }
 // a graph of one quantity over the 10 s in the box (top … bottom): numbered axes in seconds and in its unit,
-// its name on the left, the curve in its colour
-function axes(c, w, h, z, arr, k, top = 54, bottom = h, upTo = T) {
+// its name on the left (inside at the top, or on the line nameY, e.g. above the box), the curve in its colour
+function axes(c, w, h, z, arr, k, top = 54, bottom = h, upTo = T, nameY = top + 13 * z) {
   const [lo, hi] = nice(arr), L = 44 * z, R = w - 12, Tp = top, B = bottom - 24 * z;
   const X = time => L + (R - L) * time / T, Y = v => B - (B - Tp) * (v - lo) / (hi - lo);
   c.font = `${Math.round(11 * z)}px system-ui`; c.lineWidth = 1;
@@ -171,7 +171,7 @@ function axes(c, w, h, z, arr, k, top = 54, bottom = h, upTo = T) {
   c.strokeStyle = INFO[k].col; c.lineWidth = 2.5; c.beginPath();
   for (let i = 0; i * DT <= upTo + 1e-9 && i < N; i++) { const v = arr[i]; i ? c.lineTo(X(i * DT), Y(v)) : c.moveTo(X(i * DT), Y(v)); }
   c.stroke();
-  label(c, `${INFO[k].name} (${INFO[k].unit})`, L + 6, Tp + 13 * z, INFO[k].col, z, 12, 'left', 700);
+  label(c, `${INFO[k].name} (${INFO[k].unit})`, L + 6, nameY, INFO[k].col, z, 12, 'left', 700);
   return { X, Y, L, R, T: Tp, B };
 }
 let ex4Rects = 4;
@@ -235,14 +235,15 @@ function explainAnim(sec) {
     label(c, `t = 3 s, h = ${gap.toFixed(3)} s: average speed = rise ÷ h = ${m.toFixed(2)} m/s`, 10, 18 * z, '#dc2626', z, 12.5);
     label(c, ph >= 1 ? `h → 0: the velocity at t = 3 s is ${vt.toFixed(2)} m/s (green, dashed)` : `the velocity at t = 3 s is ${vt.toFixed(2)} m/s`, 10, 38 * z, '#16a34a', z, 12.5);
     $('ex2cap').textContent = `Your motion. The gap h shrinks from 4 s towards 0; the red line's slope, rise ÷ h, settles on the velocity at t = 3 s.`; }
-  // 3: the tangent sliding along velocity (top); its slope, the acceleration, plotted below as it goes
+  // 3: the tangent sliding along velocity (top); its slope, the acceleration, plotted below as it goes.
+  // Each graph's name sits on a line above its box, so the curves and moving dots are never under it
   { const [c, w, h, z] = fig('ex3'), split = h * 0.56, tt = (sec * 1.2) % (T + 1.5), tc = Math.min(tt, T);
-    const top = axes(c, w, h, z, cur.v, 'v', 24 * z, split), v = valAt(cur.v, tc), m = valAt(cur.a, tc);
+    const top = axes(c, w, h, z, cur.v, 'v', 30 * z, split, T, 18 * z), v = valAt(cur.v, tc), m = valAt(cur.a, tc);
     c.save(); c.beginPath(); c.rect(top.L, top.T, top.R - top.L, top.B - top.T); c.clip();
     c.strokeStyle = ORANGE; c.lineWidth = 3; c.beginPath(); c.moveTo(top.X(tc - 1.5), top.Y(v - 1.5 * m)); c.lineTo(top.X(tc + 1.5), top.Y(v + 1.5 * m)); c.stroke(); c.restore();
     c.fillStyle = INFO.v.col; c.beginPath(); c.arc(top.X(tc), top.Y(v), 5 * z, 0, 7); c.fill();
-    label(c, `slope at t = ${tc.toFixed(1)} s: ${m.toFixed(2)} m/s²`, top.R, top.T + 13 * z, ORANGE, z, 12, 'right');
-    const bot = axes(c, w, h, z, cur.a, 'a', split + 6 * z, h, tc);
+    label(c, `slope at t = ${tc.toFixed(1)} s: ${m.toFixed(2)} m/s²`, top.R, 18 * z, ORANGE, z, 12, 'right');
+    const bot = axes(c, w, h, z, cur.a, 'a', split + 24 * z, h, tc, split + 18 * z);
     c.strokeStyle = 'rgba(0,0,0,.25)'; c.setLineDash([3, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(top.X(tc), top.Y(v)); c.lineTo(bot.X(tc), bot.Y(m)); c.stroke(); c.setLineDash([]);
     c.fillStyle = INFO.a.col; c.beginPath(); c.arc(bot.X(tc), bot.Y(m), 5 * z, 0, 7); c.fill(); }
   { const [c, w, h, z] = fig('ex4'), { X, Y } = axes(c, w, h, z, cur.v, 'v', 50 * z);
