@@ -38,7 +38,8 @@
     <header id="hero" class="hero">
       <h1>How much a move stretches the world</h1>
       <p class="idea">One number says how areas grow, shrink or flip inside out.</p>
-      <p>The shaded square starts with area 1. Drag <b>î</b> and <b>ĵ</b> and watch it become a parallelogram: its area is the determinant. Every other shape grows or shrinks by the same factor. If the colour turns red, space has been flipped over like a mirror image; if the area hits zero, space has been squashed flat.</p>
+      <p>The shaded square starts with area 1. Drag <b>î</b> and <b>ĵ</b> and watch it become a parallelogram: its area is the determinant. Every other shape grows or shrinks by the same factor. If the colour turns pink, space has been flipped over like a mirror image; if the area hits zero, space has been squashed flat.</p>
+      <p>Part 3 of the chapter. It builds on part 2: a matrix is a move of the whole plane, and its columns are where the arrows î and ĵ land.</p>
     </header>
 
     <section id="what" data-label="What it is" class="block what reveal">
@@ -73,7 +74,7 @@
       <h2>Try this</h2>
       <ol class="try">
         <li><strong>Pick "Shear".</strong> <span>The square leans over, but its area stays exactly 1. Shears and turns never change area.</span><button class="outline" data-try="0">Show me</button></li>
-        <li><strong>Drag ĵ across to the other side of î.</strong> <span>Just as it crosses, the area hits 0, then turns red and negative: space has been flipped.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Drag ĵ across to the other side of î.</strong> <span>Just as it crosses, the area hits 0, then turns pink and negative: space has been flipped.</span><button class="outline" data-try="1">Show me</button></li>
         <li><strong>Pick "Make twice as big".</strong> <span>Lengths double, but areas grow 4 times: the determinant is 2 × 2 = 4.</span><button class="outline" data-try="2">Show me</button></li>
         <li><strong>Pick "Squash onto a line".</strong> <span>Area 0: the whole plane lands on one line, and the circle becomes a line segment.</span><button class="outline" data-try="3">Show me</button></li>
       </ol>
@@ -90,17 +91,17 @@
 
       <div class="step reveal">
         <div><h3><span class="num">2</span>Every shape scales by the same amount</h3><p>A linear move treats every little grid square the same way, and any shape is made of little grid squares. So every area, of a circle, a flag, a country on a map, gets multiplied by the same number.</p></div>
-        <figure><canvas id="ex2" width="640" height="420"></canvas><figcaption id="cap2">A circle of area π and a flag, before and after your matrix.</figcaption></figure>
+        <figure><canvas id="ex2" width="640" height="330"></canvas><figcaption id="cap2">A circle of area π, filled with little squares, before and after your matrix.</figcaption></figure>
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">3</span>Where ad − bc comes from</h3><p>Put the parallelogram in a box of width a + b and height c + d. Its area is the box minus the corner pieces: two triangles of area ac/2, two of area bd/2 and two rectangles of area bc. What is left is ad − bc.</p><p>The same idea in 3D gives the volume of a slanted box, and in any number of dimensions, the "volume" a matrix multiplies by.</p></div>
-        <figure><canvas id="ex3" width="640" height="420"></canvas><figcaption id="cap3">For [[3, 1], [1, 2]]: box 4 × 3 = 12, minus the corners 3 + 2 + 2 = 7, leaves 5 = 3·2 − 1·1.</figcaption></figure>
+        <div><h3><span class="num">3</span>Where ad − bc comes from</h3><p>Here a, b are the top row of the matrix and c, d the bottom row, so î lands at (a, c) and ĵ at (b, d). Put the parallelogram in a box of width a + b and height c + d. Its area is the box minus the corner pieces: two triangles of area a·c/2, two of area b·d/2 and two rectangles of area b·c. Take them away one by one and what is left is a·d − b·c.</p><p>The same idea in 3D gives the volume of a slanted box, and in any number of dimensions, the "volume" a matrix multiplies by.</p></div>
+        <figure><canvas id="ex3" width="640" height="600"></canvas><figcaption id="cap3">The box, the parallelogram, and the six corner pieces taken away.</figcaption></figure>
       </div>
 
       <div class="step reveal">
         <div><h3><span class="num">4</span>A negative determinant means space is flipped</h3><p>Normally ĵ is a quarter turn anticlockwise from î. If after the move ĵ is clockwise from î, space has been turned over like a page: every shape becomes its mirror image. The determinant is then negative; its size is still the area factor.</p></div>
-        <figure><canvas id="ex4" width="640" height="420"></canvas><figcaption id="cap4">The flag and the turn from î to ĵ, before and after a mirroring matrix.</figcaption></figure>
+        <figure><canvas id="ex4" width="640" height="330"></canvas><figcaption id="cap4">The flag and the turn from î to ĵ, before and after a mirroring matrix.</figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -110,20 +111,20 @@
 
       <div class="step reveal">
         <div><h3><span class="num">6</span>Moves multiply, so determinants multiply</h3><p>Doing B and then A scales area by det(B) and then by det(A). So det(AB) = det(A) × det(B). Undoing A scales area back, so det(A⁻¹) = 1 / det(A).</p></div>
-        <figure><canvas id="ex6" width="640" height="420"></canvas><figcaption id="cap6">Your matrix A after a doubling B: the areas multiply.</figcaption></figure>
+        <figure><canvas id="ex6" width="640" height="640"></canvas><figcaption id="cap6">Your matrix A after a doubling B: the areas multiply.</figcaption></figure>
       </div>
     </section>
 
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
-      <p class="lead">Reading the symbols: <strong>det</strong> is short for determinant; <strong>a·d − b·c</strong> means a times d minus b times c, where a, b, c, d are the four numbers of the matrix. <strong>AB</strong> is the move B followed by the move A. <strong>λ</strong> (lambda) and <strong>σ</strong> (sigma) are stretch factors met in the next two chapters.</p>
+      <p class="lead">Reading the symbols: <strong>det</strong> is short for determinant; <strong>a·d − b·c</strong> means a times d minus b times c, where a, b, c, d are the four numbers of the matrix. <strong>AB</strong> is the move B followed by the move A. <strong>λ</strong> (lambda) and <strong>σ</strong> (sigma) are stretch factors met in parts 4 and 5 of this chapter.</p>
       <div class="symbols">
         <div><code class="formula">det [[a, b], [c, d]] = a·d − b·c</code><p>In words: the area factor of a 2×2 matrix, with a sign for flipping.</p></div>
         <div><code class="formula">det(AB) = det(A) · det(B)</code><p>In words: doing two moves multiplies their area factors.</p></div>
         <div><code class="formula">det(A⁻¹) = 1 / det(A)</code><p>In words: undoing a move undoes its area change.</p></div>
         <div><code class="formula">det(A) = 0  ⇔  no inverse</code><p>In words: squashed flat means the move can't be undone, and the columns lie on one line.</p></div>
-        <div><code class="formula">det(A) = λ₁ · λ₂</code><p>In words: the product of the eigenvalues (next chapter).</p></div>
-        <div><code class="formula">det(A) = σ₁ · σ₂ (up to sign)</code><p>In words: the product of the singular values (last chapter).</p></div>
+        <div><code class="formula">det(A) = λ₁ · λ₂</code><p>In words: the product of the eigenvalues (part 4, eigenvectors).</p></div>
+        <div><code class="formula">det(A) = σ₁ · σ₂ (up to sign)</code><p>In words: the product of the singular values (part 5, the SVD).</p></div>
       </div>
     </section>
 

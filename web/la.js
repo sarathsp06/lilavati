@@ -44,7 +44,7 @@ export class Plane {
   P(x, y) { const [l, t, w] = this.box; return [l + w / 2 + x * this.s, t + w / 2 - y * this.s]; }
   world(e) { const b = this.cv.getBoundingClientRect(), px = (e.clientX - b.left) * this.cv.width / b.width, py = (e.clientY - b.top) * this.cv.height / b.height;
     const [l, t, w] = this.box; return [(px - l - w / 2) / this.s, (t + w / 2 - py) / this.s]; }
-  clear(bg = '#fff') { const { c } = this, [l, t, w] = this.box; c.fillStyle = bg; c.fillRect(l, t, w, w); return this; }
+  clear(bg = '#fff') { const { c } = this, [l, t, w, h] = this.frame; c.fillStyle = bg; c.fillRect(l, t, w, h); return this; }
   // keep drawing inside this plane's square until done()
   clip() { const { c } = this, [l, t, w, h] = this.frame; c.save(); c.beginPath(); c.rect(l, t, w, h); c.clip(); return this; }
   // the part of the canvas this plane shows: its square, or view = [left, top, width, height] when set
@@ -181,6 +181,15 @@ export function basis(P, m, labels = true) {
 }
 export function figPlane(id, range = 4, box) { const cv = document.getElementById(id); const p = new Plane(cv, range, box || [(cv.width - cv.height) / 2, 0, cv.height]); return p; }
 export function clearFig(id) { const cv = document.getElementById(id); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); return cv; }
+// a plane that fits the points [x0, y0, x1, y1, ...] into the region [left, top, width, height] of the canvas, origin wherever it falls;
+// it shows (clips and keeps labels) only that region
+export function fitPlane(cv, pts, [L, T, W, H], pad = 0.16) {
+  const xs = pts.filter((_, k) => k % 2 === 0), ys = pts.filter((_, k) => k % 2), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sx = Math.max(x1 - x0, 1), sy = Math.max(y1 - y0, 1), s = Math.min(W / (sx * (1 + 2 * pad)), H / (sy * (1 + 2 * pad))), R = 2 * Math.max(Math.abs(x0), Math.abs(x1), Math.abs(y0), Math.abs(y1), 1), w = 2 * R * s;
+  const p = new Plane(cv, R, [L + W / 2 - (x0 + x1) / 2 * s - w / 2, T + H / 2 + (y0 + y1) / 2 * s - w / 2, w]);
+  p.view = [L, T, W, H];
+  return p;
+}
 // n square panels across a figure canvas, a little apart, in whichever rows × columns makes them biggest (a 640 × 640 canvas
 // holds three or four as 2 × 2; a short last row is centred)
 export function panels(id, n, range = 3.2) {

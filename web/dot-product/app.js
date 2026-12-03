@@ -1,7 +1,7 @@
 // Vectors and the dot product: two arrows you drag, their dot product, angle, shadow and length
 // (three norms), and a one-neuron classifier you can train. Maths: pkg/lilavati.js (linalg).
 import init, { dot, cosine } from '../pkg/lilavati.js';
-import { Plane, COL, fmt, vec } from '../la.js';
+import { Plane, COL, fmt, vec, fitPlane } from '../la.js';
 import { share, nums } from '../together/share.js';
 
 await init();
@@ -116,14 +116,6 @@ function shadowLabel(p, a, b, pr, d, str = 'shadow of b on a') {
   const tw = p.c.measureText(str).width / p.s, th = size / p.s, k = 0.06 * p.range + Math.abs(nx) * tw / 2 + Math.abs(ny) * th / 2;
   const mx = pr[0] / 2 + nx * k, my = pr[1] / 2 + ny * k;   // the label's centre; label() writes from 8 px right and up of its point
   p.label(str, mx - tw / 2 - 8 / p.s, my - th / 2 + 8 / p.s, sgn(d), 20);
-}
-// a plane that fits the points [x0, y0, x1, y1, ...] into the region [left, top, width, height] of the canvas, origin wherever it falls
-function fitPlane(cv, pts, [L, T, W, H], pad = 0.16) {
-  const xs = pts.filter((_, k) => k % 2 === 0), ys = pts.filter((_, k) => k % 2), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const sx = Math.max(x1 - x0, 1), sy = Math.max(y1 - y0, 1), s = Math.min(W / (sx * (1 + 2 * pad)), H / (sy * (1 + 2 * pad))), R = 2 * Math.max(Math.abs(x0), Math.abs(x1), Math.abs(y0), Math.abs(y1), 1), w = 2 * R * s;
-  const p = new Plane(cv, R, [L + W / 2 - (x0 + x1) / 2 * s - w / 2, T + H / 2 + (y0 + y1) / 2 * s - w / 2, w]);
-  p.view = [L, T, W, H];
-  return p;
 }
 const fp2 = v => { const t = fmt(v); return t[0] === '−' ? `(${t})` : t; };
 const NORM = { '2': '#2563eb', '1': '#475569', inf: '#a16207' };
