@@ -120,6 +120,13 @@ function drawSpace() {
       sc.globalAlpha = 1; const [x, y] = P(p[3 * i], p[3 * i + 1], p[3 * i + 2]); dot(sc, x, y, 4, col);
     }
   }
+  // legend, top left
+  sc.font = '15px system-ui'; const fs = parseFloat(sc.font), lh = fs * 1.6, r = fs * 0.4;   // fig.js may have raised the size on a phone
+  if (!forecast) {
+    dot(sc, 20 + r, 14 + lh / 2, r, COL.a); text(sc, 'start A', 28 + 2 * r, 14 + lh / 2 + fs * 0.35, '#e2e8f0', '15px system-ui');
+    dot(sc, 20 + r, 14 + 1.5 * lh, r, COL.b); text(sc, `start B, ${small(eps())} away`, 28 + 2 * r, 14 + 1.5 * lh + fs * 0.35, '#e2e8f0', '15px system-ui');
+    if (gap() < 0.3) text(sc, 'B is hidden under A until they split', 20, 14 + 2.5 * lh + fs * 0.35, '#94a3b8', '14px system-ui');
+  } else text(sc, `twenty starts within ${small(eps())} of each other`, 20, 14 + lh / 2 + fs * 0.35, '#e2e8f0', '15px system-ui');
   const t = flock.time(), g = gap();
   $('say').innerHTML = forecast
     ? `t = <b>${t.toFixed(1)}</b> · the twenty are spread over <b>${g < 0.01 ? small(g) : g.toFixed(2)}</b>, ${Math.round(g / eps()).toLocaleString('en')} times their start`
@@ -217,7 +224,40 @@ figure('ex1', (c, w, h, s) => {
   if (u > 4.6) text(c, 'red, then green, then blue, tip to tail', X0, 342, '#64748b', '12px system-ui');
 }, () => { cyc1 = 0; p1 = flock && !forecast ? A() : START; });
 
-// 2: one Runge–Kutta step, built from four peeks at the arrow
+// 2: following the arrows: a small step along the arrow, ask the rules again, step again (Euler's method)
+const HE = 0.01, NE = 12;
+let eu = null;
+function euSetup(w, h) {
+  const a = flock && !forecast ? A() : START, pts = [a];
+  for (let i = 0; i < NE; i++) { const q = pts[i], v = lorenz_rates(q[0], q[1], q[2], RHO); pts.push([q[0] + HE * v[0], q[1] + HE * v[1], q[2] + HE * v[2]]); }
+  const path = trajectory(a[0], a[1], a[2], RHO, 0.0005, Math.round(NE * HE / 0.0005) + 1, 1);
+  const base = camera(-0.55, 0.3, 1, 0, 0), xs = [], ys = [];
+  for (const q of pts) { const [u, v] = base(...q); xs.push(u); ys.push(v); }
+  const [ax, bx, ay, by] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const k = Math.min((w - 120) / (bx - ax || 1), (h - 130) / (by - ay || 1)), ma = (ax + bx) / 2, mb = (ay + by) / 2;
+  eu = { pts, path, P: (x, y, z) => { const [u, v] = base(x, y, z); return [w / 2 + k * (u - ma), h / 2 + 6 + k * (v - mb)]; } };
+}
+figure('ex2', (c, w, h, s) => {
+  if (!eu) euSetup(w, h);
+  const per = 1.3, phase = s / per, n = Math.min(NE, Math.floor(phase)), f = phase - n, { pts, path, P } = eu;
+  if (phase > NE + 3) { restartFig('ex2'); return; }
+  c.clearRect(0, 0, w, h);
+  c.strokeStyle = 'rgba(0,0,0,.12)'; c.lineWidth = 6; polyline(c, path, P, 4);
+  const S = pts.map(q => P(...q));
+  for (let i = 0; i < n; i++) { arrow(c, S[i][0], S[i][1], S[i + 1][0], S[i + 1][1], 'rgba(249,115,22,.55)', 2, 8); dot(c, S[i][0], S[i][1], 3.5, 'rgba(249,115,22,.55)'); }
+  let at = S[n];
+  if (n < NE) {
+    const [a0, b0] = S[n], [a1, b1] = S[n + 1], g = ease(f / 0.55), m = ease((f - 0.6) / 0.35);
+    arrow(c, a0, b0, a0 + (a1 - a0) * g, b0 + (b1 - b0) * g, COL.a, 3.5, 11);
+    if (f > 0.6) { at = [a0 + (a1 - a0) * m, b0 + (b1 - b0) * m]; dot(c, a0, b0, 3.5, 'rgba(249,115,22,.55)'); }
+  }
+  dot(c, at[0], at[1], 6.5, COL.a);
+  text(c, n < NE ? `Step ${n + 1} of ${NE}: ${f < 0.6 ? 'the arrow here, times h' : 'move to its tip'}` : `${NE} small steps: the dots follow the grey path, cutting each bend a little`, 14, 24, COL.ink, '600 14px system-ui');
+  text(c, 'new point = point + h × arrow', 14, 44, '#475569', '13px ui-monospace, Menlo, monospace');
+  text(c, `Grey: the true path. Here h = ${HE}.`, 14, h - 14, '#64748b', '12px system-ui');
+}, () => { eu = null; });
+
+// Going further: one Runge–Kutta step, built from four peeks at the arrow
 const HD = 0.08;
 let rk = null;
 function rkSetup() {
@@ -235,10 +275,10 @@ function rkSetup() {
   const path = trajectory(p[0], p[1], p[2], RHO, 0.0005, Math.round(3 * HD / 0.0005) + 1, 1);
   rk = { steps, path, P: null };
 }
-figure('ex2', (c, w, h, s) => {
+figure('ex2b', (c, w, h, s) => {
   if (!rk) rkSetup();
   const per = 5, phase = s / 0.9, n = Math.floor(phase / per);
-  if (n >= 3 + 1) { restartFig('ex2'); return; }
+  if (n >= 3 + 1) { restartFig('ex2b'); return; }
   // fit everything (the sample points and the arrow tips) into the picture
   if (!rk.P) {
     const base = camera(-0.55, 0.3, 1, 0, 0), xs = [], ys = [];
@@ -289,8 +329,8 @@ function setup3() {
   let end = n - 1; for (let i = 0; i < n; i++) if (sep[i] > 20) { end = Math.min(n - 1, i + Math.round(3 / (every * H))); break; }
   g3 = { d0, sep, fit, end, dt: every * H };
   $('cap3').textContent = d0 < eps()
-    ? `The gap from a start ${small(d0)} apart (your difference, ${small(eps())}, is already past the straight part). Dashed: the fitted line; the triangle reads its slope. One run wobbles; averaged over a very long run the slope is 0.906.`
-    : `The gap from your starting difference, ${small(d0)}, on a log scale. Dashed: the fitted line; the triangle reads its slope. One run wobbles; averaged over a very long run the slope is 0.906.`;
+    ? `The gap from a start ${small(d0)} apart (your difference, ${small(eps())}, is already past the straight part). Dashed: a straight line through the climb; each dot on it is twice the one before. One run wobbles; averaged over a very long run the gap doubles every 0.77 time units.`
+    : `The gap from your starting difference, ${small(d0)}, each grid line 10 times the one below. Dashed: a straight line through the climb; each dot on it is twice the one before. One run wobbles; averaged over a very long run the gap doubles every 0.77 time units.`;
 }
 figure('ex3', (c, w, h, s) => {
   if (!g3) setup3();
@@ -302,25 +342,29 @@ figure('ex3', (c, w, h, s) => {
   for (let k = Math.ceil(lo); k <= hi; k++) { const y = Y(10 ** k); c.strokeStyle = 'rgba(0,0,0,.07)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); text(c, k === 0 ? '1' : `10${sup(k)}`, x0 - 6, y + 4, '#64748b', '12px system-ui', 'right'); }
   for (let t = 0; t <= tmax; t += 5) { text(c, String(t), X(t), y1 + 18, '#64748b', '12px system-ui', 'center'); }
   text(c, 'time', x1, y1 + 32, '#64748b', '12px system-ui', 'right');
+  c.save(); c.translate(16, (y0 + y1) / 2); c.rotate(-Math.PI / 2); text(c, 'gap', 0, 0, '#64748b', '600 14px system-ui', 'center'); c.restore();
   const shown = Math.min(end, Math.floor(s / 4 * end));
   c.strokeStyle = COL.a; c.lineWidth = 2.2; c.beginPath();
   for (let i = 0; i <= shown; i++) { const x = X(i * dt), y = Y(Math.max(sep[i], 1e-12)); i ? c.lineTo(x, y) : c.moveTo(x, y); }
   c.stroke();
   if (s > 4.3 && Number.isFinite(lam)) {
-    // the fitted line ln(gap) = b0 + λ·t over the straight part
-    c.setLineDash([6, 5]); c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(ta), Yln(b0 + lam * ta)); c.lineTo(X(tb), Yln(b0 + lam * tb)); c.stroke(); c.setLineDash([]);
-    if (s > 5.3) {
-      // the slope triangle: 1 time unit across, λ up (in ln units)
-      const tm = (ta + tb) / 2 - 0.5, ax = X(tm), ay = Yln(b0 + lam * tm), bx = X(tm + 1), by = Yln(b0 + lam * (tm + 1));
-      c.strokeStyle = '#7c2d12'; c.lineWidth = 2; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, ay); c.lineTo(bx, by); c.stroke();
-      text(c, '1 time unit', (ax + bx) / 2, ay + 16, '#7c2d12', '12px system-ui', 'center');
-      text(c, `ln(gap) up by λ = ${lam.toFixed(2)}`, bx + 6, (ay + by) / 2 + 4, '#7c2d12', '600 12px system-ui');
+    // a straight line through the climb, ln(gap) = b0 + λ·t, with a dot each time it doubles (every T = ln 2 / λ)
+    const T = Math.LN2 / lam, nd = Math.floor((tb - ta) / T), e = Math.min(1, (s - 4.3) / 1.5);
+    c.setLineDash([7, 5]); c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(X(ta), Yln(b0 + lam * ta)); c.lineTo(X(ta + (tb - ta) * e), Yln(b0 + lam * (ta + (tb - ta) * e))); c.stroke(); c.setLineDash([]);
+    const shownDots = Math.min(nd, Math.floor((s - 5.8) / 0.25));
+    for (let i = 0; i <= shownDots; i++) { const t = ta + i * T; c.fillStyle = '#fff'; c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.arc(X(t), Yln(b0 + lam * t), 4.5, 0, 7); c.fill(); c.stroke(); }
+    if (shownDots >= 1) {
+      // the first two dots, read out: across T, up ×2
+      const ax = X(ta), ay = Yln(b0 + lam * ta), bx = X(ta + T), by = Yln(b0 + lam * (ta + T));
+      c.strokeStyle = '#7c2d12'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, ay); c.lineTo(bx, by); c.stroke();
+      const lab = `×2 in ${T.toFixed(2)} time units`; c.font = '600 13px system-ui'; const lw = c.measureText(lab).width;
+      c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(bx + 10, by - 34, lw + 10, 22);
+      c.strokeStyle = '#7c2d12'; c.lineWidth = 1; c.beginPath(); c.moveTo(bx + 2, (ay + by) / 2); c.lineTo(bx + 10, by - 23); c.stroke();
+      text(c, lab, bx + 15, by - 18, '#7c2d12', '600 13px system-ui');
     }
-    if (s > 6.3) {
-      text(c, `λ = ${lam.toFixed(2)} per time unit, so the gap doubles every T = ln 2 / λ = 0.693 / ${lam.toFixed(2)} = ${(Math.LN2 / lam).toFixed(2)}`, 14, 22, COL.ink, '600 13px system-ui');
-    }
+    if (shownDots >= nd) text(c, 'Each dot is twice the one before', 14, 22, COL.ink, '600 13px system-ui');
   } else if (s > 4.3) text(c, 'No straight part to fit from this start.', 14, 22, COL.ink, '600 13px system-ui');
-  if (s > 12) restartFig('ex3');
+  if (s > 14) restartFig('ex3');
 }, () => { g3 = null; });
 
 // 4: the logistic map as a cobweb, two starts a thousandth apart
@@ -328,13 +372,13 @@ const BIF = (() => { const cv = document.createElement('canvas'); cv.width = 240
 figure('ex4', (c, w, h, s) => {
   const r = +$('rr').value, N = 20, u = Math.min(N, s / 0.45);
   const a = logistic_iterate(r, 0.3, N), b = logistic_iterate(r, 0.301, N);
-  const bx = 24, by = 30, S = 340, X = v => bx + S * v, Y = v => by + S * (1 - v);
+  const bx = 24, by = 52, S = 318, X = v => bx + S * v, Y = v => by + S * (1 - v);
   c.clearRect(0, 0, w, h);
   c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 1; c.strokeRect(bx, by, S, S);
   c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(1), Y(1)); c.stroke();
-  c.save(); c.translate(X(0.06), Y(0.06) - 4); c.rotate(-Math.PI / 4); text(c, 'new x = old x', 0, 0, '#64748b', '11px system-ui'); c.restore();
+  text(c, 'diagonal: new x = old x', X(1), by - 8, '#64748b', '11px system-ui', 'right');
   c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); for (let i = 0; i <= 100; i++) { const v = i / 100; i ? c.lineTo(X(v), Y(r * v * (1 - v))) : c.moveTo(X(v), Y(0)); } c.stroke();
-  text(c, `new x = ${r.toFixed(2)}·x·(1 − x)`, bx + 6, by + 16, COL.ink, '600 12px system-ui');
+  text(c, `curve: new x = ${r.toFixed(2)}·x·(1 − x)`, bx, 18, COL.ink, '600 12px system-ui');
   for (const [seq, col] of [[b, COL.bInk], [a, COL.a]]) {
     c.strokeStyle = col; c.lineWidth = 1.4; c.globalAlpha = 0.85; c.beginPath(); c.moveTo(X(seq[0]), Y(0));
     for (let i = 0; i < Math.floor(u); i++) { c.lineTo(X(seq[i]), Y(seq[i + 1])); c.lineTo(X(seq[i + 1]), Y(seq[i + 1])); }
@@ -350,10 +394,11 @@ figure('ex4', (c, w, h, s) => {
   text(c, `step ${k}: gap ${Math.abs(a[k] - b[k]) < 0.001 ? small(Math.abs(a[k] - b[k])) : Math.abs(a[k] - b[k]).toFixed(3)}`, rx, ty0 - 8, COL.ink, '600 12px system-ui');
   text(c, 'x after each step', rx + rw, ty1 + 14, '#64748b', '11px system-ui', 'right');
   // right, bottom: where the rule ends up for every r
-  const fy = 210; c.drawImage(BIF, rx, fy, rw, 150);
-  const mx = rx + rw * (r - 2.5) / 1.5; c.strokeStyle = COL.a; c.lineWidth = 2; c.beginPath(); c.moveTo(mx, fy); c.lineTo(mx, fy + 150); c.stroke();
-  text(c, '2.5', rx, fy + 166, '#64748b', '11px system-ui'); text(c, '4', rx + rw, fy + 166, '#64748b', '11px system-ui', 'right'); text(c, 'r', rx + rw / 2, fy + 166, '#64748b', '11px system-ui', 'center');
-  text(c, 'where x ends up, for each r', rx, fy - 6, '#64748b', '11px system-ui');
+  const fy = 222, fh = 138; c.drawImage(BIF, rx, fy, rw, fh);
+  const mx = rx + rw * (r - 2.5) / 1.5; c.strokeStyle = COL.a; c.lineWidth = 2; c.beginPath(); c.moveTo(mx, fy); c.lineTo(mx, fy + fh); c.stroke();
+  text(c, '2.5', rx, fy + fh + 16, '#64748b', '11px system-ui'); text(c, '4', rx + rw, fy + fh + 16, '#64748b', '11px system-ui', 'right'); text(c, 'r', rx + rw / 2, fy + fh + 16, '#64748b', '11px system-ui', 'center');
+  text(c, 'where x settles, for each r', rx, fy - 6, '#64748b', '11px system-ui');
+  for (const [rv, word] of [[2.75, 'steady'], [3.3, 'flip-flop'], [3.8, 'chaos']]) text(c, word, rx + rw * (rv - 2.5) / 1.5, fy + fh + 34, '#475569', '600 11px system-ui', 'center');
   if (s > N * 0.45 + 3) restartFig('ex4');
 });
 $('rr').addEventListener('input', () => { $('rrVal').textContent = (+$('rr').value).toFixed(2); restartFig('ex4'); });
@@ -406,7 +451,7 @@ figure('ex6', (c, w, h, s) => {
   text(c, `t = ${(n * 2 * H).toFixed(1)}`, 14, 24, COL.ink, '600 13px system-ui');
   if (s > 12) restartFig('ex6');
 });
-const explainRun = () => { restartFig('ex1'); restartFig('ex2'); restartFig('ex3'); restartFig('ex5'); };
+const explainRun = () => { restartFig('ex1'); restartFig('ex2'); restartFig('ex2b'); restartFig('ex3'); restartFig('ex5'); };
 
 // ---------- the clock ----------
 function frame(now) {

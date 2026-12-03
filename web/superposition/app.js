@@ -79,12 +79,22 @@ function draw() {
   const T = winOf(+$('win').value), n = samples(T), t0 = shift, t1 = shift + T;
   $('winVal').textContent = fmtT(T);
   c.clearRect(0, 0, W, H);
-  waves.forEach((w, i) => { const y0 = 60 + i * 100; axis(y0, NAMES[i], COL[i]); if (w.a > 0) plot(wave(w.f, w.a, w.p * DEG, t0, t1, n), y0, 38, COL[i], 2); else { c.fillStyle = '#aaa'; c.font = '16px system-ui'; c.fillText('off', L + 10, y0 + 5); } });
+  // over a long time a fast wave is a solid block, so the separate waves are shown over a short stretch
+  // (the first 20 ms of the window) while the sum keeps the whole window, where the beats show
+  const zoom = Math.max(...on().map(w => w.f), 0) * T > 60, Tz = zoom ? 0.02 : T, nz = samples(Tz);
+  waves.forEach((w, i) => { const y0 = 84 + i * 92; axis(y0, NAMES[i], COL[i]); if (w.a > 0) plot(wave(w.f, w.a, w.p * DEG, t0, t0 + Tz, nz), y0, 38, COL[i], 2); else { c.fillStyle = '#aaa'; c.font = '16px system-ui'; c.fillText('off', L + 10, y0 + 5); } });
   const total = superpose(F(waves.map(w => w.f)), F(waves.map(w => w.a)), F(waves.map(w => w.p * DEG)), t0, t1, n);
-  const ys = 495, peak = Math.max(1, waves.reduce((s, w) => s + w.a, 0));
-  axis(ys, 'sum', '#111'); c.fillStyle = '#111'; c.font = '600 20px system-ui'; c.fillText('=', 30, ys - 120);
+  const ys = 500, peak = Math.max(1, waves.reduce((s, w) => s + w.a, 0));
+  if (zoom) {
+    // where the short stretch sits on the sum's time line
+    const zx = L + (R - L) * Tz / T;
+    c.fillStyle = 'rgba(37,99,235,.08)'; c.fillRect(L, ys - 128, Math.max(3, zx - L), 256);
+    c.fillStyle = '#64748b'; c.font = '15px system-ui'; c.textAlign = 'right';
+    c.fillText(`A, B, C: the first ${fmtT(Tz)} only, so you can see each wave`, R, 20); c.textAlign = 'left';
+  }
+  axis(ys, 'sum', '#111');
+  c.fillStyle = '#111'; c.font = '600 16px system-ui'; c.fillText(`sum = A + B + C, over ${fmtT(T)}${zoom ? ` (shaded: the ${fmtT(Tz)} drawn above)` : ''}`, L, 354);
   plot(total, ys, 120 / peak, '#111', 2.6);
-  c.fillStyle = '#888'; c.font = '15px system-ui'; c.fillText(`${fmtT(T)} shown`, R - 110, H - 10);
   // what is going on, in words
   const ws = on(), amp = total.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   let say = `Biggest height of the sum: <b>${amp.toFixed(2)}</b>.`;
@@ -107,40 +117,56 @@ function arrow(g, x0, y0, x1, y1, color, w = 3) {
 // the two waves the figures use: A and B from above (B falls back to A's frequency if off)
 const pair = () => { const a = waves[0].a > 0 ? waves[0] : { f: 220, a: 1, p: 0 }, b = waves[1].a > 0 ? waves[1] : { f: a.f, a: 0.7, p: 60 }; return [a, b]; };
 
-// 1: stacking heights at a scanning moment
+// 1: stacking heights at a scanning moment, with the reader's two most different waves; if those are nearly the
+// same frequency (beats), start where B has drifted 135° ahead of A, so one often pulls the other down
 function ex1(sec) {
-  const [g, w, h] = fig('ex1'), [a, b] = pair(), L1 = 30, R1 = w - 20, y0 = h / 2, cyc = 2, T = cyc / a.f, n = 400;
-  const s = 70 / Math.max(1, a.a + b.a) * 1.4, X = i => L1 + (R1 - L1) * i / (n - 1);
-  const A = Array.from(wave(a.f, a.a, a.p * DEG, 0, T, n)), B = Array.from(wave(b.f, b.a, b.p * DEG, 0, T, n)), S = A.map((v, i) => v + B[i]);
+  const [g, w, h] = fig('ex1'), ws = on();
+  let a = ws[0] || { f: 220, a: 1, p: 0 }, b = ws[1] || { f: a.f * 2, a: 0.7, p: 0 };
+  for (const x of ws) for (const y of ws) if (x.f < y.f && y.f / x.f > b.f / a.f) { a = x; b = y; }
+  if (b.f < a.f) [a, b] = [b, a];
+  const df = Math.abs(b.f - a.f), drift = df > 0 && b.f / a.f < 1.15 ? 0.375 / df : 0;
+  const L1 = 30, R1 = w - 20, y0 = h / 2 + 10, cyc = 2, T = cyc / a.f, n = 400, t0 = drift;
+  const s = Math.min(120, 150 / (a.a + b.a)), X = i => L1 + (R1 - L1) * i / (n - 1);
+  const A = Array.from(wave(a.f, a.a, a.p * DEG, t0, t0 + T, n)), B = Array.from(wave(b.f, b.a, b.p * DEG, t0, t0 + T, n)), S = A.map((v, i) => v + B[i]);
   const u = (sec * 0.25) % 1, k = Math.floor(u * (n - 1));
+  const ia = waves.indexOf(a), ib = waves.indexOf(b), na = NAMES[ia] ?? 'A', nb = NAMES[ib] ?? 'B', ca = COL[ia] ?? COL[0], cb = COL[ib] ?? COL[1];
   line(g, [[L1, y0], [R1, y0]], '#e5e1d8', 1);
-  line(g, A.map((v, i) => [X(i), y0 - v * s]), 'rgba(37,99,235,.55)', 2);
-  line(g, B.map((v, i) => [X(i), y0 - v * s]), 'rgba(234,88,12,.55)', 2);
+  g.globalAlpha = 0.6; line(g, A.map((v, i) => [X(i), y0 - v * s]), ca, 2); line(g, B.map((v, i) => [X(i), y0 - v * s]), cb, 2); g.globalAlpha = 1;
   line(g, S.slice(0, k + 1).map((v, i) => [X(i), y0 - v * s]), '#111', 3);
-  const x = X(k); line(g, [[x, 14], [x, h - 14]], 'rgba(0,0,0,.25)', 1);
-  arrow(g, x, y0, x, y0 - A[k] * s, '#2563eb', 4);
-  arrow(g, x + 7, y0 - A[k] * s, x + 7, y0 - S[k] * s, '#ea580c', 4);
+  const x = X(k); line(g, [[x, 40], [x, h - 14]], 'rgba(0,0,0,.25)', 1);
+  arrow(g, x, y0, x, y0 - A[k] * s, ca, 4);
+  arrow(g, x + 7, y0 - A[k] * s, x + 7, y0 - S[k] * s, cb, 4);
   g.fillStyle = '#111'; g.beginPath(); g.arc(x, y0 - S[k] * s, 6, 0, 7); g.fill();
-  g.font = '600 16px system-ui'; g.fillStyle = '#333';
-  g.fillText(`A ${A[k] >= 0 ? '+' : '−'}${Math.abs(A[k]).toFixed(2)}   +   B ${B[k] >= 0 ? '+' : '−'}${Math.abs(B[k]).toFixed(2)}   =   ${S[k].toFixed(2)}`, L1, 24);
+  const sg = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}`;
+  g.font = '600 16px system-ui'; g.fillStyle = ca; g.fillText(`${na} ${sg(A[k])}`, L1, 24);
+  g.fillStyle = cb; g.fillText(`+  ${nb} ${sg(B[k])}`, L1 + 92, 24); g.fillStyle = '#111'; g.fillText(`=  ${S[k].toFixed(2)}`, L1 + 200, 24);
+  $('cap1').textContent = `${na} (${a.f.toFixed(0)} Hz) and ${nb} (${b.f.toFixed(0)} Hz) from above, over ${fmtT(T)}${drift ? `, starting ${fmtT(t0)} in, where ${nb} has drifted 135° ahead of ${na}` : ''}. The scan line stacks ${nb}'s height (orange arrow) on top of ${na}'s.`;
 }
 // 2: spinning arrows of the same frequency, head to tail
 function ex2(sec) {
   const [g, w, h] = fig('ex2'), [a] = pair(), bA = waves[1].a > 0 ? waves[1].a : 0.7, gap = +$('gap').value * DEG;
   $('gapVal').textContent = `${$('gap').value}°`;
-  const cx = 145, cy = h / 2 + 10, s = 125 / Math.max(1, a.a + bA), th = sec * 1.2;
+  const cx = 145, cy = h / 2 + 20, s = 125 / Math.max(1, a.a + bA), th = sec * 1.2;
   const p1 = [cx + a.a * s * Math.cos(th), cy - a.a * s * Math.sin(th)], p2 = [p1[0] + bA * s * Math.cos(th + gap), p1[1] - bA * s * Math.sin(th + gap)];
   g.strokeStyle = '#eee'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, a.a * s, 0, 7); g.stroke();
-  arrow(g, cx, cy, ...p1, '#2563eb', 4); arrow(g, ...p1, ...p2, '#ea580c', 4); arrow(g, cx, cy, ...p2, '#111', 3);
-  // the heights traced over the last moments
-  const L2 = 290, R2 = w - 20, n = 200, back = 2 * Math.PI * 1.5;
-  line(g, [[L2, cy], [R2, cy]], '#e5e1d8', 1);
+  // the heights over the last moments, the newest at the left next to the arrows
+  const L2 = 300, R2 = w - 20, n = 200, back = 2 * Math.PI * 1.5, XT = i => L2 + (R2 - L2) * i / (n - 1);
+  line(g, [[cx - a.a * s - 10, cy], [R2, cy]], '#e5e1d8', 1);
   for (const [fn, col, lw] of [[t => a.a * Math.sin(t), 'rgba(37,99,235,.6)', 2], [t => bA * Math.sin(t + gap), 'rgba(234,88,12,.6)', 2], [t => a.a * Math.sin(t) + bA * Math.sin(t + gap), '#111', 3]])
-    line(g, Array.from({ length: n }, (_, i) => { const t = th - back + back * i / (n - 1); return [L2 + (R2 - L2) * i / (n - 1), cy - fn(t) * s]; }), col, lw);
-  line(g, [[p2[0], p2[1]], [R2, p2[1]]], 'rgba(0,0,0,.15)', 1, [4, 4]);
+    line(g, Array.from({ length: n }, (_, i) => { const t = th - back * i / (n - 1); return [XT(i), cy - fn(t) * s]; }), col, lw);
+  // each wave's height now is the height of an arrow tip: blue's tip for A, the black arrow's tip for the sum
+  line(g, [p1, [L2, p1[1]]], 'rgba(37,99,235,.7)', 1.2, [4, 4]); line(g, [p2, [L2, p2[1]]], 'rgba(0,0,0,.6)', 1.2, [4, 4]);
+  for (const [y, col] of [[p1[1], '#2563eb'], [cy - bA * s * Math.sin(th + gap), '#ea580c'], [p2[1], '#111']]) { g.fillStyle = col; g.beginPath(); g.arc(L2, y, 4.5, 0, 7); g.fill(); }
+  arrow(g, cx, cy, ...p1, '#2563eb', 4); arrow(g, ...p1, ...p2, '#ea580c', 4); arrow(g, cx, cy, ...p2, '#111', 3);
+  // names on the arrows, beside each one's middle, on the side away from the triangle's third corner
+  const lab = (q0, q1, opp, t, col) => { const mx = (q0[0] + q1[0]) / 2, my = (q0[1] + q1[1]) / 2, dx = mx - opp[0], dy = my - opp[1], d = Math.hypot(dx, dy) || 1; g.font = '600 17px system-ui'; g.fillStyle = col; g.textAlign = 'center'; g.fillText(t, mx + dx / d * 16, my + dy / d * 16 + 6); g.textAlign = 'left'; };
+  lab([cx, cy], p1, p2, 'a', '#2563eb'); lab(p1, p2, [cx, cy], 'b', '#ea580c'); lab(p2, [cx, cy], p1, 'A', '#111');
   const A = combined_amplitude(a.a, bA, gap);
   g.font = '600 16px system-ui'; g.fillStyle = '#111';
-  g.fillText(`sum size = √(${a.a.toFixed(1)}² + ${bA.toFixed(1)}² + 2·${a.a.toFixed(1)}·${bA.toFixed(1)}·cos ${$('gap').value}°) = ${A.toFixed(2)}`, 14, 24);
+  g.fillText('A = √(a² + b² + 2·a·b·cos φ)', 14, 24);
+  g.fillText(`= √(${a.a.toFixed(1)}² + ${bA.toFixed(1)}² + 2·${a.a.toFixed(1)}·${bA.toFixed(1)}·cos ${$('gap').value}°) = ${A.toFixed(2)}`, 14, 46);
+  g.font = '14px system-ui'; g.fillStyle = '#64748b'; g.fillText('φ: the shift between them', 14, 68);
+  g.fillText('dashed: each tip\'s height is the wave\'s height now', L2, h - 14);
 }
 // 3: beats: B laps A slowly; the sum swells and fades
 function ex3(sec) {
@@ -170,7 +196,7 @@ function ex4(dt) {
   line(g, Array.from({ length: n }, (_, i) => [X(i), cy - Math.sin(odd(sqN) * 4 * Math.PI * i / (n - 1)) / odd(sqN) * s]), 'rgba(234,88,12,.8)', 1.5);
   line(g, part(sqN).map((v, i) => [X(i), cy - v * s]), '#111', 2.8);
   g.font = '600 16px system-ui'; g.fillStyle = '#111';
-  const terms = Array.from({ length: Math.min(sqN, 4) }, (_, k) => k ? `sin ${odd(k + 1)}x / ${odd(k + 1)}` : 'sin x').join(' + ') + (sqN > 4 ? ' + …' : '');
+  const terms = Array.from({ length: Math.min(sqN, 4) }, (_, k) => k ? `sin(${odd(k + 1)}·x)/${odd(k + 1)}` : 'sin(x)').join(' + ') + (sqN > 4 ? ' + …' : '');
   g.fillText(`${sqN} wave${sqN > 1 ? 's' : ''}: ${terms}`, L4, 26);
   g.font = '14px system-ui'; g.fillStyle = '#ea580c'; g.fillText(`orange: the one just added, ${odd(sqN)} × the frequency, size 1/${odd(sqN)}`, L4, 48);
 }

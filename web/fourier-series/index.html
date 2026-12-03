@@ -32,7 +32,7 @@
   <!-- /share -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <link rel="stylesheet" href="../style.css">
-  <style>.kpick button{padding:.25rem .6rem;font-size:.85rem}.kpick button.on{background:var(--accent);color:#fff}.idea-fig{margin:.8rem 0 .4rem;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}.idea-fig figcaption{padding:.4rem .8rem .6rem}.idea-controls{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;align-items:center}.idea-controls label{display:flex;gap:.5rem;align-items:center;margin:0}.idea-controls select{width:auto;margin:0}.idea-controls input[type=range]{width:min(320px,60vw);margin:0}.kpick select{width:auto;margin:0;padding:.25rem 2rem .25rem .6rem;font-size:.85rem}</style>
+  <style>.kpick{gap:.4rem .45rem}.kpick button{padding:.25rem .55rem;font-size:.85rem}.kpick button.on{background:var(--accent);color:#fff}.idea-fig{margin:.8rem 0 .4rem;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}.idea-fig figcaption{padding:.4rem .8rem .6rem}.idea-controls{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;align-items:center}.idea-controls label{display:flex;gap:.5rem;align-items:center;margin:0}.idea-controls select{width:auto;margin:0}.idea-controls input[type=range]{width:min(320px,60vw);margin:0}.kpick select{width:auto;margin:0;padding:.25rem 2rem .25rem .6rem;font-size:.85rem}</style>
 </head>
 <body data-concept="fourier-series">
   <main class="container">
@@ -122,10 +122,10 @@
       <div class="step reveal">
         <div>
           <h3><span class="num">1</span>Walk round the outline at an even pace</h3>
-          <p>Your hand drew some parts slowly and others fast, so the points it left are bunched up in places. First the outline is re-measured: points are placed at equal distances along it, a few hundred of them, all the way round and back to the start.</p>
-          <p>Now a single number, t, says where the pen is: t = 0 at the start, t = 2π after one lap. Equal steps in t are equal steps along the outline.</p>
+          <p>Your hand drew some parts slowly and others fast, so the points it left are bunched up in places (left). First the outline is re-measured: points are placed at equal distances along it, a few hundred of them, all the way round and back to the start (right).</p>
+          <p>Now a single number, t, says where the pen is: t = 0 at the start, t = 2π (about 6.28) after one lap. Equal steps in t are equal steps along the outline: watch the red pen keep an even pace.</p>
         </div>
-        <figure><canvas id="step1" width="600" height="400"></canvas><figcaption>Every 8th point is shown. Green is the start; the arrow shows the direction of travel.</figcaption></figure>
+        <figure><canvas id="step1" width="600" height="400"></canvas><figcaption>Left: the points as they came from the drawing. Right: the same outline re-spaced evenly, about 48 of the points shown; green is the start, red the pen at time t.</figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -134,13 +134,13 @@
           <p>As the pen walks round, its left-right position goes up and down, and so does its up-down position. Plot each against t and you get two separate wiggly lines: x(t) and y(t).</p>
           <p>Both repeat exactly every lap, because the outline is closed. Anything that repeats can be built from waves that also repeat every lap: one wave per lap, two per lap, three per lap, and so on.</p>
         </div>
-        <figure><canvas id="step2" width="600" height="400"></canvas><figcaption>Blue: x(t). Red: y(t). One lap, t from 0 to 2π.</figcaption></figure>
+        <figure><canvas id="step2" width="600" height="400"></canvas><figcaption>Left: your shape with the pen on it. Right: its left–right position x(t) (blue) and up–down position y(t) (purple, drawn with up as up) over one lap, t from 0 to 2π; the dots move with the pen.</figcaption></figure>
       </div>
 
       <div class="step reveal">
         <div>
           <h3><span class="num">3</span>Hold a test wave against it</h3>
-          <p>How much of the wave that repeats k times per lap is hiding in x(t)? Lay that test wave, cos(k·t), over x(t) (top row) and multiply the two at every moment (middle row). Where both are up, or both are down, the product is positive: green. Where one is up and the other down, it is negative: red.</p>
+          <p>How much of the wave that repeats k times per lap is hiding in x(t)? Lay that test wave, say cos(k·t) or sin(k·t), over x(t) (top row) and multiply the two at every moment (middle row). Where both are up, or both are down, the product is positive: green. Where one is up and the other down, it is negative: red.</p>
           <p>Now add up the green and subtract the red as the scan moves along (bottom row). If x(t) really contains this wave, they keep agreeing and the total grows. Twice the average at the end is the number in the equation: <b>aₖ</b>. Use sin(k·t) instead and you get <b>bₖ</b>; do the same with y(t) for cₖ and dₖ.</p>
           <code class="formula">aₖ = 2 · average of x(t)·cos(k·t)</code>
           <div class="row kpick" role="group" aria-label="Choose the test wave">
@@ -168,7 +168,7 @@
           <p>Repeat the scan for k = 1, 2, 3 … and you get a list of numbers: how much of each wave the shape contains. That list is the shape's <em>spectrum</em>, and it is exactly the numbers in the equations at the top.</p>
           <p>Most of the size sits in the slow waves; the fast ones only add detail. That is why a few terms already look right.</p>
         </div>
-        <figure><canvas id="step5" width="600" height="400"></canvas><figcaption id="cap5">The size of each frequency in your shape, k = 1 to 40. Outlined: the one being scanned in step 3.</figcaption></figure>
+        <figure><canvas id="step5" width="600" height="400"></canvas><figcaption id="cap5">The size of each frequency in your shape, k = 1 to 40, in pixels of your drawing. Dashed outline: the one being scanned in step 3.</figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -186,8 +186,16 @@
           <p>A cosine and a sine of the same speed together are just a point going round a circle. So each frequency is a circle turning k times per lap, some clockwise and some anticlockwise.</p>
           <p>Put each circle's centre on the rim of the one before, biggest first, and the tip of the last one traces your shape. That chain is exactly the animation at the top of the page, and the two equations are the same thing written down.</p>
         </div>
-        <figure><canvas id="step7" width="600" height="400"></canvas><figcaption>The first 8 circles at one moment. The red dot is the pen.</figcaption></figure>
+        <figure><canvas id="step7" width="600" height="420"></canvas><figcaption>The circles for the first 8 frequencies, turning. The number on each arm is how many times it turns per lap; the box magnifies the small ones near the pen (red dot).</figcaption></figure>
       </div>
+
+      <details class="deeper">
+        <summary>Going further: the circles as complex numbers</summary>
+        <p>Mathematicians write the chain of circles in one line with complex numbers. A complex number is a point on a flat plane, written x + i·y; multiplying by e^(i·θ) turns it round the centre by the angle θ. So e^(i·k·t) is a point going round a circle of radius 1, k times per lap.</p>
+        <code class="formula">z(t) = x(t) + i·y(t) = Σ Cₖ e^(i·k·t),  k = −N … N</code>
+        <p class="hint-s">In words: the pen's position z is a sum of arms. Arm k has length |Cₖ| and starting angle set by the complex number Cₖ, and turns k times per lap; negative k turn the other way. Its two numbers are built from the four in the equations: Cₖ = ((aₖ + dₖ) + i·(cₖ − bₖ)) / 2 for positive k, and C₋ₖ = ((aₖ − dₖ) + i·(cₖ + bₖ)) / 2 for negative.</p>
+        <p>This is how the page draws the circles: it sorts the arms by length, biggest first, and chains them tip to tail.</p>
+      </details>
     </section>
 
     <section id="symbols" data-label="In symbols" class="block reveal">
@@ -197,7 +205,6 @@
         <div><code class="formula">x(t) = a₀ + Σ aₖ cos(k·t) + bₖ sin(k·t)</code><p>In words: the left-right position is its average, plus a little of each wave that repeats k times per lap.</p></div>
         <div><code class="formula">y(t) = c₀ + Σ cₖ cos(k·t) + dₖ sin(k·t)</code><p>In words: the same for the up-down position, with its own amounts.</p></div>
         <div><code class="formula">aₖ = (1/π) ∫ x(t) cos(k·t) dt   (t from 0 to 2π)</code><p>In words: how much of wave k is in x is twice the average of x times that wave. The page uses the same sum over its few hundred points.</p></div>
-        <div><code class="formula">z(t) = Σ Cₖ e^{i·k·t},  k = −N … N</code><p>In words: written with complex numbers, each term is one arm of length |Cₖ| turning k times per lap. That's the chain of circles.</p></div>
       </div>
     </section>
 

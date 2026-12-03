@@ -237,14 +237,25 @@ function ex2(sec) {
 function ex3(sec) {
   const [g, w, h] = fig('ex3'), s = S(), y = sweep(sec, s);
   const t = two_slit_terms(y, s.lam, s.d, s.a, L, 1), m1 = Math.sqrt(t[0]), m2 = Math.sqrt(t[1]);
-  const dl = TAU * path_difference(y, s.d, L) / s.lam;
-  const cx = 30, cy = 120, sc = 80;
-  const tip1 = [cx + m1 * sc * 2, cy], tip2 = [tip1[0] + m2 * sc * 2 * Math.cos(dl), tip1[1] - m2 * sc * 2 * Math.sin(dl)];
+  const dl = TAU * path_difference(y, s.d, L) / s.lam, ang = ((dl % TAU) + TAU) % TAU;
+  // the arrows are drawn at a fixed length (the longer one 70 px) so the swing shows everywhere; the sums use their real lengths
+  const cx = 40, cy = 130, sc = 70 / Math.max(m1, m2, 1e-9);
+  const tip1 = [cx + m1 * sc, cy], tip2 = [tip1[0] + m2 * sc * Math.cos(dl), tip1[1] - m2 * sc * Math.sin(dl)];
+  line(g, [tip1, [tip1[0] + 34, tip1[1]]], '#bbb', 1, [3, 3]);
+  g.strokeStyle = '#555'; g.lineWidth = 1.2; g.beginPath(); g.arc(...tip1, 18, -ang, 0); g.stroke();
   arrow(g, cx, cy, ...tip1, BLUE, 3.5); arrow(g, ...tip1, ...tip2, ORANGE, 3.5); arrow(g, cx, cy, ...tip2, INK, 2.5);
+  const deg = Math.round(ang * 180 / Math.PI);
+  if (deg > 14 && deg < 346) text(g, `${deg}°`, tip1[0] + 22 * Math.cos(-ang / 2) + 4, tip1[1] + 22 * Math.sin(-ang / 2) + 10, '#555', '600 14px system-ui');
+  text(g, 'ψ₁', cx + m1 * sc / 2 - 8, cy + 22, BLUE, '600 15px system-ui');
+  { const mx = (tip1[0] + tip2[0]) / 2, my = (tip1[1] + tip2[1]) / 2, dx = tip2[0] - tip1[0], dy = tip2[1] - tip1[1], q = Math.hypot(dx, dy) || 1; text(g, 'ψ₂', mx - dy / q * 16 - 6, my + dx / q * 16 + 5, ORANGE, '600 15px system-ui'); }
   text(g, `y = ${mm(y)}`, 20, 24, INK, '600 16px system-ui');
-  text(g, `|ψ₁ + ψ₂|² = ${t[3].toFixed(2)}`, 20, 230, INK, '600 16px system-ui');
-  text(g, `= ${t[0].toFixed(2)} + ${t[1].toFixed(2)} ${t[2] >= 0 ? '+' : '−'} ${Math.abs(t[2]).toFixed(2)}`, 20, 250, '#555', '15px ui-monospace, monospace');
-  text(g, 'ψ₁ alone + ψ₂ alone + cross', 20, 272, '#888', '14px system-ui');
+  const f3 = v => v.toFixed(3), sgn = v => (v >= 0 ? '+' : '−');
+  text(g, `|ψ₁ + ψ₂|² = ${f3(t[3])}`, 20, 232, INK, '600 16px system-ui');
+  text(g, `= ${f3(t[0])} + ${f3(t[1])} ${sgn(t[2])} ${f3(Math.abs(t[2]))}`, 20, 254, '#555', '14px system-ui');
+  text(g, 'ψ₁ alone + ψ₂ alone + cross', 20, 274, '#888', '13px system-ui');
+  text(g, 'cross = 2·|ψ₁|·|ψ₂|', 20, 306, '#555', '14px system-ui');
+  text(g, '× cos(angle between)', 20, 326, '#555', '14px system-ui');
+  text(g, `= 2·${m1.toFixed(2)}·${m2.toFixed(2)}·cos ${Math.round(ang * 180 / Math.PI)}°`, 20, 348, '#555', '14px system-ui');
   // right: the plot, traced up to y
   const L3 = 260, R3 = w - 16, B = h - 36, Ht = 300, X = v => L3 + (R3 - L3) * (v + YM) / (2 * YM);
   line(g, [[L3, B], [R3, B]], '#e5e1d8', 1);
@@ -305,7 +316,7 @@ function ex5() {
   text(g, 'seen at slit 1: |ψ₁|², one bump', L5, 22, BLUE, '600 15px system-ui');
   text(g, 'seen at slit 2: |ψ₂|², one bump', L5, 128, ORANGE, '600 15px system-ui');
   text(g, 'both stacked: |ψ₁|² + |ψ₂|², no stripes', L5, 230, INK, '600 15px system-ui');
-  text(g, 'dashed: the stripes without a detector', L5, 248, ACC, '14px system-ui');
+  text(g, 'dashed: the stripes', R5, rows[2] - 74, ACC, '14px system-ui', 'right'); text(g, 'with no detector', R5, rows[2] - 56, ACC, '14px system-ui', 'right');
   text(g, src, L5, h - 12, '#888', '14px system-ui');
 }
 const single_slit_intensity2 = (y, s) => [single_slit_envelope(y - s.d / 2, s.lam, s.a, L) / 4, single_slit_envelope(y + s.d / 2, s.lam, s.a, L) / 4];

@@ -49,7 +49,7 @@
       <ul>
         <li><strong>With waves:</strong> the wave goes through both slits and the two parts meet again on the screen. Where crest meets crest they add up to a bright stripe; where crest meets trough they cancel to a dark one. This adding and cancelling is called <strong>interference</strong>.</li>
         <li><strong>One particle at a time:</strong> each one lands whole, as a single dot. Yet the dots pile up into the same stripes, as if each had gone through both slits.</li>
-        <li><strong>The rule that fits:</strong> give each way through an arrow (an <strong>amplitude</strong>), add the two arrows, and square the length of the sum. That gives the chance of landing at that spot.</li>
+        <li><strong>The rule that fits:</strong> give each way through an arrow (an <strong>amplitude</strong>), an arrow that turns once for every wavelength travelled. Add the two arrows tip to tail, and square the length of the sum. That gives the chance of landing at that spot.</li>
         <li><strong>Looking changes it:</strong> find out which slit each particle went through and the stripes vanish. The two chances add up, but the arrows no longer do.</li>
       </ul>
       <p>The particles, slits and detector below are simulated with exactly that rule. Press "One particle" to see a single dot land, then "Run" to watch the stripes build up dot by dot.</p>
@@ -115,9 +115,9 @@
 
       <div class="step reveal">
         <div><h3><span class="num">3</span>Sweep the point: the sum's length squared traces the stripes</h3>
-          <p>Move the point steadily up the screen. The two arrows swing apart and together again, once every time the path difference grows by one wavelength. The sum arrow grows and shrinks with them.</p>
-          <p>Plot the square of its length, |ψ₁ + ψ₂|², at each point and the stripes appear. The dashed line is |ψ₁|² + |ψ₂|², the two slits' chances added without the arrows: the stripes swing above and below it, and their outline is step 1's envelope.</p></div>
-        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3">Left: the arrows at the moving point, and the three pieces of the sum squared. Right: |ψ₁ + ψ₂|² traced as the point sweeps; dashed, |ψ₁|² + |ψ₂|².</figcaption></figure>
+          <p>Move the point steadily up the screen. The two arrows swing apart and together again, once every time the path difference grows by one wavelength. The sum arrow grows and shrinks with them. (The figure draws the arrows the same size everywhere so you can see the swing; really they shrink towards the edges, by step 1's envelope.)</p>
+          <p>Plot the square of its length, |ψ₁ + ψ₂|², at each point and the stripes appear. It splits into three pieces: slit 1's chance alone, slit 2's alone, and a cross term 2·|ψ₁|·|ψ₂|·cos(angle between the arrows). The cosine is +1 when the arrows point the same way and −1 when they point opposite ways, so the cross term pushes the curve above and below the dashed line, |ψ₁|² + |ψ₂|²: that swing is the stripes.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3">Left: the arrows at the moving point (drawn the same size), the angle between them, and the three pieces of the sum squared. Right: |ψ₁ + ψ₂|² traced as the point sweeps; dashed, |ψ₁|² + |ψ₂|².</figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -130,7 +130,7 @@
       <div class="step reveal">
         <div><h3><span class="num">5</span>A detector at the slits: add chances, not arrows</h3>
           <p>With a detector, every particle is seen at one slit. Sort the dots by slit. The blue group lands in a single bump centred on the upper slit; the orange group in one centred on the lower. Each group alone has no stripes.</p>
-          <p>Now the total is just blue plus orange, bump plus bump: a smooth hump with no gaps. The cross term is gone. Not because anyone watched, but because the detector's kick leaves the two paths in different states, so their arrows no longer add; only their chances do.</p></div>
+          <p>Now the total is just blue plus orange, bump plus bump: a smooth hump with no gaps. The cross term is gone. Not because anyone watched: the detector marks each particle with the slit it used, and arrows with different marks can't cancel each other, so only the chances add.</p></div>
         <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5">The dots seen at each slit counted separately, then stacked. The dashed curve shows the stripes that are lost.</figcaption></figure>
       </div>
 
@@ -147,7 +147,7 @@
       <h2>In symbols</h2>
       <p class="lead">ψ₁ (read "psi one") is the arrow, the amplitude, for the path through slit 1, and ψ₂ for the path through slit 2. λ (lambda) is the wavelength, d the distance between the slit centres, a the width of each slit, L the distance from the slits to the screen, y the height of a point on the screen, and θ (theta) the angle from the slits to that point.</p>
       <div class="symbols">
-        <div><code class="formula">P = |ψ₁ + ψ₂|² = |ψ₁|² + |ψ₂|² + 2·Re(ψ₁*·ψ₂)</code><p>In words: the chance P of a hit at a point is the squared length of the two arrows added tip to tail. Written out, it is the chance through slit 1 alone, plus the chance through slit 2 alone, plus a cross term. Re means "the real part" and ψ₁* is ψ₁ with its turning direction flipped; together they measure how well the two arrows line up: 2·|ψ₁|·|ψ₂|·cos(angle between them). This cross term is the stripes, and it can be negative.</p></div>
+        <div><code class="formula">P = |ψ₁ + ψ₂|² = |ψ₁|² + |ψ₂|² + 2·|ψ₁|·|ψ₂|·cos(angle between the arrows)</code><p>In words: the chance P of a hit at a point is the squared length of the two arrows added tip to tail (|ψ₁| is the length of arrow ψ₁). Written out, it is the chance through slit 1 alone, plus the chance through slit 2 alone, plus a cross term that measures how well the two arrows line up. This cross term is the stripes, and it can be negative.</p></div>
         <div><code class="formula">P_detected = |ψ₁|² + |ψ₂|²</code><p>In words: once the slit is known, the chance is the chance through slit 1 plus the chance through slit 2, with no cross term: one smooth bump.</p></div>
         <div><code class="formula">I(θ) ∝ cos²(π·d·sin θ / λ) · sinc²(π·a·sin θ / λ)</code><p>In words: the brightness I at angle θ is proportional to two factors multiplied. The first, cos squared of (π times d times sin θ, divided by λ), makes the fine stripes from the slit separation d. The second, sinc squared of (π times a times sin θ, divided by λ), is the wide envelope from the slit width a; sinc x means sin x divided by x. This is the far-screen (Fraunhofer) form.</p></div>
         <div><code class="formula">Δy = λ·L / d</code><p>In words: the distance Δy (delta y) between neighbouring bright stripes is the wavelength λ times the screen distance L, divided by the slit separation d.</p></div>
@@ -181,7 +181,7 @@
     <section id="mixups" data-label="Common mix-ups" class="block reveal">
       <h2>Common mix-ups</h2>
       <ul class="mixups">
-        <li><strong>Not:</strong> "The pattern vanishes because a conscious observer looks." <strong>But:</strong> any detector that leaves a record of the slit does it, with nobody watching. The interaction puts the two paths in different states, so their arrows stop adding.</li>
+        <li><strong>Not:</strong> "The pattern vanishes because a conscious observer looks." <strong>But:</strong> any detector that leaves a record of the slit does it, with nobody watching. It marks each particle with the slit it used, and arrows with different marks can't cancel, so only the chances add.</li>
         <li><strong>Not:</strong> "The electron splits in half and each half goes through a slit." <strong>But:</strong> every electron is detected whole, in one spot. What goes through both slits is the amplitude, the arrow, not a piece of the electron.</li>
         <li><strong>Not:</strong> "Going through both slits is a fact about where it was." <strong>But:</strong> it is a statement about how to compute the chances: you must add the two paths' arrows before squaring. Ask where it was and you change the experiment.</li>
         <li><strong>Not:</strong> "Open a second slit and every point on the screen gets more hits." <strong>But:</strong> the dark stripes get fewer, even none. The cross term can be negative.</li>

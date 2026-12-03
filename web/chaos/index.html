@@ -125,19 +125,19 @@
       <div class="step reveal">
         <div>
           <h3><span class="num">2</span>Following the arrows, one small step at a time</h3>
-          <p>There is no formula for where the point will be at time 10. The only way to find out is to take a small step along the arrow, ask the rules again, step again. The computer does that 200 times for each time unit (a step of 0.005).</p>
-          <p>A good step (Runge–Kutta) is a bit cleverer: it peeks at the arrow four times, once at the start (k₁), twice half a step along (k₂, k₃) and once at the end (k₄), and moves by their average, counting the middle two twice. h is the length of the step in time. Watch three steps being built at the orange point's next sharp turn, where the four peeks differ most. The figure uses a step of 0.08, sixteen times longer than the page's, so you can see them.</p>
-          <code class="formula">new point = point + h·(k₁ + 2·k₂ + 2·k₃ + k₄) / 6</code>
-          <p class="hint-s">In words: move for a time h along the average arrow, where the two middle peeks count double.</p>
+          <p>There is no formula for where the point will be at time 10. The only way to find out is to follow the arrow: take a small step along it, ask the rules for the arrow at the new place, take another small step, and repeat.</p>
+          <code class="formula">new point = point + h × arrow</code>
+          <p class="hint-s">In words: h is the length of the step in time. Go h time units along the arrow, then ask again.</p>
+          <p>The figure takes twelve such steps from the orange point in your run. Each step cuts the bend a little, because the arrow keeps turning while the point moves; the smaller the step, the closer the dots stay to the true path. The page above takes 200 steps for every time unit.</p>
         </div>
-        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption>Three steps at the orange point's next sharp turn: four peeks at the arrow (thin, k₁ to k₄), their average (thick orange), then the point moves. Grey: the true path.</figcaption></figure>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption>Twelve small steps from the orange point: the arrow the rules give at each point (orange), times h, then a move to its tip. Grey: the true path.</figcaption></figure>
       </div>
 
       <div class="step reveal">
         <div>
           <h3><span class="num">3</span>The gap doubles about every 0.8 time units</h3>
-          <p>On an ordinary chart the gap between your two paths looks like nothing, then suddenly everything. On a log chart, where each grid line is 10× the one below, the same curve is a straight line: the gap is being multiplied by the same amount over and over.</p>
-          <p>The figure fits a line to the straight part and reads its slope: the rise in ln(gap) per time unit, where ln is the natural logarithm, so a rise of 1 means the gap has multiplied by e = 2.718…. That slope, about 0.9, is called λ (lambda), the Lyapunov exponent. The gap doubles when ln(gap) has risen by ln 2 = 0.693, so the doubling time is T = ln 2 / λ, about 0.8.</p>
+          <p>On an ordinary chart the gap between your two paths looks like nothing, then suddenly everything. On this chart each grid line is 10 times the one below, and the gap climbs in a rough straight line: it is being multiplied by the same amount, time unit after time unit.</p>
+          <p>The dashed line follows the climb, and each dot on it is twice the one before. The dots come about every 0.8 time units. Count them between two grid lines: a little over three, because doubling three times makes 8, and a third of a doubling more makes 10.</p>
         </div>
         <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3">The gap from your starting difference, on a log scale. Dashed: the fitted line; the triangle reads its slope.</figcaption></figure>
       </div>
@@ -147,9 +147,10 @@
           <h3><span class="num">4</span>The same thing from a rule you can do by hand</h3>
           <p>You don't need three equations. Take a number x between 0 and 1, replace it by r·x·(1 − x), where r is a fixed number you choose between 0 and 4, and repeat. The cobweb drawing does it for you: go up to the curve (the new x), across to the diagonal (make it the input), up to the curve again.</p>
           <p>At r = 2.8 two starts a thousandth apart settle on the same point. At r = 3.9 the hump is steep: each bounce stretches their gap, and after twenty steps they are in different places entirely. Slide r to see where the stretching begins.</p>
+          <p>The picture bottom right puts every r side by side: each column shows where x settles for that r. One line means it settles on one value (steady), two lines that it flip-flops between two, and a smear that it never settles: chaos.</p>
           <div class="figctl"><label for="rr">r for the right-hand picture <strong id="rrVal"></strong></label><input type="range" id="rr" min="2.5" max="4" step="0.01" value="3.9"></div>
         </div>
-        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4">Left: two starts, 0.300 and 0.301, bouncing between the curve and the diagonal. Right, top: the same two runs step by step, and their gap. Right, bottom: where x ends up for each r; the orange line is your r.</figcaption></figure>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4">Left: two starts, 0.300 and 0.301, bouncing between the curve and the diagonal. Right, top: the same two runs step by step, and their gap. Right, bottom: where x settles for each r (one line steady, two flip-flop, a smear chaos); the orange line is your r.</figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -169,14 +170,30 @@
         </div>
         <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption>Three starts far apart (the squares), traced forward in time. All three land on the same shape.</figcaption></figure>
       </div>
+
+      <details class="deeper">
+        <summary>Going further: a better step (Runge–Kutta) and the Lyapunov exponent</summary>
+        <div class="step">
+          <div>
+            <h3>Four peeks per step</h3>
+            <p>The small steps of step 2 cut corners: the arrow keeps turning during the step, and the step only knows the arrow at its start. The page uses a cleverer step, the classic Runge–Kutta method. It peeks at the arrow four times: once at the start (k₁), twice half a step along (k₂, then k₃) and once at the end (k₄), and moves by their average, counting the middle two twice.</p>
+            <code class="formula">new point = point + h·(k₁ + 2·k₂ + 2·k₃ + k₄) / 6</code>
+            <p class="hint-s">In words: move for a time h along the average arrow, where the two middle peeks count double. Its error shrinks 16 times when h is halved; the simple step's only halves.</p>
+            <p>The figure builds three of these steps at the orange point's next sharp turn, where the four peeks differ most, with a step of 0.08, sixteen times the page's, so you can see them.</p>
+          </div>
+          <figure><canvas id="ex2b" width="640" height="400"></canvas><figcaption>Three Runge–Kutta steps: four peeks at the arrow (thin, k₁ to k₄), their average (thick orange), then the point moves. Grey: the true path.</figcaption></figure>
+        </div>
+        <h3>The Lyapunov exponent</h3>
+        <p>Scientists measure the growth of the gap with the natural logarithm, ln, instead of doublings: the slope of ln(gap) per time unit is called λ (lambda), the <strong>Lyapunov exponent</strong>. A rise of 1 in ln(gap) means the gap has multiplied by e = 2.718…, so the gap grows like d₀·e^(λ·t). For Lorenz's butterfly λ is about 0.906. A doubling is a rise of ln 2 = 0.693, so the doubling time of step 3 is T = ln 2 / λ = 0.693 / 0.906 ≈ 0.77. A positive λ is the usual test for chaos.</p>
+      </details>
     </section>
 
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
       <div class="symbols">
         <div><code class="formula">dx/dt = σ·(y − x),   dy/dt = x·(ρ − z) − y,   dz/dt = x·y − β·z</code><p>In words: Lorenz's three rules. dx/dt is how fast x is changing (and the same for y and z); each line gives that rate from the three numbers x, y, z. The Greek letters are fixed settings: σ (sigma) = 10, ρ (rho) = 28, β (beta) = 8/3, the values Lorenz used.</p></div>
-        <div><code class="formula">d(t) ≈ d₀ · e^(λ·t)</code><p>In words: d(t) is the gap between the two paths at time t and d₀ ("d at time zero") the gap at the start. The gap grows by the factor e^(λ·t): e = 2.718… raised to λ times t, so it multiplies by e every 1/λ time units. λ (lambda, about 0.9 here) is the Lyapunov exponent, the slope read off in step 3.</p></div>
-        <div><code class="formula">T = ln(2) / λ ≈ 0.77</code><p>In words: T is the doubling time. ln(2) = 0.693 is the rise in ln(gap) that means "twice as big"; dividing by the rise per time unit, λ, gives how long that takes.</p></div>
+        <div><code class="formula">d(t) ≈ d₀ · 2^(t / T)</code><p>In words: d(t) is the gap between the two paths at time t and d₀ ("d at time zero") the gap at the start. t / T counts how many doubling times T have passed, and the gap has doubled that many times. T is about 0.77 here (step 3).</p></div>
+        <div><code class="formula">d(t) ≈ d₀ · e^(λ·t),   T = ln(2) / λ</code><p>In words: the same growth as scientists write it (see Going further). e = 2.718…, and λ (lambda, about 0.906 here), the Lyapunov exponent, is how fast ln(gap) rises per time unit. ln(2) = 0.693 is the rise that means "twice as big", so dividing it by λ gives the doubling time T.</p></div>
         <div><code class="formula">t_horizon ≈ T · log₂(L / ε)</code><p>In words: t_horizon is how long the forecast stays useful. ε (epsilon) is the error in the start, L the size of the whole system (about 40 here), and log₂(L / ε) counts how many doublings turn ε into L. Multiply by the doubling time T. Measuring ε ten times better adds only log₂(10) ≈ 3.3 doublings.</p></div>
       </div>
     </section>
