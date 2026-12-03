@@ -46,12 +46,24 @@
       <h2>What a Taylor series is</h2>
       <p>A <strong>Taylor series</strong> rebuilds a curve near one point, a, from what the curve is doing at that point: its height, its slope, how fast the slope changes, and so on.</p>
       <ul>
-        <li><strong>The terms:</strong> f(a), then f′(a)·(x − a), then f″(a)/2·(x − a)², then f‴(a)/6·(x − a)³, and so on. Each term is a number times a power of (x − a), the distance from a.</li>
+        <li><strong>The terms:</strong> f(a), the height of the curve at a; then f′(a)·(x − a), where f′(a) (say "f prime of a") is the slope at a; then f″(a)/2·(x − a)², where f″(a) is how fast the slope changes there, the bend; then f‴(a)/6·(x − a)³, with f‴(a) how fast the bend changes; and so on. Each term is a number times a power of (x − a), the distance from a.</li>
         <li><strong>One more match each:</strong> the first term matches the height at a, the second the slope, the third the bend, the fourth how the bend changes.</li>
         <li><strong>The polynomial:</strong> stop after a few terms and you have a polynomial, which needs only adding and multiplying. Near a, it is very close to the curve.</li>
         <li><strong>Where it works:</strong> more terms hug the curve further out. For some curves the series only works within a fixed distance of a, however many terms you take.</li>
       </ul>
-      <p>On this page the first curve is sin x around a = 0: x − x³/6 + x⁵/120 − x⁷/5040. With x = 37° = 0.6458 these four terms give 0.6018150, right to seven decimal places.</p>
+      <p>On this page the first curve is sin x around a = 0: x − x³/6 + x⁵/120 − x⁷/5040 (sin has only odd powers; the even ones are 0). Calculators measure angles in radians, where 180° = π, so 37° = 37 × π ÷ 180 = 0.6458. With x = 0.6458 these four terms give 0.6018150, right to seven decimal places.</p>
+    </section>
+
+    <section id="idea" data-label="The idea" class="block reveal">
+      <h2>The idea on one curve</h2>
+      <p class="lead">The curve is eˣ (e = 2.718… to the power x) around a = 0. There it is 1 high, its slope is 1 and its bend is 1, so the first three terms are 1 + x + x²/2: a parabola. Move x and compare.</p>
+      <figure class="idea-fig"><canvas id="ideaCanvas" width="800" height="440" aria-label="The curve e to the x, the flat line 1, the straight line 1 + x and the parabola 1 + x + x squared over 2, all through the point (0, 1)"></canvas>
+        <figcaption id="ideaCap"></figcaption></figure>
+      <div class="idea-controls">
+        <label>x = <b id="ideaXVal">0.50</b><input id="ideaX" type="range" min="-2" max="2" step="0.05" value="0.5"></label>
+      </div>
+      <p class="formula" id="ideaSum"></p>
+      <p>Near 0 the parabola hugs the curve: at x = 0.5 it is off by only 0.024. Further out it drifts away, and the next terms, x³/6, x⁴/24 and so on, pull it back. Below you can add those terms yourself, for eˣ and five other curves.</p>
     </section>
 
     <section id="play" data-label="Play">

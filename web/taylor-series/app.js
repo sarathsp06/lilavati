@@ -106,6 +106,31 @@ function written(k0 = kind, a0 = a, n0 = n, most = 4) {
   return left ? s + ` ${left === 1 ? '+ 1 more term' : `+ ${left} more terms`}` : s;
 }
 
+// ---------- the idea: eˣ and the parabola 1 + x + x²/2 around 0 ----------
+function drawIdea() {
+  const [g, w, h, z] = fig('ideaCanvas'), xv = +$('ideaX').value, ex = Math.exp(xv), p = 1 + xv + xv * xv / 2;
+  $('ideaXVal').textContent = xv.toFixed(2);
+  const f = frameOf(40 * z, w - 16, 18 * z, h - 30 * z, -2, 2, -1, 7.5);
+  axes(g, f, z);
+  plot(g, f, () => 1, 'rgba(87,83,78,.55)', 2, [6, 5]);
+  plot(g, f, v => 1 + v, BLUE, 2.5);
+  plot(g, f, Math.exp, INK, 3);
+  plot(g, f, v => 1 + v + v * v / 2, PINK, 3.5);
+  // the miss at x: from the parabola up (or down) to the curve
+  g.strokeStyle = RED; g.lineWidth = 3; g.beginPath(); g.moveTo(f.X(xv), f.Y(p)); g.lineTo(f.X(xv), f.Y(ex)); g.stroke();
+  dot(g, f.X(xv), f.Y(ex), 5 * z, INK); dot(g, f.X(xv), f.Y(p), 5 * z, PINK);
+  dot(g, f.X(0), f.Y(1), 6 * z, PINK, '#fff');
+  // the names, on the right where the four lines are well apart: each just below its own line
+  const u = 1.55;
+  tag(g, 'eˣ', f.X(u) - 8 * z, f.Y(Math.exp(u)), INK, 14, z, 'right');
+  tag(g, '1 + x + x²/2', f.X(u) + 10 * z, f.Y(1 + u + u * u / 2) + 28 * z, PINK, 13, z, 'left');
+  tag(g, '1 + x', f.X(u) + 10 * z, f.Y(1 + u) + 22 * z, BLUE, 13, z, 'left');
+  tag(g, '1', f.X(-1.85), f.Y(1) - 8 * z, INK2, 13, z, 'center');
+  $('ideaSum').textContent = `1 + ${fmt(xv, 2)} + ${xv < 0 ? `(${fmt(xv, 2)})` : fmt(xv, 2)}²/2 = 1 ${xv < 0 ? '−' : '+'} ${fmt(Math.abs(xv), 2)} + ${fmt(xv * xv / 2, 4)} = ${fmt(p, 4)}   ·   e^${fmt(xv, 2)} = ${fmt(ex, 4)}   ·   off by ${fmt(Math.abs(ex - p), 4)}`;
+  $('ideaCap').textContent = `Black: the curve eˣ. Grey: the first term, 1. Blue: two terms, 1 + x. Pink: three terms, 1 + x + x²/2. Red: the miss at x = ${fmt(xv, 2)}.`;
+}
+$('ideaX').addEventListener('input', drawIdea);
+
 // ---------- the main picture ----------
 const cv = $('stage'), c = cv.getContext('2d');
 let F = null, hot = null, drag = null;
@@ -409,6 +434,7 @@ readout();
 for (const id in FIGS) FIGS[id](still ? 1e3 : 0);
 requestAnimationFrame(frame);
 new ResizeObserver(() => readout()).observe(cv);
+drawIdea(); new ResizeObserver(drawIdea).observe($('ideaCanvas'));
 
 // Together (together/share.js): the curve and the number of terms are controls; a, x and whether the
 // terms are being added by themselves live here
