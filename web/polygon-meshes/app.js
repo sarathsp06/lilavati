@@ -79,7 +79,7 @@ function arc(g, f, a0, a1, col, lw, dash) {
 let ideaN = 6;
 function idea() {
   const [g, w, h, z] = fig('ideaCv'), n = ideaN, [inner, outer, gap] = Array.from(circle_polygons(n));
-  const cx = w * 0.26, cy = h / 2, r = h * 0.4, R = r / Math.cos(Math.PI / n);
+  const cx = w * 0.26, r = Math.min(h * 0.4, h / 2 - 24 * z), cy = h / 2 - 8 * z, R = r / Math.cos(Math.PI / n);
   // the circle, the polygon inside (corners on it) and the one outside (sides touching it)
   g.fillStyle = 'rgba(13,148,136,.16)'; g.strokeStyle = TEAL; g.lineWidth = 2.5; g.beginPath();
   for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 - Math.PI / n + 2 * Math.PI * i / n, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a); i ? g.lineTo(x, y) : g.moveTo(x, y); }
@@ -92,14 +92,20 @@ function idea() {
   const a0 = -Math.PI / 2 - Math.PI / n, a1 = -Math.PI / 2 + Math.PI / n;
   g.strokeStyle = RED; g.lineWidth = 4; g.beginPath(); g.moveTo(cx + r * Math.cos(a0), cy + r * Math.sin(a0)); g.lineTo(cx + r * Math.cos(a1), cy + r * Math.sin(a1)); g.stroke();
   // magnified: that piece and its stretch of circle
-  const L = w * 0.53, Rr = w - 24, T = 50 * z, B = h - 40 * z, f = chordBox(L, Rr, T, B, 2 * Math.PI / n);
+  const L = w * 0.53, Rr = w - 24, T = 50 * z, B = h - 40 * z, f = chordBox(L, Rr, T + 30 * z, B, 2 * Math.PI / n);
   g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 1; g.strokeRect(L - 10, T - 34 * z, Rr - L + 20, B - T + 50 * z);
   arc(g, f, -f.half * 1.06, f.half * 1.06, INK, 2.5);
   g.strokeStyle = RED; g.lineWidth = 4; g.beginPath(); g.moveTo(f.X(-Math.sin(f.half)), f.Y(Math.cos(f.half))); g.lineTo(f.X(Math.sin(f.half)), f.Y(Math.cos(f.half))); g.stroke();
   for (const s of [-1, 1]) { g.fillStyle = INK; g.beginPath(); g.arc(f.X(s * Math.sin(f.half)), f.Y(Math.cos(f.half)), 5, 0, 7); g.fill(); }
   arrow(g, f.X(0), f.Y(Math.cos(f.half)), f.X(0), f.Y(1) + 2, BLUE, 2, 8);
-  tag(g, `gap = 1 − cos(180°/${n}) = ${fmt(gap)}`, f.X(0) + 10, (f.Y(1) + f.Y(Math.cos(f.half))) / 2 + 5, BLUE, 14, z);
-  text(g, `one piece, magnified${f.k > 1.05 ? `; heights stretched ×${Math.round(f.k)} so the gap shows` : ''}`, L, T - 14 * z, INK2, 12, z, 500);
+  // the gap's label sits above the top of the circle (the empty part of the box), so it crosses no line
+  tag(g, `gap = 1 − cos(180°/${n})`, f.X(0), f.Y(1) - 34 * z, BLUE, 14, z, 'center');
+  tag(g, `= ${fmt(gap)}`, f.X(0), f.Y(1) - 14 * z, BLUE, 14, z, 'center');
+  text(g, 'one piece, magnified', L, T - 14 * z, INK2, 12, z, 500);
+  if (f.k > 1.05) {
+    const long = `heights stretched ×${Math.round(f.k)} so the gap shows`; g.font = `500 ${Math.round(12 * z)}px system-ui`;
+    text(g, g.measureText(long).width < Rr - L ? long : `heights stretched ×${Math.round(f.k)}`, L, T + 4 * z, INK2, 12, z, 500);
+  }
   text(g, `${n} pieces`, cx, cy + r + 26 * z, INK, 15, z, 700, 'center');
   $('ideaNVal').textContent = n;
   $('ideaDouble').textContent = n >= 96 ? 'Start again at 6' : 'Double them';
@@ -170,7 +176,7 @@ function ex1(sec) {
   const P = (p, ox) => { const q = turn(p, -0.55, 0.55); return [ox + q[0] * w * 0.15, h * 0.58 - q[1] * w * 0.15]; };
   const A = [-1, 0, -1], B = [1, 0, -1], C = [1, 0, 1], D = [-1, hgt, 1], D0 = [-1, 0, 1];
   // left: four corners; the flat through A, B, C, and D off it by h
-  const ox = w * 0.26;
+  const ox = w * 0.28;
   g.fillStyle = 'rgba(13,148,136,.10)'; g.beginPath(); [A, B, C, D0].forEach((p, i) => { const [x, y] = P(p, ox); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.fill();
   g.strokeStyle = 'rgba(13,148,136,.5)'; g.setLineDash([5, 4]); g.lineWidth = 1.2; g.stroke(); g.setLineDash([]);
   g.strokeStyle = RED; g.lineWidth = 3; g.beginPath(); [A, B, C, D, A].forEach((p, i) => { const [x, y] = P(p, ox); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
@@ -178,7 +184,7 @@ function ex1(sec) {
   const [dx0, dy0] = P(D0, ox), [dx1, dy1] = P(D, ox);
   g.strokeStyle = BLUE; g.lineWidth = 2; g.beginPath(); g.moveTo(dx0, dy0); g.lineTo(dx1, dy1); g.stroke();
   tag(g, `h = ${fmt(hgt, 2)}`, dx1 + 8, (dy0 + dy1) / 2 + 4, BLUE, 13, z);
-  for (const [p, nm] of [[A, 'A'], [B, 'B'], [C, 'C'], [D, 'D']]) { const [x, y] = P(p, ox); g.fillStyle = INK; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); text(g, nm, x + 7, y - 6, INK, 14, z, 700); }
+  for (const [p, nm] of [[A, 'A'], [B, 'B'], [C, 'C'], [D, 'D']]) { const [x, y] = P(p, ox); g.fillStyle = INK; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); nm === 'D' ? text(g, nm, x - 9, y + 5, INK, 14, z, 700, 'right') : text(g, nm, x + 7, y - 6, INK, 14, z, 700); }
   text(g, 'four corners', ox, 28 * z, INK, 15, z, 700, 'center');
   text(g, Math.abs(hgt) < 0.05 ? 'D is on the flat of A, B, C' : 'not flat: fold along AC or BD?', ox, 50 * z, RED, 13, z, 600, 'center');
   // right: two triangles, each flat, each with its own shade
@@ -189,7 +195,7 @@ function ex1(sec) {
     g.fillStyle = rgb(col, s); g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath();
     tri.forEach((v, i) => { const [x, y] = P(v, ox2); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fill(); g.stroke();
   }
-  for (const [p, nm] of [[A, 'A'], [B, 'B'], [C, 'C'], [D, 'D']]) { const [x, y] = P(p, ox2); text(g, nm, x + 7, y - 6, INK, 14, z, 700); }
+  for (const [p, nm] of [[A, 'A'], [B, 'B'], [C, 'C'], [D, 'D']]) { const [x, y] = P(p, ox2); nm === 'D' ? text(g, nm, x - 9, y + 5, INK, 14, z, 700, 'right') : text(g, nm, x + 7, y - 6, INK, 14, z, 700); }
   text(g, 'two triangles', ox2, 28 * z, INK, 15, z, 700, 'center');
   text(g, 'each one flat, with one shade', ox2, 50 * z, TEAL, 13, z, 600, 'center');
   $('cap1').textContent = `Corner D moves up and down by h. The other three always span one flat plane (shaded); with D off it, the square must bend. Cut along AC, each half is a flat triangle.`;
@@ -204,30 +210,30 @@ function ex2(sec) {
   let n = norm(cross(AB, AC)); if (n[2] < 0) n = n.map(v => -v);
   const cos = dot(n, LIGHT), b = AMBIENT + DIFFUSE * Math.max(0, cos);
   g.fillStyle = rgb([52, 178, 166], b); g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); tri.forEach((p, i) => { const [x, y] = P(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fill(); g.stroke();
-  arrow(g, ...P(A), ...P(B), BLUE, 2.5); arrow(g, ...P(A), ...P(C), BLUE, 2.5);
-  const [bx, by] = P(B), [ccx, ccy] = P(C), [ax, ay] = P(A);
-  text(g, 'AB', (ax + bx) / 2, (ay + by) / 2 + 18 * z, BLUE, 13, z, 700); text(g, 'AC', (ax + ccx) / 2 - 26 * z, (ay + ccy) / 2, BLUE, 13, z, 700);
   const mid = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3, (A[2] + B[2] + C[2]) / 3], [mx, my] = P(mid);
   arrow(g, mx, my, mx + n[0] * S * 1.1, my - n[1] * S * 1.1, INK, 3);
-  text(g, 'n', mx + n[0] * S * 1.1 + 6, my - n[1] * S * 1.1, INK, 15, z, 700);
+  tag(g, 'n', mx + n[0] * S * 1.1 + (n[0] < 0 ? -18 : 8) * z, my - n[1] * S * 1.1 + 5 * z, INK, 15, z);
   arrow(g, mx, my, mx + LIGHT[0] * S * 1.1, my - LIGHT[1] * S * 1.1, ORANGE, 3);
   const lx = mx + LIGHT[0] * S * 1.25, ly = my - LIGHT[1] * S * 1.25;
-  g.fillStyle = '#f59e0b'; g.beginPath(); g.arc(lx, ly, 9, 0, 7); g.fill(); text(g, 'L (to the light)', lx - 12, ly - 14, ORANGE, 13, z, 700);
-  // the sum, written out, and the shade it gives
-  const f2 = v => fmt(v, 2);
-  const narrow = ($('ex2').clientWidth || w) < 500, fs = narrow ? 15 : 13, lh = fs * 1.5 * z;
-  const lines = [[`n = AB × AC, made length 1 = (${f2(n[0])}, ${f2(n[1])}, ${f2(n[2])})`, INK]];
-  const sum = `${f2(n[0])}×(${f2(LIGHT[0])}) + ${f2(n[1])}×${f2(LIGHT[1])} + ${f2(n[2])}×${f2(LIGHT[2])}`;
-  if (narrow) lines.push([`cos θ = n · L`, ORANGE], [`  = ${sum} = ${f2(cos)}`, ORANGE]); else lines.push([`cos θ = n · L = ${sum} = ${f2(cos)}`, ORANGE]);
-  lines.push([`brightness = 0.22 + 0.78 × ${f2(Math.max(0, cos))} = ${f2(b)}`, INK]);
+  // the light's label beside its sun, on the side away from the triangle
+  g.fillStyle = '#f59e0b'; g.beginPath(); g.arc(lx, ly, 9, 0, 7); g.fill(); text(g, 'L: light', lx - 14, ly + 5, ORANGE, 13, z, 700, 'right');
+  // in plain words: how far the triangle has turned from the light, and the shade that gives
+  const f2 = v => fmt(Math.abs(v) < 0.005 ? 0 : v, 2), ang = deg(Math.acos(clamp(cos, -1, 1)));
+  const fs = 14, lh = fs * 1.5 * z;
+  const lines = [[`turned ${Math.round(ang)}° away from facing the light`, ORANGE],
+    [cos > 0 ? `brightness ${f2(b)}: ${b > 0.85 ? 'nearly full light' : b > 0.5 ? 'part lit' : 'dim'}` : 'brightness 0.22: side-on or facing away, only the light from everywhere', INK]];
   lines.forEach(([s2, col], i) => tag(g, s2, 10, (fs + 6) * z + i * lh, col, fs, z));
-  // a brightness scale with the triangle's place on it
-  const gx = w - 46 * z, gt = 90 * z, gb = h - 24 * z, GY = v => gb - (gb - gt) * v;
+  const ds = $('deepSum');   // worked once, for the triangle as it starts, so the numbers hold still while you read
+  if (ds && !ds.textContent) ds.textContent = `n = (${f2(n[0])}, ${f2(n[1])}, ${f2(n[2])}) and L = (${f2(LIGHT[0])}, ${f2(LIGHT[1])}, ${f2(LIGHT[2])}), so n · L = ${f2(n[0])}×(${f2(LIGHT[0])}) + ${f2(n[1])}×${f2(LIGHT[1])} + ${f2(n[2])}×${f2(LIGHT[2])} = ${f2(cos)}, the cosine of ${Math.round(ang)}°, and the brightness is 0.22 + 0.78 × ${f2(Math.max(0, cos))} = ${f2(b)}.`;
+  // a brightness scale, 0 (dark) to 1 (full light), with the triangle's place on it
+  const gx = w - 46 * z, gt = 90 * z, gb = h - 30 * z, GY = v => gb - (gb - gt) * v;
   for (let i = 0; i < 40; i++) { g.fillStyle = rgb([52, 178, 166], i / 40); g.fillRect(gx, GY((i + 1) / 40), 22 * z, (gb - gt) / 40 + 1); }
   g.strokeStyle = INK; g.lineWidth = 1; g.strokeRect(gx, gt, 22 * z, gb - gt);
   g.fillStyle = INK; g.beginPath(); g.moveTo(gx - 3, GY(b)); g.lineTo(gx - 14, GY(b) - 7); g.lineTo(gx - 14, GY(b) + 7); g.fill();
   text(g, f2(b), gx - 16, GY(b) + 5, INK, 13, z, 700, 'right');
-  $('cap2').textContent = `The triangle turns, so its normal n turns with it; the light L stays put. The whole triangle gets the one brightness worked out at the top. The main picture adds a small shiny highlight on top of this.`;
+  text(g, '1 full light', gx + 11 * z, gt - 8 * z, INK2, 12, z, 600, 'center');
+  text(g, '0 dark', gx + 11 * z, gb + 18 * z, INK2, 12, z, 600, 'center');
+  $('cap2').textContent = `The triangle turns, so the way it faces, n, turns with it; the light L stays put. The whole triangle gets the one brightness written at the top, marked on the bar from 0 (dark) to 1 (full light). The main picture adds a small shiny highlight on top of this.`;
 }
 
 // ---------- step 3: from a triangle to pixels ----------
@@ -320,7 +326,7 @@ function ex5(sec) {
   g.strokeStyle = INK; g.setLineDash([5, 4]); g.lineWidth = 2; g.beginPath(); g.moveTo(bx - 10, BY(ex)); g.lineTo(bx + 30 * z, BY(ex)); g.stroke(); g.setLineDash([]);
   text(g, 'true', bx - 12, BY(ex) - 6, INK, 12, z, 600, 'right'); text(g, fmt(ex), bx - 12, BY(ex) + 16 * z, INK, 12, z, 600, 'right');
   text(g, fmt(sum), bx + 36 * z, BY(sum) + 5 * z, INK, 12, z, 700);   // the total on the right, the true area on the left, so both read when they meet
-  if (k < T) tag(g, `triangle ${k + 1} of ${big(T)} (yellow): ½ × |AB × AC| = ${fmt(areas5[cur])}`, 12, 22 * z, '#a16207', 13, z);
+  if (k < T) tag(g, `triangle ${k + 1} of ${big(T)} (yellow): area ${fmt(areas5[cur])}`, 12, 22 * z, '#a16207', 13, z);
   else tag(g, `all ${big(T)} triangles: ${fmt(sum)}, ${pct((ex - sum) / ex * 100)} short of the true ${fmt(ex)}`, 12, 22 * z, INK, 13, z);
   tag(g, `total so far: ${fmt(sum)}`, 12, 44 * z, INK2, 13, z);
   $('cap5').textContent = `Your ${SHAPES[shape].name}${l5 !== level ? ` with ${big(T)} triangles (you have ${big(meshOf(shape, level).m[0])} above; these are big enough to see)` : ` with your ${big(T)} triangles`}. Counted triangles turn coloured; the bar adds up their areas.`;
@@ -357,17 +363,21 @@ function ex6(sec) {
   const len = 36 * z;
   if (!mode) for (let i = 0; i < N / 2; i++) { const a = P(i), b = P(i + 1), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = faceN(i); arrow(g, X(m), Y(m), X(m) + n[0] * len, Y(m) - n[1] * len, INK, 1.8, 7); }
   else for (let i = 0; i <= N / 2; i++) { const p = P(i), n = i === 0 || i === N / 2 ? [p[0], 0] : cornerN(i); arrow(g, X(p), Y(p), X(p) + n[0] * len, Y(p) - n[1] * len, BLUE, 1.8, 7); g.fillStyle = INK; g.beginPath(); g.arc(X(p), Y(p), 3.5, 0, 7); g.fill(); }
-  arrow(g, w - 90 * z, 90 * z, w - 90 * z + L2[0] * 50 * z, 90 * z - L2[1] * 50 * z, ORANGE, 2.5); text(g, 'light', w - 90 * z + L2[0] * 50 * z - 4, 90 * z - L2[1] * 50 * z - 8, ORANGE, 12, z, 700, 'right');
-  // brightness along the outline, left to right
-  const gl = 20, gr = w - 20, gt2 = h - 50 * z, gb2 = h - 12 * z;
+  // the light comes from the upper left: an arrow towards it, beside the outline's left end
+  const lx0 = cx - R - 20 * z, ly0 = cy - 40 * z, lx1 = lx0 + L2[0] * 56 * z, ly1 = ly0 - L2[1] * 56 * z;
+  arrow(g, lx0, ly0, lx1, ly1, ORANGE, 2.5); text(g, 'light', lx1, ly1 - 8 * z, ORANGE, 12, z, 700, 'center');
+  // brightness along the outline, from its left end to its right end
+  const gl = 20, gr = w - 20, gt2 = h - 50 * z, gb2 = h - 18 * z;
   g.strokeStyle = 'rgba(0,0,0,.2)'; g.lineWidth = 1; g.strokeRect(gl, gt2, gr - gl, gb2 - gt2);
   g.strokeStyle = mode ? BLUE : INK; g.lineWidth = 2; g.beginPath();
   plot.sort((a, b) => a[0] - b[0]).forEach(([u, s], i) => { const x = gr - (gr - gl) * u, y = gb2 - (gb2 - gt2) * clamp(s / 1.05); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
-  text(g, 'brightness along the outline', gl + 6, gt2 - 6, INK2, 12, z, 500);
-  tag(g, mode ? 'smooth: each corner\'s normal is the average of its two faces\'; blend them across each face' : 'flat: one normal per face, so the brightness jumps at every corner', 12, 22 * z, mode ? BLUE : INK, 13, z);
+  text(g, 'brightness 0–1', gl + 6, gt2 - 6, INK2, 12, z, 500);
+  text(g, 'position round the outline →', gr - 4, gb2 + 14 * z, INK2, 12, z, 500, 'right');
+  tag(g, mode ? 'smooth: each corner\'s normal is the average of its two pieces\'; blend them along each piece' : 'flat: one normal per piece, so the brightness jumps at every corner', 12, 22 * z, mode ? BLUE : INK, 13, z);
   tag(g, `the outline still has ${N / 2} straight pieces either way`, 12, 44 * z, INK2, 13, z);
   for (const b of document.querySelectorAll('[data-sh]')) b.classList.toggle('on', +b.dataset.sh === mode);
-  $('cap6').textContent = `A slice through the ball's mesh: ${N} pieces round the circle${N !== Math.round(2 * Math.PI / th) ? ` (about ${Math.round(2 * Math.PI / th)} with your ${big(meshOf(0, level).m[0])} triangles; capped so you can see them)` : ''}. The coloured band is the brightness each part of the outline gets.`;
+  const real = Math.round(Math.PI / th);   // straight pieces on half a circle with the reader's triangles
+  $('cap6').textContent = `The top half of a slice through the ball's mesh: ${N / 2} straight pieces${real !== N / 2 ? ` (your ${big(meshOf(0, level).m[0])} triangles give about ${real}; ${real > N / 2 ? 'fewer are drawn' : 'more are drawn'} so you can see them)` : ''}. The coloured band is the brightness each part of the outline gets; the graph under it is the same brightness, from the left end of the outline to the right.`;
 }
 for (const b of document.querySelectorAll('[data-sh]')) b.addEventListener('click', () => { sh6 = +b.dataset.sh; });
 
