@@ -159,8 +159,6 @@ function drawStage(sec = performance.now() / 1000) {
   }
   // the question q, from the middle of the map
   arrow(c, f.X(0), f.Y(0), f.X(qa[0]), f.Y(qa[1]), ACC, 4, z, 13);
-  const qm = [qa[0] * 0.5 - uy * 0.22, qa[1] * 0.5 + ux * 0.22];
-  tag(c, `q of ${q(WORDS[ask])}`, f.X(qm[0]), f.Y(qm[1]), ACC, 15, z, qm[0] < 0 ? 'right' : 'left');
   // the new point
   c.strokeStyle = INK; c.lineWidth = 2 * z; c.setLineDash([5 * z, 5 * z]);
   c.beginPath(); c.moveTo(f.X(me[0]), f.Y(me[1])); c.lineTo(f.X(out[0]), f.Y(out[1])); c.stroke(); c.setLineDash([]);
@@ -183,6 +181,22 @@ function drawStage(sec = performance.now() / 1000) {
     if (k === i || d.x < a.x0 - r || d.x > a.x1 + r || d.y < t - r || d.y > b + r) continue;
     a.dy += d.y - (t + b) / 2 > 0 ? d.y - r - b : d.y + r - t;
   }
+  // the name of q goes beside its arrow, at the first spot along it (middle first, close on either side, then further
+  // out) that is clear of every word's label block and dot and of the new point's label; drawn after the words so
+  // nothing covers it
+  const qs = `q of ${q(WORDS[ask])}`; c.font = `600 ${Math.round(15 * z)}px system-ui`; const qw = c.measureText(qs).width;
+  const nx = f.X(out[0]), ny = f.Y(out[1]), gap = 4 * z;
+  const busy = [...lab.map(a => [a.x0, a.y + a.dy - 27 * z, a.x1, a.y + a.dy + 22 * z]), ...lab.map(a => [a.x - 11 * z, a.y - 11 * z, a.x + 11 * z, a.y + 11 * z]),
+    [nx - 12 * z, ny - 16 * z, nx + 20 * z + c.measureText(`new ${q(WORDS[ask])}`).width, ny + 12 * z]];
+  let qt = null;
+  for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) for (const off of [0.22, 0.45]) for (const sd of [1, -1]) for (const flip of [false, true]) {
+    if (qt) break;
+    const qm = [qa[0] * t - sd * uy * off, qa[1] * t + sd * ux * off], x = f.X(qm[0]), y = f.Y(qm[1]), al = (qm[0] < 0) !== flip ? 'right' : 'left';
+    const bx = [al === 'right' ? x - qw - 3 - gap : x - 3 - gap, y - 15 * z - gap, al === 'right' ? x + 3 + gap : x + qw + 3 + gap, y + 5 * z + gap];
+    if (bx[0] < f.L || bx[2] > f.L + f.W || bx[1] < f.T || bx[3] > f.T + f.H) continue;
+    if (busy.every(b => bx[2] < b[0] || b[2] < bx[0] || bx[3] < b[1] || b[3] < bx[1])) qt = [x, y, al];
+  }
+  if (!qt) { const qm = [qa[0] * 0.5 - uy * 0.22, qa[1] * 0.5 + ux * 0.22]; qt = [f.X(qm[0]), f.Y(qm[1]), qm[0] < 0 ? 'right' : 'left']; }
   for (let j = 0; j < N; j++) {
     const { x, y, right, dy } = lab[j];
     if (j === ask) { c.strokeStyle = ACC; c.lineWidth = 3 * z; c.beginPath(); c.arc(x, y, 17 * z, 0, 7); c.stroke(); }
@@ -192,6 +206,7 @@ function drawStage(sec = performance.now() / 1000) {
   }
   diamond(c, f.X(out[0]), f.Y(out[1]), 11 * z, '#fff', INK, 3 * z);
   tag(c, `new ${q(WORDS[ask])}`, f.X(out[0]) + 14 * z, f.Y(out[1]) + 6 * z, INK, 15, z);
+  tag(c, qs, qt[0], qt[1], ACC, 15, z, qt[2]);
   c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1; c.strokeRect(f.L, f.T, f.W, f.H);
   // the words under the picture, the table and the matrix
   const order = [...w.keys()].filter(j => j !== ask).sort((a, b) => w[b] - w[a]);
