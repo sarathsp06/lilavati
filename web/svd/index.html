@@ -45,7 +45,7 @@
       <h2>What the singular value decomposition is</h2>
       <p>The <strong>singular value decomposition</strong> (SVD) splits any matrix into three simple moves done one after another: a turn, a stretch along the axes, and another turn.</p>
       <ul>
-        <li><strong>The first turn, Vᵀ</strong> ("V transposed"), lines up the two directions the matrix stretches most and least with the axes.</li>
+        <li><strong>The first turn, Vᵀ</strong>, lines up the two directions the matrix stretches most and least with the axes. (V is the turn that takes the axes onto those two directions; Vᵀ, said "V transposed", is the turn that undoes V.)</li>
         <li><strong>The stretch, Σ</strong> (capital sigma), scales each axis by its own number: σ₁ along the first, σ₂ along the second. These are the <strong>singular values</strong>: never negative, biggest first.</li>
         <li><strong>The second turn, U</strong>, swings the stretched result into its final place. (Either turn may include a mirror flip.)</li>
         <li><strong>Written together:</strong> A = U·Σ·Vᵀ, read right to left: first Vᵀ, then Σ, then U. Keeping only the biggest σ gives the best simpler version of the matrix, which is how a photo shrinks to a few numbers.</li>
@@ -76,7 +76,7 @@
         <li><strong>Slide "The three moves" from 0 to 3 slowly.</strong> <span>The circle turns, then stretches along the axes into an ellipse, then turns into place. Three easy moves make any matrix.</span><button class="outline" data-try="0">Show me</button></li>
         <li><strong>Pick "Turn 30°".</strong> <span>σ₁ = σ₂ = 1: a turn doesn't stretch at all, so the circle stays a circle.</span><button class="outline" data-try="1">Show me</button></li>
         <li><strong>Pick "Shear" and tick "keep only the biggest stretch".</strong> <span>The ellipse collapses onto its long axis: the best one-direction version of the shear.</span><button class="outline" data-try="2">Show me</button></li>
-        <li><strong>Pick "Mirror".</strong> <span>The singular values are 1 and 1, but the stretch step flips: the mirror shows up as a stretch by −1 along one axis.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Pick "Mirror".</strong> <span>σ₁ = σ₂ = 1: nothing is stretched. The flip goes into one of the turns (U), so the stretch stays positive: watch the last move flip the circle over.</span><button class="outline" data-try="3">Show me</button></li>
       </ol>
     </section>
 
@@ -91,35 +91,33 @@
 
       <div class="step reveal">
         <div><h3><span class="num">2</span>Two arrows at right angles stay at right angles</h3><p>On the circle there are two arrows at right angles, v₁ and v₂, that land exactly on the ellipse's axes: A v₁ = σ₁·u₁ and A v₂ = σ₂·u₂ (σ₁ times the arrow u₁), where u₁ and u₂ are also at right angles.</p><p>Eigenvectors only exist for some matrices and need not be at right angles. These singular vectors always exist, for any matrix, even a non-square one.</p></div>
-        <figure><canvas id="ex2" width="640" height="420"></canvas><figcaption id="cap2">v₁ and v₂ on the circle, and where they land.</figcaption></figure>
+        <figure><canvas id="ex2" width="640" height="420"></canvas><figcaption id="cap2">v₁ and v₂ on the circle (light), and where your matrix sends them (dark): onto the ellipse's longest and shortest radius. u₁ and u₂ are the directions of those radii, and σ₁, σ₂ their lengths.</figcaption></figure>
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">3</span>Three simple moves: turn, stretch, turn</h3><p>So A = U Σ Vᵀ. First Vᵀ turns v₁ and v₂ onto the axes. Then Σ stretches along the axes by σ₁ and σ₂. Then U turns the axes onto u₁ and u₂. (If the matrix mirrors, one stretch also flips.)</p></div>
-        <figure><canvas id="ex3" width="640" height="420"></canvas><figcaption id="cap3">Your matrix as three moves: start, after Vᵀ, after Σ, after U.</figcaption></figure>
+        <div><h3><span class="num">3</span>Three simple moves: turn, stretch, turn</h3><p>So A = U Σ Vᵀ. First Vᵀ turns v₁ and v₂ onto the axes. Then Σ stretches along the axes by σ₁ and σ₂. Then U turns the axes onto u₁ and u₂. (If the matrix mirrors, U also flips one axis over; the stretches stay positive.)</p><p>Every matrix, however messy, is these three easy moves one after another.</p></div>
+        <figure><canvas id="ex3" width="640" height="480"></canvas><figcaption id="cap3">Your matrix as three moves, played in order: turn (Vᵀ), stretch (Σ), turn (U). The bars show which move is happening.</figcaption></figure>
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">4</span>Keep the big stretches, drop the small ones</h3><p>A picture is a grid of numbers, a matrix. Its SVD writes it as a sum of simple layers, each one column times one row, ordered by size σ. Keeping only the first few layers gives the best possible approximation with that few numbers (the Eckart–Young theorem).</p><p>A 48×48 picture has 2,304 numbers; 5 layers need only 485. Modern AI uses the same idea: LoRA fine-tunes giant language models by learning only small low-rank changes to their weight matrices.</p></div>
-        <figure><canvas id="ex4" width="640" height="360"></canvas><figcaption id="cap4">A 48×48 picture rebuilt from 1, 2, 5, 10 and all 48 layers.</figcaption></figure>
+        <div><h3><span class="num">4</span>Keep the big stretches, drop the small ones</h3><p>A picture is a grid of numbers, a matrix. Its SVD writes it as a sum of simple layers, ordered by size σ. Each layer is one column of numbers times one row, like a times table, so it is very cheap to store. Keeping only the first few layers gives the best picture you can make from that many numbers. A version made of k layers is said to have <em>rank</em> k: low rank means few layers.</p><p>A 48×48 picture has 2,304 numbers; 5 layers need only 485. Modern AI uses the same idea: LoRA, a popular way to adjust a big language model, learns each change to a weight table as a few layers like these instead of the whole table.</p></div>
+        <figure><canvas id="ex4" width="640" height="420"></canvas><figcaption id="cap4">The picture rebuilt from 1, 2, 5, 10 and all 48 layers. Each layer is a column of 48 numbers, a row of 48 and its size σ: 48 + 48 + 1 = 97 numbers, so 5 layers cost 485. The bars show the sizes σ: they fall fast, so the first few layers (dark) carry most of the picture.</figcaption></figure>
       </div>
 
       <div class="step reveal">
-        <div><h3><span class="num">5</span>PCA: the main directions of data</h3><p>Take a cloud of data points. The SVD of the centred data, or equally the eigenvectors of its covariance matrix, gives the directions it varies most: the principal components. Projecting onto the first one keeps the most information in a single number.</p><p>Here the cloud is a round blob moved by your matrix, so PCA should find your matrix's u₁ and u₂, and it does.</p></div>
+        <div><h3><span class="num">5</span>PCA: the main directions of data</h3><p>Take a cloud of data points and centre it: move it so its average point sits at the origin. The SVD of that centred cloud (as a table with one row per point) gives the directions it spreads out most, called the <em>principal components</em>; this is principal component analysis, PCA. Squeezing each point onto the first direction keeps the most information in a single number.</p><p>Here the cloud is a round blob moved by your matrix, so PCA should find your matrix's u₁ and u₂, and it does.</p></div>
         <figure><canvas id="ex5" width="640" height="420"></canvas><figcaption id="cap5">A data cloud made by your matrix, with its principal components and the 1D version (projections onto the first).</figcaption></figure>
       </div>
     </section>
 
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
-      <p class="lead">Reading the symbols: <strong>A</strong> is any matrix. <strong>U</strong> and <strong>V</strong> are turns, <strong>Σ</strong> (capital sigma, here a matrix, not a sum) is the stretch, and <strong>Vᵀ</strong> is V run backwards. <strong>σ₁, σ₂, …</strong> ("sigma sub 1") are the stretch factors, biggest first. <strong>uᵢ</strong> and <strong>vᵢ</strong> are the i-th arrows of U and V, and <strong>σ₁·u₁·v₁ᵀ</strong> is one layer: a number times an outer product of two arrows.</p>
+      <p class="lead">Reading the symbols: <strong>A</strong> is any matrix. <strong>U</strong> and <strong>V</strong> are turns, <strong>Σ</strong> (capital sigma, here a matrix, not a sum) is the stretch, and <strong>Vᵀ</strong> is the turn that undoes V. <strong>σ₁, σ₂, …</strong> ("sigma one") are the stretch factors, biggest first. <strong>vᵢ</strong> are the arrows on the circle and <strong>uᵢ</strong> the directions they land in, and <strong>σ₁·u₁·v₁ᵀ</strong> is one layer: a size times a column times a row.</p>
       <div class="symbols">
         <div><code class="formula">A = U Σ Vᵀ</code><p>In words: turn, stretch, turn: works for every matrix, any shape.</p></div>
         <div><code class="formula">σ₁ ≥ σ₂ ≥ … ≥ 0</code><p>In words: the stretches, biggest first; never negative.</p></div>
-        <div><code class="formula">A vᵢ = σᵢ uᵢ</code><p>In words: each right singular vector lands on a left one, stretched by σᵢ.</p></div>
-        <div><code class="formula">Aₖ = σ₁·u₁·v₁ᵀ + … + σₖ·uₖ·vₖᵀ</code><p>In words: the best approximation using k layers; the error is the dropped σ²s.</p></div>
-        <div><code class="formula">σᵢ² = eigenvalues of AᵀA</code><p>In words: how to compute them: the SVD is eigenvectors of AᵀA and AAᵀ.</p></div>
-        <div><code class="formula">A⁺ = V Σ⁺ Uᵀ</code><p>In words: the Moore-Penrose pseudoinverse: flip each non-zero σ to 1/σ. It gives the best possible "undo", even for squashing matrices.</p></div>
+        <div><code class="formula">A vᵢ = σᵢ uᵢ</code><p>In words: each arrow vᵢ on the circle lands on the direction uᵢ, stretched by σᵢ.</p></div>
+        <div><code class="formula">Aₖ = σ₁·u₁·v₁ᵀ + … + σₖ·uₖ·vₖᵀ</code><p>In words: the best version of A built from k layers; what it misses is set by the σs left out.</p></div>
       </div>
     </section>
 
@@ -128,9 +126,9 @@
       <ul class="uses">
         <li><strong>Compressing data.</strong> Keeping only the biggest singular values shrinks pictures, sensor data and text tables with little loss.</li>
         <li><strong>Recommendations.</strong> A table of users × films is approximated by a low-rank product: a few hidden "tastes" per user and per film.</li>
-        <li><strong>Fine-tuning AI models.</strong> LoRA adapts a huge language model by learning low-rank updates to its weight matrices, a tiny fraction of the parameters.</li>
+        <li><strong>Fine-tuning AI models.</strong> LoRA adapts a huge language model by learning each change to its weight tables as a few layers, a tiny fraction of the numbers.</li>
         <li><strong>Search.</strong> Latent semantic analysis (1990) used the SVD of a word-by-document table to find documents about the same topic with different words.</li>
-        <li><strong>Fitting data.</strong> Least-squares fitting, finding the best line through noisy points, is solved reliably with the pseudoinverse built from the SVD.</li>
+        <li><strong>Fitting data.</strong> <a href="../least-squares/">Least-squares fitting</a>, finding the best line through noisy points, is solved reliably with the SVD.</li>
       </ul>
     </section>
 
@@ -141,7 +139,7 @@
         <article><h4>Best low-rank picture, 1936</h4><p>Carl Eckart and Gale Young proved in 1936 that cutting the SVD after k terms gives the best possible rank-k approximation.</p></article>
         <article><h4>PCA, 1901</h4><p>Karl Pearson described principal component analysis in 1901, as finding the line that best fits a cloud of points.</p></article>
         <article><h4>A million-dollar prize</h4><p>Netflix offered $1,000,000 for a 10% better film recommender. Low-rank matrix factorisation, close to the SVD, was at the heart of the winning BellKor's Pragmatic Chaos team in 2009.</p></article>
-        <article><h4>10,000 times fewer</h4><p>The 2021 LoRA paper reported fine-tuning GPT-3 while training about 10,000 times fewer parameters, by learning low-rank matrix updates.</p></article>
+        <article><h4>10,000 times fewer</h4><p>The 2021 LoRA paper reported fine-tuning GPT-3 while training about 10,000 times fewer numbers, by learning its changes as a few layers each.</p></article>
       </div>
     </section>
 
@@ -149,7 +147,7 @@
       <h2>Common mix-ups</h2>
       <ul class="mixups">
         <li><strong>Not:</strong> "The SVD only works for square matrices." <strong>But:</strong> it works for every matrix, of any shape.</li>
-        <li><strong>Not:</strong> "Singular values can be negative." <strong>But:</strong> they never are; a mirror is put in one of the turns (or, as here, shown as a flipped stretch).</li>
+        <li><strong>Not:</strong> "Singular values can be negative." <strong>But:</strong> they never are; a mirror is put in one of the turns (here, U).</li>
         <li><strong>Not:</strong> "Singular values are the same as eigenvalues." <strong>But:</strong> only for symmetric matrices with no negative eigenvalues. A turn has singular values 1 and 1 but no real eigenvalues.</li>
       </ul>
     </section>
