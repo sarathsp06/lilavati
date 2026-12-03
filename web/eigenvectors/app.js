@@ -47,9 +47,18 @@ function draw(s) {
   trail.forEach((t, k) => P.arrow(t[0], t[1], `rgba(245,158,11,${0.12 + 0.05 * k})`, { width: 2, head: 8 }));
   P.through(v[0], v[1], 'rgba(0,0,0,.18)', 1.5, [4, 6]);
   basis(P, m);
-  P.arrow(v[0], v[1], 'rgba(245,158,11,.5)', { width: 3, label: 'v' }).dot(v[0], v[1], 7, 'rgba(245,158,11,.7)');
-  P.arrow(Av[0], Av[1], COL.v, { width: 4, label: 'Av' });
   const turn = angleBetween(v, Av), on = Math.min(Math.abs(turn), Math.PI - Math.abs(turn)) < 0.02 && Math.hypot(...Av) > 1e-6;
+  P.arrow(v[0], v[1], 'rgba(245,158,11,.5)', { width: 3, label: on ? '' : 'v' }).dot(v[0], v[1], 7, 'rgba(245,158,11,.7)');
+  P.arrow(Av[0], Av[1], COL.v, { width: 4, label: 'Av' });
+  // on its own line Av lies over v, so v's name goes beside the line, on whichever side is further from î and ĵ
+  if (on) {
+    const [nx, ny] = offLine(...v), n = Math.hypot(nx, ny) || 1, gap = 28 * P.zoom, [tx, ty] = P.P(...v), o = P.P(0, 0);
+    const seg = (px, py, [x, y]) => { x -= o[0]; y -= o[1]; px -= o[0]; py -= o[1]; const q = Math.max(0, Math.min(1, (px * x + py * y) / (x * x + y * y || 1))); return Math.hypot(px - q * x, py - q * y); };
+    // in pixels: how far the label's middle would be from the î and ĵ arrows on each side
+    const room = sd => { const px = tx + sd * gap * nx / n, py = ty - sd * gap * ny / n; return Math.min(seg(px, py, P.P(...apply(m, 1, 0))), seg(px, py, P.P(...apply(m, 0, 1)))); };
+    const sd = room(1) >= room(-1) ? 1 : -1;
+    side(P, 'v', v[0], v[1], sd * nx, sd * ny, 'rgba(217,119,6,.75)', 22, 16);
+  }
   const ratio = Math.hypot(...Av) / (Math.hypot(...v) || 1) * (Math.abs(turn) > Math.PI / 2 ? -1 : 1);
   $('say').innerHTML = eigenText(e) + ' ' + (on ? `<b style="color:#7e22ce">v is on its own line: Av = ${fmt(ratio)} × v.</b>` : `v gets turned by ${Math.round(Math.abs(turn) * 180 / Math.PI)}°.`);
   $('againSay').textContent = trail.length ? `Applied ${trail.length} time${trail.length > 1 ? 's' : ''}. ${e.length === 6 ? `Angle to the λ₁ line: ${Math.round(Math.abs(Math.asin(Math.max(-1, Math.min(1, (v[0] * e[3] - v[1] * e[2]) / Math.hypot(...v))))) * 180 / Math.PI)}°.` : 'With no real eigenvectors it just keeps turning.'}` : 'Each press replaces v by Av, scaled back to length 1.5 so it stays on screen.';
