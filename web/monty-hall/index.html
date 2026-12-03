@@ -50,7 +50,7 @@
         <li><strong>The game:</strong> three closed doors, a car behind one and a goat behind each of the other two. You pick a door.</li>
         <li><strong>The host's rule:</strong> the host (Monty Hall, of the American TV show <em>Let's Make a Deal</em>) knows where the car is. He always opens one of the two doors you didn't pick, always one with a goat, and offers you the last closed door.</li>
         <li><strong>The answer:</strong> switching wins 2 games in 3, staying only 1 in 3. Two closed doors look like 50/50, but they aren't.</li>
-        <li><strong>The lesson:</strong> what a clue tells you depends on how it was chosen. The host is not opening a door at random; he must avoid the car, and that is information. Updating chances like this is Bayes' rule.</li>
+        <li><strong>The lesson:</strong> what a clue tells you depends on how it was chosen. The host is not opening a door at random; he must avoid the car, and that is information. Changing your chances when a clue arrives, by how likely that clue was, is called Bayes' rule; the <a href="../bayes-theorem/">Bayes' theorem</a> page shows it with a medical test.</li>
       </ul>
       <p>Below you play the game itself: pick a door, watch the host, stay or switch, then let thousands of games run and watch the 1 in 3 and 2 in 3 appear. The steps then work both numbers out by drawing every possible game.</p>
     </section>
@@ -105,7 +105,7 @@
 
     <section id="steps" data-label="Step by step" class="block">
       <h2>From your first pick to two in three, step by step</h2>
-      <p class="lead">These pictures use the number of doors and the game above: your pick and the door the host left shut.</p>
+      <p class="lead">These pictures use the number of doors above and the last game you played by hand: your pick and the door the host left shut. Until you play one, they use door 1 picked and door 2 left shut. Auto-played games don't change them.</p>
 
       <div class="step reveal">
         <div><h3><span class="num">1</span>Your first pick is right one time in n</h3>
@@ -118,13 +118,13 @@
         <div><h3><span class="num">2</span>The host's hands are tied, except in one world</h3>
           <p>The host must open every other door except one, and never the car. In a world where the car is behind another door, he has no choice at all: he must leave that door shut.</p>
           <p>Only in the world where your first pick is right can he choose which goat door to leave shut, and he picks among them at random. Watch each world: one row keeps changing its mind, the others always end the same way.</p></div>
-        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2">Each row is one world. The host opens the grey doors; the outlined door is the one he leaves shut.</figcaption></figure>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2">Each row is one world. Solid blue: your pick. Dashed orange: the door he leaves shut. Open doors show their goat.</figcaption></figure>
       </div>
 
       <div class="step reveal">
         <div><h3><span class="num">3</span>Cross out the worlds that don't match what you saw</h3>
           <p>Draw every world as a piece of a square with area equal to its chance. Your door's column (1/n wide) is cut into n − 1 slices, one for each door the host might leave shut. Every other column is one block: there the host's move is forced.</p>
-          <p>You saw him leave one particular door shut. Cross out every piece where he would have done something else. Two pieces survive: a thin slice where you were right (stay wins) and a whole column where the car is behind the door he kept (switch wins). Blow them back up to fill the square: 1 part to n − 1, so 1/3 against 2/3 with three doors.</p></div>
+          <p>You saw him leave one particular door shut. Cross out every piece where he would have done something else. Two pieces survive: a thin slice where you were right (stay wins) and a whole column where the car is behind the door he kept (switch wins). Only these two pieces are still possible, so share 100% between them in proportion to their size: with three doors, 1/6 against 1/3 becomes 1/3 against 2/3. With n doors it is 1 part to n − 1.</p></div>
         <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
       </div>
 
