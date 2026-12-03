@@ -122,11 +122,22 @@ function drawSpace() {
   }
   // legend, top left
   sc.font = '15px system-ui'; const fs = parseFloat(sc.font), lh = fs * 1.6, r = fs * 0.4;   // fig.js may have raised the size on a phone
+  // a backing box in the picture's own dark colour, so the trails never run through the legend
+  // each line: [words, font, how far in it starts]
+  const back = lines => {
+    let wd = 0; for (const [str, f, ind] of lines) { sc.font = f; wd = Math.max(wd, ind + sc.measureText(str).width); }
+    sc.fillStyle = 'rgba(11,16,32,.9)'; sc.fillRect(10, 8, wd + 20, lines.length * lh + 6);
+  };
   if (!forecast) {
+    const hid = gap() < 0.3;
+    back([['start A', '15px system-ui', 18 + 2 * r], [`start B, ${small(eps())} away`, '15px system-ui', 18 + 2 * r], ...(hid ? [['B is hidden under A until they split', '14px system-ui', 10]] : [])]);
     dot(sc, 20 + r, 14 + lh / 2, r, COL.a); text(sc, 'start A', 28 + 2 * r, 14 + lh / 2 + fs * 0.35, '#e2e8f0', '15px system-ui');
     dot(sc, 20 + r, 14 + 1.5 * lh, r, COL.b); text(sc, `start B, ${small(eps())} away`, 28 + 2 * r, 14 + 1.5 * lh + fs * 0.35, '#e2e8f0', '15px system-ui');
-    if (gap() < 0.3) text(sc, 'B is hidden under A until they split', 20, 14 + 2.5 * lh + fs * 0.35, '#94a3b8', '14px system-ui');
-  } else text(sc, `twenty starts within ${small(eps())} of each other`, 20, 14 + lh / 2 + fs * 0.35, '#e2e8f0', '15px system-ui');
+    if (hid) text(sc, 'B is hidden under A until they split', 20, 14 + 2.5 * lh + fs * 0.35, '#94a3b8', '14px system-ui');
+  } else {
+    back([[`twenty starts within ${small(eps())} of each other`, '15px system-ui', 10]]);
+    text(sc, `twenty starts within ${small(eps())} of each other`, 20, 14 + lh / 2 + fs * 0.35, '#e2e8f0', '15px system-ui');
+  }
   const t = flock.time(), g = gap();
   $('say').innerHTML = forecast
     ? `t = <b>${t.toFixed(1)}</b> · the twenty are spread over <b>${g < 0.01 ? small(g) : g.toFixed(2)}</b>, ${Math.round(g / eps()).toLocaleString('en')} times their start`
