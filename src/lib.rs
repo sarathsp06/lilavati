@@ -17,6 +17,7 @@
 //! - `descent`: gradients and gradient descent: steepest uphill, steps downhill, learning rates, fitting a line.
 //! - `attention`: attention in transformers: dot-product scores, softmax weights, weighted averages, Q·Kᵀ.
 //! - `bayes`: Bayes' theorem: how a positive test changes the chance of being ill, counted in people.
+//! - `galton`: the bell curve: Galton boards, Pascal's triangle, adding random nudges (the central limit theorem).
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
 pub mod fourier;
 pub mod motion;
@@ -40,3 +41,4 @@ pub mod lstsq;
 pub mod descent;
 pub mod attention;
 pub mod bayes;
+pub mod galton;

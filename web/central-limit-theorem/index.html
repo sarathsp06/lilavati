@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The bell curve · Why so many things in nature make the same shape · Lilavati</title>
+  <meta name="description" content="Drop balls through a board of pegs and they pile up into a bell. Add up any small random nudges and you get the same curve: the central limit theorem, built on screen.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/central-limit-theorem/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="The bell curve · Why so many things in nature make the same shape">
+  <meta property="og:description" content="Drop balls through a board of pegs and they pile up into a bell. Add up any small random nudges and you get the same curve: the central limit theorem, built on screen.">
+  <meta property="og:url" content="https://lilavati.pages.dev/central-limit-theorem/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/central-limit-theorem.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The bell curve: Why so many things in nature make the same shape">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The bell curve · Why so many things in nature make the same shape">
+  <meta name="twitter:description" content="Drop balls through a board of pegs and they pile up into a bell. Add up any small random nudges and you get the same curve: the central limit theorem, built on screen.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/central-limit-theorem.png">
+  <meta name="twitter:image:alt" content="The bell curve: Why so many things in nature make the same shape">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="central-limit-theorem">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>The bell curve</h1>
+      <p class="hook">Why so many things in nature make the same shape</p>
+      <p class="idea">Add up lots of small random nudges, of any kind at all, and the totals pile up into a bell.</p>
+      <p>Below, balls drop through a board of pegs. Each peg knocks a ball left or right at random, yet thousands of balls always build the same smooth hill. Change the number of rows and how the pegs lean, and see why the bell turns up in heights, measurement errors and polls.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What the central limit theorem is</h2>
+      <p>The <strong>central limit theorem</strong> says: when you add up many small random amounts that don't depend on each other, the total almost always lands on a bell-shaped curve, whatever each amount looks like on its own.</p>
+      <ul>
+        <li><strong>The nudges:</strong> small random amounts, all added together. Here, each peg adds 1 if the ball goes right and 0 if it goes left.</li>
+        <li><strong>The total:</strong> where a ball ends up is the sum of its nudges: the number of times it went right.</li>
+        <li><strong>The bell:</strong> do it again and again and the totals pile up into a hill, high in the middle and thin at the edges. Its exact shape is called the <em>bell curve</em> or <em>normal curve</em>.</li>
+        <li><strong>Why it matters:</strong> a person's height, an error in a measurement, a poll result are each the sum of many small effects, so they all follow the same curve.</li>
+      </ul>
+      <p>You need nothing more than adding and counting; the <a href="../monty-hall/">Monty Hall</a> and <a href="../bayes-theorem/">Bayes</a> pages are good warm-ups for counting chances.</p>
+    </section>
+
+    <section id="idea" data-label="The idea" class="block reveal">
+      <h2>The idea with dice</h2>
+      <p class="lead">One die is flat: every number from 1 to 6 comes up equally often. Roll two and add them: write down every way the two dice can land, and sort the ways by their total. Then try three and four dice.</p>
+      <figure class="idea-fig"><canvas id="ideaCanvas" width="900" height="420" aria-label="Every way some dice can land, as small squares that move into columns by their total; the columns form a hill"></canvas>
+        <figcaption id="ideaCap"></figcaption></figure>
+      <div class="idea-controls">
+        <label>Dice added up <b id="ndVal">2</b> <input id="nd" type="range" min="1" max="4" step="1" value="2"></label>
+      </div>
+      <p>Middle totals can be made in many ways and the extremes in only one, so the middle wins. With more dice the columns round off into a bell. The board below does the same with coin-flip nudges, one per peg.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="600" aria-label="A Galton board: balls fall through rows of pegs, bouncing left or right, and pile up in bins at the bottom into a bell shape"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label class="sl"><span>Rows of pegs <b id="rVal">12</b></span><input id="rows" type="range" min="1" max="16" step="1" value="12" aria-label="Rows of pegs"></label>
+              <label class="sl"><span>Bounces right <b id="lVal">50 %</b></span><input id="lean" type="range" min="10" max="90" step="5" value="50" aria-label="Chance a ball bounces right at each peg"></label>
+              <label class="chk"><input id="bell" type="checkbox" checked> Bell curve</label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>The pile</h4>
+          <table class="tally"><tbody>
+            <tr><td><span class="dot ball"></span>Balls in the bins</td><td id="nBalls"></td></tr>
+            <tr><td>Average bin</td><td id="avg"></td></tr>
+            <tr><td class="sub">worked out</td><td id="avgX"></td></tr>
+            <tr><td>Spread</td><td id="sd"></td></tr>
+            <tr><td class="sub">worked out</td><td id="sdX"></td></tr>
+            <tr><td>Within one spread of the average</td><td id="in1"></td></tr>
+          </tbody></table>
+          <p class="hint-s">A ball's bin is the number of times it bounced right, from 0 on the left to the number of rows on the right. <span class="curve-key"></span> The orange line is the bell curve with the same average and spread.</p>
+          <div class="btns"><button id="burst" class="outline">Drop 1000 at once</button><button id="empty" class="outline secondary">Empty the bins</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Drop 1000 balls at once.</strong> <span>Every ball's path is random, yet the pile comes out the same hill every time, hugging the orange bell curve.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Use just 2 rows.</strong> <span>The bins fill about 1 : 2 : 1, because there are two ways to the middle (right then left, or left then right) and one way to each edge. No bell yet: that needs many nudges.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Lean the pegs: bounce right only 20 % of the time.</strong> <span>With 16 rows the pile moves to bin 16 × 20 % = 3.2 and leans a little, but it still hugs a bell. Now try 3 rows with the same lean: no bell at all.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Look at 4 rows, then slide to 16.</strong> <span>Four times the rows, but the spread in the panel only goes from 1 to 2: it grows like the square root of the rows (step 4).</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Count the balls within one spread of the average.</strong> <span>With many balls it comes out close to two-thirds, whatever the rows or the lean (exactly 68 % for a perfect bell curve).</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>How random bounces build a bell, step by step</h2>
+      <p class="lead">These pictures use the board you set up above: its number of rows and how often a ball bounces right.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>A ball's bin is how many times it went right</h3>
+          <p>Follow one ball. At every peg it goes left or right, like a coin toss. Write down the bounces: R for right, L for left. Each R moves it half a gap to the right, each L half a gap to the left.</p>
+          <p>Only the number of R's matters for where it lands, not their order: R L R and R R L end in the same bin. So the bin number is the sum of the nudges, 1 for every right and 0 for every left.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Count the paths to each bin</h3>
+          <p>How many different paths lead to each spot? A spot can be reached from the spot up-left or the spot up-right, so its number is the two numbers above it added together. The edges can only be reached one way: all lefts, or all rights.</p>
+          <p>These numbers make Pascal's triangle. The bottom row says how many paths end in each bin, and the middle ones have far more than the edges.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Paths × the chance of one path = the pile</h3>
+          <p>Every single path is one particular list of R's and L's. With 50–50 pegs all paths are equally likely, so the share of balls in a bin is its number of paths divided by all the paths. If the pegs lean, a path with k rights has chance (chance right)<sup>k</sup> × (chance left)<sup>rows − k</sup>: multiply its number of paths by that.</p>
+          <p>The outlined bars are that sum worked out. The filled bars are your balls from above: the more you drop, the closer they come.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>More rows: wider, but only like a square root</h3>
+          <p>Each row adds one more nudge, so the pile gets wider. But nudges partly cancel (a right, then a left), so it widens slowly. Measure the width by the <em>spread</em>, the typical distance of a ball from the average; two-thirds of the balls land within one spread of it.</p>
+          <p>Squared spreads add up: every row adds chance right × chance left (¼ for 50–50 pegs). So 4 rows give a spread of √1 = 1 bin, 16 rows √4 = 2, 64 rows √16 = 4. Four times the rows, twice the spread.</p></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>Any nudge you like ends in the same bell</h3>
+          <p>Pegs are not special. Take any random nudge: a die, or a lopsided one that is usually 0 and sometimes 1, 2, 3 or 4. Adding one more nudge to a pile means making a copy of the pile for each value the nudge can take, shifted by that value and shrunk by its chance, and adding the copies up.</p>
+          <p>Watch it happen nudge after nudge: whatever the shape you start with, the copies blur it into a bell. That is the central limit theorem.</p>
+          <label class="pick">Nudge <select id="nudge"><option value="die" selected>a die: 1 to 6</option><option value="coin">a coin: 0 or 1</option><option value="lop">lopsided: usually 0, sometimes 1 to 4</option></select></label></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <details class="deeper"><summary>Going further: the formula for the bell curve</summary>
+        <p>The orange curve has a formula. If the average is μ (the Greek letter mu) and the spread is σ (sigma), its height above a point x is</p>
+        <p><code class="formula">height = e<sup>−(x − μ)² ÷ (2·σ²)</sup> ÷ (σ · √(2π))</code></p>
+        <p>In words: (x − μ) ÷ σ is how many spreads x is from the average; square it, halve it, and take e (about 2.718) to minus that power. One spread away the height has dropped to 61 % of the peak, two spreads away to 14 %, three spreads away to about 1 %. The division by σ · √(2π) (π is 3.14159…) makes the area under the curve exactly 1, so it can be laid over a pile of any size. Abraham de Moivre found this curve in 1733 as the shape of many coin tosses, which is the board on this page.</p>
+        <figure><canvas id="ex6" width="640" height="360"></canvas><figcaption id="cap6"></figcaption></figure>
+      </details>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>n</strong> is the number of rows, <strong>k</strong> a bin (the number of rights), <strong>p</strong> the chance of bouncing right at one peg, so 1 − p is the chance of going left. <strong>n!</strong>, "n factorial", is 1 × 2 × 3 × … × n. The numbers below are yours from above.</p>
+      <div class="symbols">
+        <div><code class="formula">paths to bin k = n! ÷ (k! · (n − k)!)</code><p>In words: the number in Pascal's triangle (step 2), also written "n choose k": the ways to pick which k of the n pegs send the ball right.</p></div>
+        <div><code class="formula" id="f2">share in bin k = paths to k × p<sup>k</sup> × (1 − p)<sup>n − k</sup></code><p>In words: the number of paths times the chance of any one of them (step 3).</p></div>
+        <div><code class="formula" id="f3"></code><p>In words: the average bin is the rows times the chance right; the spread σ is the square root of rows × chance right × chance left (step 4).</p></div>
+        <div><code class="formula">sum of n nudges ≈ bell curve with average n·μ and spread √n · σ</code><p>In words: the central limit theorem. Add n independent nudges that each have average μ and spread σ, and the total follows the bell curve more and more closely as n grows (step 5).</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Heights.</strong> Your height is the sum of the small pushes of thousands of genes, plus food and health. Plot the heights of many adults of the same sex and you get a bell.</li>
+        <li><strong>Measurement errors.</strong> A reading on a scale or a telescope is off by many tiny effects added together: a draught, a shaky hand, heat. That is why errors follow the bell curve, and why scientists quote results as "± one spread".</li>
+        <li><strong>Polls.</strong> Ask 1000 random people and each answer is a nudge. The share who say yes lands on a bell around the true share with a spread of about 1.6 percentage points, which is where "± 3 %" comes from (about two spreads).</li>
+        <li><strong>Factories.</strong> The weight of a bag of crisps or the width of a bolt varies by many small causes. Quality checks flag anything more than three spreads from the average, which should happen to only 3 in 1000.</li>
+        <li><strong>Noise in electronics and photos.</strong> The hiss in a speaker and the grain in a dark photo are the sum of countless electrons jiggling, so their sizes follow the bell curve.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Coin tosses, 1733</h4><p>Abraham de Moivre found the bell curve in 1733 as the shape of the number of heads in many tosses of a fair coin. The work was largely forgotten until Pierre-Simon Laplace extended it in his 1812 book on probability.</p></article>
+        <article><h4>A lecture with beans</h4><p>Francis Galton showed his board of pegs at the Royal Institution in London on 27 February 1874. It is also called the quincunx or the bean machine.</p></article>
+        <article><h4>"The supreme law of Unreason"</h4><p>In his 1889 book <em>Natural Inheritance</em>, Galton wrote that he knew of "scarcely anything so apt to impress the imagination" as this "wonderful form of cosmic order", and called it "the supreme law of Unreason".</p></article>
+        <article><h4>Named in 1920</h4><p>The name comes from George Pólya, who called it the <em>zentraler Grenzwertsatz</em> in a 1920 paper: "central" because of how important it is to probability.</p></article>
+        <article><h4>800 guesses at an ox</h4><p>At a fair in Plymouth in 1906 about 800 people guessed the weight of an ox. Galton found that the middle guess, 1207 pounds, was within 1 % of the true 1198 pounds: many independent errors partly cancel, just as the bounces on the board do.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "Everything follows the bell curve." <strong>But:</strong> only totals of many small, independent nudges do. Incomes, city sizes and earthquakes are dominated by a few huge cases and have long tails instead.</li>
+        <li><strong>Not:</strong> "A ball that went left a lot is due to go right." <strong>But:</strong> each peg is a fresh coin toss; the balls don't remember. The bell comes from counting paths, not from anything evening out on purpose.</li>
+        <li><strong>Not:</strong> "More rows make the pile spread across the whole board." <strong>But:</strong> the spread grows only like √rows while the board grows like rows, so as a share of the board the pile gets narrower. That is why an average of many measurements is more precise than one.</li>
+        <li><strong>Not:</strong> "The nudges have to be bell-shaped to start with." <strong>But:</strong> they can be flat like a die or lopsided like step 5's; it is the adding up that makes the bell.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://www.youtube.com/watch?v=zeJD6dqJ5lo" target="_blank" rel="noopener">But what is the Central Limit Theorem?</a><span>3Blue1Brown's video: dice sums, the same blurring by copies as step 5, and where the √ comes from.</span></li>
+        <li><a href="https://seeing-theory.brown.edu/probability-distributions/index.html" target="_blank" rel="noopener">Seeing Theory: Probability distributions</a><span>Brown University's interactive book: draw samples and watch their averages form a bell.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Galton_board" target="_blank" rel="noopener">Galton board</a><span>Wikipedia: Galton's board, its history and the maths of the pile.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Central_limit_theorem" target="_blank" rel="noopener">Central limit theorem</a><span>Wikipedia: the exact conditions, the proofs and the history from de Moivre to Lyapunov.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
