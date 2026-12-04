@@ -1,0 +1,30 @@
+/* Sampling and the margin of error: the sliders and panel, the keys, step 2's Back/Next bar */
+.under .row { display: flex; gap: .4rem .9rem; flex-wrap: wrap; align-items: center; width: 100%; }
+.sl { display: flex; flex-direction: column; gap: .1rem; margin: 0; flex: 1; min-width: 7rem; font-size: .88rem; }
+.sl span { white-space: nowrap; }
+.sl b { font-family: var(--pico-font-family-monospace); margin-left: .2rem; }
+.sl input, .sl select { margin: 0; }
+.sl select { padding: .25rem 1.8rem .25rem .5rem; font-size: .85rem; height: auto; }
+.chk { display: flex; gap: .35rem; align-items: center; margin: 0; font-size: .88rem; white-space: nowrap; }
+.chk input { margin: 0; }
+.under .say { margin: 0; }
+table.tally { font-size: .88rem; margin: 0 0 .5rem; }
+table.tally td { padding: .2rem .4rem; }
+table.tally td:last-child { text-align: right; font-family: var(--pico-font-family-monospace); white-space: nowrap; }
+table.tally td.sub { padding-left: 1.2rem; color: var(--ink-2); font-size: .8rem; }
+.key { display: inline-block; width: 1.2rem; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: .3rem; }
+.key.hit { background: #a21caf; } .key.miss { background: #dc2626; } .key.truth { background: #16a34a; }
+.panel .btns { display: flex; gap: .4rem; flex-wrap: wrap; }
+.panel .btns button { width: auto; margin: 0; padding: .35rem .7rem; font-size: .85rem; }
+.figbar { display: flex; gap: .6rem; align-items: center; justify-content: space-between; padding: .4rem .8rem; border-top: 1px solid var(--line); }
+.figbar button { width: auto; margin: 0; padding: .3rem .8rem; font-size: .85rem; }
+.figbar .stepno { font-size: .85rem; color: var(--ink-2); }
+#symbols code.formula { white-space: normal; }
+@media (max-width: 900px) {
+  .under .row { display: grid; grid-template-columns: 1fr 1fr; }
+  .chk { white-space: normal; }
+  .sl { font-size: .74rem; min-width: 0; }
+  .sl select { font-size: .74rem; }
+  .chk { font-size: .74rem; }
+  .under .row { gap: .3rem .7rem; }
+}

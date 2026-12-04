@@ -1,0 +1,4 @@
+  { slug: 'sampling', kind: 'theory', hook: 'How 1,000 people can predict a country’s vote', tagline: 'Ask 1,000 people picked at random and the share who say yes lands within about 3 points of the truth, 95 polls in 100, however big the country.', name: 'Sampling and the margin of error', status: 'live', topic: 'Statistics', level: 'Starter', color: '#a21caf', previewFile: true,
+    idea: 'A random sample’s share wobbles around the truth by about √(p·(1 − p) ÷ n), so the 95 % margin of error is about 1 ÷ √n, whatever the size of the population.',
+    blurb: 'Run thousands of polls on a field of voters, build the standard error from the bell curve, and see why 4 times the people only halves the margin and why a biased sample never gets better.',
+    related: ['central-limit-theorem', 'standard-deviation', 'hypothesis-testing', 'bayes-theorem'] }
