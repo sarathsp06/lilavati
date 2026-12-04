@@ -86,10 +86,16 @@ pub fn hyp_p_value(n: u32, k: u32) -> f64 {
 pub fn hyp_cutoffs(n: u32, line: f64) -> Vec<f64> {
     let n = n.min(MAX_N);
     let line = unit(line);
-    let mut lo: i64 = -1;
-    for k in 0..=n / 2 { if hyp_p_value(n, k) <= line + 1e-12 { lo = k as i64; } else { break; } }
+    let fair = hyp_shares(n, 0.5);
+    // the p-value of lo heads is the two tails 0..=lo and n−lo..=n added up (they overlap only at the middle)
+    let (mut lo, mut size, mut tail) = (-1i64, 0.0, 0.0);
+    for k in 0..=n / 2 {
+        tail += fair[k as usize];
+        let p = if 2 * k == n { 1.0 } else { (2.0 * tail).min(1.0) };
+        if p <= line + 1e-12 { lo = k as i64; size = p; } else { break; }
+    }
     if lo < 0 { return vec![-1.0, n as f64 + 1.0, 0.0]; }
-    vec![lo as f64, (n as i64 - lo) as f64, hyp_p_value(n, lo as u32)]
+    vec![lo as f64, (n as i64 - lo) as f64, size]
 }
 
 /// The power: the chance that n flips of a coin with heads chance q give a p-value at or under `line`.
