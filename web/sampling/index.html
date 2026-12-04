@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sampling and the margin of error · How 1,000 people can predict a country's vote · Lilavati</title>
+  <meta name="description" content="Ask 1,000 people picked at random and the share who say yes lands within about 3 points of the truth, 95 polls in 100. Run thousands of polls on screen and build the margin of error from the bell curve.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/sampling/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="Sampling and the margin of error · How 1,000 people can predict a country's vote">
+  <meta property="og:description" content="Ask 1,000 people picked at random and the share who say yes lands within about 3 points of the truth, 95 polls in 100. Run thousands of polls on screen and build the margin of error from the bell curve.">
+  <meta property="og:url" content="https://lilavati.pages.dev/sampling/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/sampling.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How 1,000 people can predict a country’s vote: Ask 1,000 people picked at random and the share who say yes lands within about 3 points of the truth, 95 polls in 100, however big the country.">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sampling and the margin of error · How 1,000 people can predict a country's vote">
+  <meta name="twitter:description" content="Ask 1,000 people picked at random and the share who say yes lands within about 3 points of the truth, 95 polls in 100. Run thousands of polls on screen and build the margin of error from the bell curve.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/sampling.png">
+  <meta name="twitter:image:alt" content="How 1,000 people can predict a country’s vote: Ask 1,000 people picked at random and the share who say yes lands within about 3 points of the truth, 95 polls in 100, however big the country.">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="sampling">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>How 1,000 people can predict a country's vote</h1>
+      <p class="idea">Ask 1,000 people picked at random and the share who say yes lands within about 3 points of the truth, 95 polls in 100, however big the country.</p>
+      <p>A country has millions of voters, yet a poll asks about a thousand of them. How can that work, and what does "± 3 points" on the news mean? Below, a million voters stand in a field. Run poll after poll, change how many people each one asks, and watch how far the answers stray from the truth.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What sampling and the margin of error are</h2>
+      <p><strong>Sampling</strong> means learning about a whole population by asking only some of it, picked at random. The <strong>margin of error</strong> says how far the answer you get could be from the true one.</p>
+      <ul>
+        <li><strong>The population:</strong> everyone you want to know about. Here, 1 million voters, 52 % of whom would vote Blue. In real life nobody knows that 52 %: it is what the poll is trying to find out.</li>
+        <li><strong>The sample:</strong> the n people you actually ask, every one equally likely to be picked. Their share of Blue votes is your estimate, written p̂ ("p-hat").</li>
+        <li><strong>The wobble:</strong> a different random sample gives a slightly different p̂. How much it wobbles depends on n, and hardly at all on the size of the population.</li>
+        <li><strong>The margin of error:</strong> a distance either side of p̂, about 1 ÷ √n (3 points for 1,000 people), chosen so that 95 polls in 100 catch the true share inside it.</li>
+      </ul>
+      <p>It builds on <a href="../standard-deviation/">standard deviation</a> (part 2), the measure of spread, and on <a href="../central-limit-theorem/">the bell curve</a> (part 3): a poll's result is a sum of many small random yes-or-no answers, so it lands on a bell.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="600" aria-label="A field of voters as dots, blue or grey; each poll lights up the people it asks, its result and margin of error appear as a line next to the true share, and all the results pile up in a histogram under a bell curve"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label class="sl"><span>People asked <b id="nVal">1000</b></span><input id="n" type="range" min="0" max="8" step="1" value="6" aria-label="People asked in each poll"></label>
+              <label class="sl"><span>True Blue share <b id="pVal">52 %</b></span><input id="p" type="range" min="15" max="85" step="1" value="52" aria-label="The true share of Blue voters"></label>
+              <label class="sl"><span>Population</span><select id="pop" aria-label="How many voters there are"><option value="10000">a town: 10,000</option><option value="1000000" selected>a city: 1 million</option><option value="330000000">a country: 330 million</option></select></label>
+              <label class="chk"><input id="phone" type="checkbox"> Ask only people with a phone</label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>Your polls</h4>
+          <table class="tally"><tbody>
+            <tr><td>Polls run</td><td id="nPolls"></td></tr>
+            <tr><td>Their average</td><td id="avg"></td></tr>
+            <tr><td>Their spread</td><td id="sd"></td></tr>
+            <tr><td class="sub">worked out: SE</td><td id="seX"></td></tr>
+            <tr><td>Margin, 1.96 × SE</td><td id="moe"></td></tr>
+            <tr><td class="sub">rule of thumb 1 ÷ √n</td><td id="thumb"></td></tr>
+            <tr><td><span class="key hit"></span>Caught the truth</td><td id="cover"></td></tr>
+          </tbody></table>
+          <p class="hint-s" id="seF"></p>
+          <p class="hint-s">Each line in the picture is one poll: the dot is its result p̂, the line its margin of error. <span class="key truth"></span> Green is the true share. <span class="key miss"></span> A red line missed it.</p>
+          <div class="btns"><button id="burst" class="outline">Run 100 polls at once</button><button id="clear" class="outline secondary">Start again</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Run 100 polls at once.</strong> <span>Each one asked 1,000 different people, and each says something a little different, but they pile up in a narrow bell around the true 52 %. About 95 of the 100 margins catch the truth.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Ask only 25 people per poll.</strong> <span>The pile spreads out over 30 points and more: a poll of 25 could easily say Blue is losing. Small samples wobble a lot.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Compare 1,000 people with 4,000.</strong> <span>Four times the people only halves the margin, from about 3.1 to about 1.5 points. Precision is expensive.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Poll a town of 10,000, then a country of 330 million, with 1,000 people each.</strong> <span>The piles look the same. The margin is set by how many you ask, not by how many there are.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Ask only people with a phone, 4,000 at a time.</strong> <span>Phone owners here lean away from Blue. The pile is narrow and sure of itself, but it sits about 12 points too low and almost no margin catches the truth. Asking more people won't fix it.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>Why a random sample of n people is off by about 1 ÷ √n, step by step</h2>
+      <p class="lead">These pictures use the polls you set up above: how many people each poll asks (n), the true share of Blue voters (p) and the size of the population (N).</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>Every poll gives a slightly different answer</h3>
+          <p>Pick n people at random from the field and count the Blue votes. Their share is the poll's result, p̂. Do it again with new random people and you get a different p̂: a few more Blue voters happened to be picked this time, a few fewer the next.</p>
+          <p>Nobody made a mistake; this wobble is what random picking does. The question is how big it is. Five polls of your size are drawn here, each dropping its result on the line next to the true share p.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>The wobble is √(p·(1 − p) ÷ n), built from the bell curve</h3>
+          <p>Count each person's answer as 1 for Blue and 0 for not. One answer on its own has an average of p and a spread (standard deviation) of √(p·(1 − p)): for p = 52 % that is about 0.5, as big as it can be.</p>
+          <p>A poll adds up n such answers, so by the <a href="../central-limit-theorem/">bell curve page</a> the total lands on a bell whose spread is √n times one answer's. The share p̂ is that total divided by n, so its spread is divided by n too: √n · √(p·(1 − p)) ÷ n = √(p·(1 − p) ÷ n). This spread of a poll's result is called the <strong>standard error</strong>, SE. Step through it with Next.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas>
+          <div class="figbar"><button id="b2" class="outline secondary" type="button">← Back</button><span id="s2" class="stepno"></span><button id="n2" type="button">Next →</button></div>
+          <figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Twice as precise needs four times the people</h3>
+          <p>Because n sits under a square root, the standard error shrinks slowly. Ask 4 times as many people and √n doubles, so the wobble halves. To halve it again you need 16 times the people you started with.</p>
+          <p>That is why most national polls stop at around 1,000 to 2,000 people: going from ± 3 points to ± 1.5 would need 4,000 interviews, and to ± 1 point about 9,600.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>The size of the population barely matters</h3>
+          <p>The formula has no N in it. Each person you pick is a fresh draw from the same mix of 52 % Blue, whether the mix is in a town or a country, like tasting a spoonful of well-stirred soup: one spoon tells you the saltiness of a small pot or a huge one.</p>
+          <p>There is one small correction. You can't ask the same person twice, so in a small population each pick changes the mix left a little. That shrinks the wobble by √((N − n) ÷ (N − 1)), which is close to 1 unless you ask a big part of everyone.</p></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>The 95 % margin is 1.96 standard errors</h3>
+          <p>On any bell curve, 95 % of the results land within 1.96 spreads of the middle. So 95 polls in 100 give a p̂ within 1.96 × SE of the true p. Turn that around: if you draw the interval p̂ ± 1.96 × SE around each poll's result, it reaches the true p exactly when p̂ landed in that middle 95 %.</p>
+          <p>That interval is the <strong>margin of error</strong> you read in the news. The pollster doesn't know p, so they put their own p̂ into the formula, which barely changes it. With p near 50 %, 1.96 × √(0.25 ÷ n) = 0.98 ÷ √n, which is where the rule of thumb 1 ÷ √n comes from.</p></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>A biased sample stays wrong however big it is</h3>
+          <p>All of this needs everyone to have the same chance of being asked. If you only reach people with a phone, and phone owners vote differently, then every poll is a fair sample of phone owners, not of voters. Its wobble still shrinks with n, but around the wrong value.</p>
+          <p>In 1936 the <em>Literary Digest</em> mailed about 10 million ballots, mostly to its readers, car owners and people in telephone books, and got 2.38 million back. With that many replies the margin was about 0.06 points, yet it gave Landon 57 % and Franklin D. Roosevelt won with 60.8 %. The margin of error only measures the luck of the draw, never who you failed to ask.</p></div>
+        <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>N</strong> is the number of people in the population, <strong>n</strong> the number you ask, <strong>p</strong> the true share who say yes (a number from 0 to 1, so 52 % is 0.52), and <strong>p̂</strong> ("p-hat") the share who said yes in your sample. <strong>SE</strong> is the standard error, the spread of p̂ from poll to poll. The numbers below are yours from above.</p>
+      <div class="symbols">
+        <div><code class="formula" id="f1"></code><p>In words: the share of yeses in your sample is your guess for the share in everyone (step 1).</p></div>
+        <div><code class="formula" id="f2"></code><p>In words: the spread of one yes-or-no answer is √(p·(1 − p)); averaging n of them divides it by √n (step 2). Four times the people, half the spread (step 3).</p></div>
+        <div><code class="formula" id="f3"></code><p>In words: in a population of N, multiply by this correction; it is nearly 1 unless you ask a large part of everyone (step 4).</p></div>
+        <div><code class="formula" id="f4"></code><p>In words: the 95 % margin of error is 1.96 standard errors either side of your result; about 1 ÷ √n when p is near a half (step 5).</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Election polls.</strong> "Blue 52 %, margin of error ± 3 points" means a poll of about 1,000 people. When two parties are 2 points apart, the poll can't tell you who is ahead.</li>
+        <li><strong>Unemployment and prices.</strong> Official figures like the unemployment rate come from asking a random sample of households each month, not everyone, and come with their own margin of error.</li>
+        <li><strong>Exit polls.</strong> On election night, TV forecasts come from interviewing a sample of voters as they leave chosen polling stations, hours before all the votes are counted.</li>
+        <li><strong>Quality checks.</strong> A factory tests a random handful of each batch of bolts or pills, not every one, and the margin of error says how sure it can be about the rest.</li>
+        <li><strong>A/B tests on websites.</strong> When an app shows a new button to some users, the difference in clicks is a sample result, and it needs enough users before the margin of error is smaller than the effect.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>2.4 million wrong answers</h4><p>In 1936 the <em>Literary Digest</em> mailed about 10 million ballots and got 2.38 million back. It predicted Alf Landon would win with 57 %. Roosevelt won 46 of the 48 states and 60.8 % of the vote. The magazine closed within two years and was absorbed by <em>Time</em>.</p></article>
+        <article><h4>50,000 beat 2.4 million</h4><p>The same year George Gallup's new American Institute of Public Opinion polled about 50,000 people chosen to match the country, and correctly called Roosevelt's win. In July 1936 he had even foretold the Digest's mistake: a survey of phone and car owners alone, he wrote, would show Landon ahead with about 56 %.</p></article>
+        <article><h4>Dewey Defeats Truman</h4><p>On 3 November 1948 the <em>Chicago Daily Tribune</em> printed that headline, trusting the polls. Harry Truman won with 49.6 % to Thomas Dewey's 45.1 %; the polls had used quotas, not random picks, and stopped weeks before the vote.</p></article>
+        <article><h4>Counting France from births</h4><p>In 1802 Pierre-Simon Laplace estimated the population of France without counting everyone. Sample communities with 2,037,615 people had 71,866 births a year, one birth for about every 28 people, so he multiplied all of France's births by that and got 28,328,612.</p></article>
+        <article><h4>The 1,067 rule</h4><p>Pew Research Center notes that a simple random sample of 1,067 people has a margin of error of ± 3 points at 95 %. That is 1.96 × √(0.25 ÷ 1067) = 0.030: the formula on this page.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "A bigger country needs a bigger sample." <strong>But:</strong> the margin depends on how many people you ask, n, and almost not at all on the population, N (step 4). A poll of 1,000 is as precise for 330 million people as for 1 million.</li>
+        <li><strong>Not:</strong> "A huge sample can't be wrong." <strong>But:</strong> size only beats luck, not bias. 2.38 million Literary Digest replies were 20 points off, because of who was asked and who answered (step 6).</li>
+        <li><strong>Not:</strong> "± 3 points means the true value is certainly within 3 points." <strong>But:</strong> it means the method catches the truth in about 95 polls out of 100. One poll in 20 misses, and you can't tell which.</li>
+        <li><strong>Not:</strong> "Blue 51 %, Orange 49 %, margin ± 3: Blue leads." <strong>But:</strong> each share can be off by 3 points, and the gap between them, which moves twice as much, can be off by about 6. The race is too close to call.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://www.pewresearch.org/short-reads/2016/09/08/understanding-the-margin-of-error-in-election-polls/" target="_blank" rel="noopener">5 key things to know about the margin of error in election polls</a><span>Pew Research Center, 2016: what ± 3 points means, why the gap between candidates has a bigger margin, and what the margin leaves out.</span></li>
+        <li><a href="https://seeing-theory.brown.edu/frequentist-inference/index.html" target="_blank" rel="noopener">Seeing Theory: Frequentist inference</a><span>Brown University's interactive book: draw samples and watch confidence intervals catch, or miss, the true value.</span></li>
+        <li><a href="https://www.openintro.org/book/os/" target="_blank" rel="noopener">OpenIntro Statistics</a><span>A free textbook: sampling (section 1.3), the sample proportion (5.1) and confidence intervals (5.2), with exercises.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Margin_of_error" target="_blank" rel="noopener">Margin of error</a><span>Wikipedia: the formulas, comparing two candidates, and the correction for a small population.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/The_Literary_Digest" target="_blank" rel="noopener">The Literary Digest</a><span>Wikipedia: the magazine and the story of its 1936 poll.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
