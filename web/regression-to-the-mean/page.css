@@ -1,0 +1,35 @@
+/* Regression to the mean: the luck slider and panel, the season table, the Back/Next under step 3 */
+.under .row { display: flex; gap: .4rem .9rem; flex-wrap: wrap; align-items: center; width: 100%; }
+.sl { display: flex; flex-direction: column; gap: .1rem; margin: 0; flex: 1; min-width: 7rem; font-size: .88rem; }
+.sl span { white-space: nowrap; }
+.sl b { font-family: var(--pico-font-family-monospace); margin-left: .2rem; }
+.sl input { margin: 0; }
+.chk { display: flex; gap: .35rem; align-items: center; margin: 0; font-size: .88rem; white-space: nowrap; }
+.chk input { margin: 0; }
+.under .say { margin: 0; }
+table.tally { font-size: .86rem; margin: 0 0 .5rem; }
+table.tally th { font-size: .74rem; color: var(--ink-2); font-weight: 600; padding: .2rem .35rem; text-align: right; }
+table.tally td { padding: .22rem .35rem; }
+table.tally td:not(:first-child) { text-align: right; font-family: var(--pico-font-family-monospace); white-space: nowrap; }
+table.tally td:first-child { white-space: nowrap; }
+.dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .4rem; vertical-align: middle; }
+.dot.top { background: #ea580c; } .dot.bot { background: #2563eb; } .dot.all { background: #a8a29e; }
+.panel .btns { display: flex; gap: .4rem; flex-wrap: wrap; }
+.panel .btns button { width: auto; margin: 0; padding: .35rem .7rem; font-size: .85rem; }
+/* step 3: words and Back/Next under the figure */
+.fig-under { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; display: grid; gap: .4rem; }
+.fig-under .say { font-size: .9rem; min-height: 3em; }
+.fig-under .say b { font-family: var(--pico-font-family-monospace); }
+.fig-under button { width: auto; margin: 0; padding: .3rem .8rem; font-size: .85rem; }
+.fig-under .stepno { font-size: .85rem; color: var(--ink-2); min-width: 5em; text-align: center; }
+.fig-under #next3 { margin-left: auto; }
+@media (max-width: 900px) {
+  .sl { font-size: .74rem; min-width: 0; }
+  .chk { font-size: .74rem; }
+  .under .row { gap: .3rem .7rem; }
+  .fig-under .say { font-size: .8rem; }
+}
+/* the Going further figure */
+details.deeper figure { margin: .6rem 0 .8rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+details.deeper figure canvas { display: block; width: 100%; height: auto; }
+details.deeper figcaption { font-size: .8rem; color: var(--ink-2); padding: .5rem .8rem; border-top: 1px solid var(--line); }

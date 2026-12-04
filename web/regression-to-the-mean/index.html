@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regression to the mean · Why the rookie of the year often disappoints next season · Lilavati</title>
+  <meta name="description" content="Every score is skill plus luck. The best scores were lucky too, and next season the luck is fresh, so the stars fall back toward the average with no change in skill.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/regression-to-the-mean/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="Regression to the mean · Why the rookie of the year often disappoints next season">
+  <meta property="og:description" content="Every score is skill plus luck. The best scores were lucky too, and next season the luck is fresh, so the stars fall back toward the average with no change in skill.">
+  <meta property="og:url" content="https://lilavati.pages.dev/regression-to-the-mean/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/regression-to-the-mean.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Regression to the mean: Why the rookie of the year often disappoints next season">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Regression to the mean · Why the rookie of the year often disappoints next season">
+  <meta name="twitter:description" content="Every score is skill plus luck. The best scores were lucky too, and next season the luck is fresh, so the stars fall back toward the average with no change in skill.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/regression-to-the-mean.png">
+  <meta name="twitter:image:alt" content="Regression to the mean: Why the rookie of the year often disappoints next season">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="regression-to-the-mean">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>Regression to the mean</h1>
+      <p class="hook">Why the rookie of the year often disappoints next season</p>
+      <p class="idea">The best scores are skill plus good luck. Next season the luck is fresh, so the stars fall back toward the average.</p>
+      <p>Below, a hundred players each have a hidden skill. Every season their score is that skill plus some luck. Pick out the ten best of season 1 and watch what they score in season 2: lower, every time, though nobody got worse. Turn the luck up and down and see how far they fall.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What regression to the mean is</h2>
+      <p><strong>Regression to the mean</strong> is what happens when you pick out the most extreme results of something that is partly luck: the next time, those same people or things come out closer to the average. "Regression" means going back; "the mean" is the average.</p>
+      <ul>
+        <li><strong>Skill plus luck:</strong> a season's score, a test mark or a height is part lasting cause and part chance that doesn't repeat.</li>
+        <li><strong>Picking the extremes:</strong> the very best results come mostly from people who were both good and lucky that time.</li>
+        <li><strong>Falling back:</strong> next time the skill stays but the luck is new, so on average they come out closer to the middle. The very worst rise for the same reason.</li>
+        <li><strong>How far:</strong> the more of the score is luck, the further back they fall. The <a href="../correlation/">correlation</a> between one season and the next measures it.</li>
+      </ul>
+      <p>Nothing pulls anyone back: no curse, no complacency, no coach. It is only what picking the top of a lucky list does. It builds on <a href="../standard-deviation/">standard deviation</a> (the spread) and <a href="../correlation/">correlation</a>.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="600" aria-label="A hundred players' scores in season 1 joined by lines to their scores in season 2; the ten best of season 1 in orange fall back toward the average and the ten worst in blue rise; on the right, a scatter of season 1 against season 2"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label class="sl"><span>How much is luck <b id="lVal">50 %</b></span><input id="luck" type="range" min="0" max="100" step="5" value="50" aria-label="Share of the score that is luck"></label>
+              <label class="chk"><input id="showSkill" type="checkbox"> Show hidden skill</label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>Average score</h4>
+          <table class="tally">
+            <thead><tr><th></th><th>Season 1</th><th>Season 2</th><th>Skill</th></tr></thead>
+            <tbody>
+              <tr><td><span class="dot top"></span>Top 10</td><td id="t1"></td><td id="t2"></td><td id="ts"></td></tr>
+              <tr><td><span class="dot bot"></span>Bottom 10</td><td id="b1"></td><td id="b2"></td><td id="bs"></td></tr>
+              <tr><td><span class="dot all"></span>All 100</td><td id="a1"></td><td id="a2"></td><td id="as"></td></tr>
+            </tbody>
+          </table>
+          <p class="hint-s" id="kept"></p>
+          <p class="hint-s">Correlation between the seasons: <b id="rVal"></b>. Top 10 and bottom 10 are picked by their season 1 score. Skill is hidden from the players; the scores are skill + luck, average 50.</p>
+          <div class="btns"><button id="again" class="outline">Play two new seasons</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Watch the orange top 10.</strong> <span>They slide down in season 2, yet their skill (the last column of the table) did not change. The blue bottom 10 climb by about as much.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Set luck to 0 %.</strong> <span>Every line is flat: a score is pure skill, so the best stay exactly the best. No luck, no regression.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Set luck to 100 %.</strong> <span>The top 10 fall all the way back to about 50, the average. Their great season 1 was luck and nothing else, and the correlation between the seasons is close to 0.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Play new seasons a few times.</strong> <span>The top 10 keep falling back, yet the crowd as a whole stays just as spread out: each season some new players get lucky and take their place at the top.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Turn on "Show hidden skill".</strong> <span>Each line passes through the player's skill. The top 10 sit below their season 1 score on the skill line: they were lucky, and season 2 lands around their skill.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>Why the best fall back, step by step</h2>
+      <p class="lead">These pictures use the players and the amount of luck you set above.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>A score is skill plus luck</h3>
+          <p>Each bar is one player's season, measured from the average of 50. The grey part is their skill: how good they really are, which stays the same from season to season. The green or red part is their luck that season: a lucky bounce adds points, a bad day takes them away.</p>
+          <p>Where the bar ends is the score everyone sees. Nobody, not even the player, can tell the two parts apart from the score alone.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>The best scores are mostly skilled and lucky</h3>
+          <p>Now line up the ten best scores of season 1. Almost all of them have a green piece: to finish in the top 10 you usually need to be good <em>and</em> lucky. A good player with bad luck drops out of the list; an average player with great luck gets in.</p>
+          <p>So the top 10's average score is their average skill plus a chunk of average luck, and that luck is all on the plus side.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Next season the luck is fresh</h3>
+          <p>In season 2 each player keeps their skill but gets new luck, which doesn't know who was lucky last time. Step through it: take away the season 1 luck, then hand out new luck.</p>
+          <p>The new luck is plus for some and minus for others and averages out near 0. So the top 10's season 2 average lands near their skill, below their season 1 score. That drop is regression to the mean.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas>
+          <div class="under fig-under">
+            <p class="say" id="say3" aria-live="polite"></p>
+            <div class="row"><button id="back3" class="outline secondary" type="button">← Back</button><span id="no3" class="stepno"></span><button id="next3" type="button">Next →</button></div>
+          </div>
+          <figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>How far back depends on how much is luck</h3>
+          <p>Here the same players play with different amounts of luck. The grey bar is how far the top 10 were above the average in season 1; the orange bar is how much of that lead they keep in season 2.</p>
+          <p>With no luck they keep all of it; with all luck, none. In between they keep about the share of the score that is skill, and that share is the <a href="../correlation/">correlation</a> r between the two seasons.</p></div>
+        <figure><canvas id="ex4" width="640" height="380"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>Tall parents, the magazine cover: it happens for real</h3>
+          <p>In 1886 Francis Galton measured 928 grown-up children and their parents. Very tall parents had tall children, but not as tall as themselves; very short parents had children taller than them. Height is part inherited and part the luck of the draw, so the children came out, on average, about two-thirds as far from the average as their parents. He called it "regression towards mediocrity", and the name stuck.</p>
+          <p>Athletes get onto the cover of <em>Sports Illustrated</em> after a great run, which is usually part luck. When the magazine checked its 2,456 covers in 2002 it found a "jinx", a slump or misfortune afterwards, 37 % of the time. The cover didn't cause it: the selection did.</p></div>
+        <figure><canvas id="ex5" width="640" height="420"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>Why scolding seems to work better than praise</h3>
+          <p>Daniel Kahneman once told Israeli Air Force flight instructors that praise teaches better than punishment. A senior instructor disagreed: when he praised a cadet for a clean manoeuvre, the next try was usually worse; when he shouted at a bad one, the next was usually better.</p>
+          <p>Both are regression to the mean. Here cadets with your amount of luck fly two landings and the feedback does nothing at all, yet the praised get worse and the scolded get better. Kahneman's verdict: we are "statistically punished for rewarding others and rewarded for punishing them".</p></div>
+        <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+
+      <details class="deeper"><summary>Going further: how far back, as a formula</summary>
+        <p>If the scores have the same average and spread in both seasons, the expected season 2 score for someone who scored x in season 1 is</p>
+        <p><code class="formula">expected = mean + r × (x − mean)</code></p>
+        <p>In words: take how far the score was from the average (the distance x − mean), keep only the share r of it, and add it back to the average. r is the <a href="../correlation/">correlation</a> between the seasons, from 0 (no link, so everyone is expected back at the average) to 1 (the same score again). With skill plus fresh luck, r is the share of the score's spread² that comes from skill: r = 1 − the luck share. The line drawn by this formula is the same as the <a href="../least-squares/">least-squares</a> line through the scatter, which is why it is called the regression line.</p>
+        <figure><canvas id="ex7" width="640" height="420"></canvas><figcaption id="cap7"></figcaption></figure>
+      </details>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>mean</strong> is the average score (50 here); <strong>r</strong> is the correlation between two seasons, a number from −1 to 1; <strong>spread</strong> is the standard deviation, the typical distance from the average. The numbers are yours from above.</p>
+      <div class="symbols">
+        <div><code class="formula">score = skill + luck</code><p>In words: what you see is a lasting part plus a part that is new every time (step 1).</p></div>
+        <div><code class="formula" id="f2">r = (spread of skill)² ÷ (spread of score)²</code><p>In words: the share of the score's spread² that comes from skill. It is also the correlation between two seasons (step 4).</p></div>
+        <div><code class="formula" id="f3">expected next = mean + r × (this − mean)</code><p>In words: you are expected to keep the share r of your distance from the average and lose the rest (Going further).</p></div>
+        <div><code class="formula">child ≈ 68.1 + 0.65 × (mid-parent − 68.3)</code><p>In words: Galton's 928 children, in inches: a mid-parent (the average of the two parents' heights) 3 inches above average has children about 2 inches above average (step 5).</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Sport.</strong> The "sophomore slump": a rookie of the year, a striker on a hot streak or a team that won every close game last season usually does worse next time. Baseball writer Bill James called it the Plexiglas Principle.</li>
+        <li><strong>Medicine.</strong> People go to the doctor when they feel worst, so they often feel better afterwards whatever they are given. That is one reason trials compare a treatment with a control group instead of with "before".</li>
+        <li><strong>Speed cameras and black spots.</strong> Cameras are put where there were many crashes last year. Some of those years were unlucky, so crashes fall there even without a camera; fair studies correct for it.</li>
+        <li><strong>Schools and tests.</strong> The classes with the worst marks this year tend to improve next year, and the best to slip, whatever new teaching method was tried in between.</li>
+        <li><strong>Money.</strong> Last year's top investment funds and fastest-growing firms are, on average, closer to ordinary the year after.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Galton, 1886</h4><p>Francis Galton's paper "Regression towards mediocrity in hereditary stature" used the heights of 928 adult children of 205 pairs of parents. He multiplied women's heights by 1.08 to compare them with men's, and found the children's distance from the average was about ⅔ of their parents'.</p></article>
+        <article><h4>The black cat cover</h4><p><em>Sports Illustrated</em> of 21 January 2002 had a black cat on its cover. Inside, the magazine reported that of its 2,456 covers it found 913 "jinxes", a misfortune or slump after appearing: 37.2 %.</p></article>
+        <article><h4>A Eureka moment</h4><p>Daniel Kahneman, Nobel prize in economics 2002, called the flight instructor's objection "the most satisfying Eureka experience" of his career. He then had people toss coins at a target behind their backs: the best throwers of the first round mostly did worse in the second.</p></article>
+        <article><h4>Elephants in rows</h4><p>In 1933 Horace Secrist published <em>The Triumph of Mediocrity in Business</em>, finding that the most and least profitable firms drift to the middle. Harold Hotelling pointed out it was only regression to the mean, like "proving the multiplication table by arranging elephants in rows and columns".</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "Everyone drifts toward the average, so one day everyone will be average." <strong>But:</strong> the crowd stays just as spread out (try 4). The top 10 fall back, and new lucky players take their place.</li>
+        <li><strong>Not:</strong> "The praise, the cover or the new rule caused the change." <strong>But:</strong> picking people because they were extreme makes them less extreme next time on its own. To see if something works, compare with a group that was picked the same way and didn't get it.</li>
+        <li><strong>Not:</strong> "After bad luck you are due some good luck." <strong>But:</strong> the luck doesn't even out on purpose; it is simply new. The worst rise back toward their skill, not above it.</li>
+        <li><strong>Not:</strong> "The top players weren't really better." <strong>But:</strong> they still score above average in season 2. They keep the share r of their lead, just not all of it.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://en.wikipedia.org/wiki/Regression_toward_the_mean" target="_blank" rel="noopener">Regression toward the mean</a><span>Wikipedia: the history, the formula, and many real examples from sport to speed cameras.</span></li>
+        <li><a href="https://galton.org/essays/1880-1889/galton-1886-jaigi-regression-stature.pdf" target="_blank" rel="noopener">Regression towards mediocrity in hereditary stature</a><span>Galton's 1886 paper itself, with his table of 928 children and his drawing of the ⅔ line.</span></li>
+        <li><a href="https://www.nobelprize.org/prizes/economic-sciences/2002/kahneman/biographical/" target="_blank" rel="noopener">Daniel Kahneman, biographical</a><span>His Nobel autobiography, with the flight instructors story in his own words.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Sports_Illustrated_cover_jinx" target="_blank" rel="noopener">Sports Illustrated cover jinx</a><span>Wikipedia: the famous cases, the magazine's 2002 study and the explanation.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
