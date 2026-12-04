@@ -19,6 +19,7 @@
 //! - `bayes`: Bayes' theorem: how a positive test changes the chance of being ill, counted in people.
 //! - `galton`: the bell curve: Galton boards, Pascal's triangle, adding random nudges (the central limit theorem).
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
+//! - `regression`: regression to the mean: skill + luck, the best fall back, Galton's heights.
 pub mod fourier;
 pub mod motion;
 pub mod orbit;
@@ -42,3 +43,4 @@ pub mod descent;
 pub mod attention;
 pub mod bayes;
 pub mod galton;
+pub mod regression;
