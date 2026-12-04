@@ -180,7 +180,7 @@ function panel(sec = performance.now() / 1000) {
 function formulas() {
   const v = everyone(), S = summary(v), sorted = arr(avg_sorted(new Float64Array(v))), n = S.n;
   const list = v.length <= 12 ? v.map(x => num(x)).join(' + ') : `${v.slice(0, 4).map(x => num(x)).join(' + ')} + … + ${num(v[v.length - 1])}`;
-  $('f1').textContent = `x̄ = (${list}) ÷ ${n} = ${num(S.total)} ÷ ${n} ≈ ${num(S.mean, 2)}`;
+  $('f1').textContent = `x̄ = (${list}) ÷ ${n} = ${num(S.total)} ÷ ${n} ${Math.abs(S.mean - +S.mean.toFixed(2)) < 1e-9 ? '=' : '≈'} ${num(S.mean, 2)}`;
   const shown = sorted.map((x, i) => (n % 2 ? i === (n - 1) / 2 : i === n / 2 - 1 || i === n / 2) ? `[${num(x)}]` : num(x));
   $('f3').textContent = n % 2 ? `median of ${shown.join(', ')} = the ${ord((n + 1) / 2)} = ${num(S.median)}`
     : `median of ${shown.join(', ')} = (${num(S.lo)} + ${num(S.hi)}) ÷ 2 = ${num(S.median, 2)}`;
@@ -454,11 +454,11 @@ function ex4(sec) {
   const v = [...base]; v[top] = tv;
   const S = summary(v);
   // top: the mean and the median against the top earner's pay
-  const CL = 70, CR = 600, CT = 58, CB = 150, X = x => CL + (CR - CL) * x / MAXV;
+  const CL = 70, CR = 600, CT = 58, CB = 158, X = x => CL + (CR - CL) * x / MAXV;
   const ymax = Math.max(summary([...rest, MAXV]).mean, ...rest) * 1.08, Y = y => CB - (CB - CT) * y / ymax;
   line(g, CL, CB, CR, CB, GRID, 1.5); line(g, CL, CT - 6, CL, CB, GRID, 1.5);
   text(g, 'Mean and median as the top earner\'s pay changes', 24, 26, INK, 15, z, 700);
-  for (let y = 0; y <= ymax; y += ymax > 60 ? 50 : 25) { line(g, CL - 5, Y(y), CL, Y(y), GRID, 1.5); text(g, `€${y}k`, CL - 8, Y(y) + 5, INK2, 12, z, 600, 'right'); }
+  for (let y = ymax > 60 ? 50 : 25; y <= ymax; y += ymax > 60 ? 50 : 25) { line(g, CL - 5, Y(y), CL, Y(y), GRID, 1.5); text(g, `€${y}k`, CL - 8, Y(y) + 5, INK2, 12, z, 600, 'right'); }
   for (let x = 0; x <= MAXV; x += 100) { line(g, X(x), CB, X(x), CB + 5, GRID, 1.5); text(g, x ? `€${x}k` : '€0', X(x), CB + 6 + 12 * z, INK2, 12, z, 600, 'center'); }
   const pts = []; for (let q = 0; q <= 120; q++) { const x = MAXV * q / 120; pts.push([x, summary([...rest, x])]); }
   for (const [key, col] of [['mean', MEAN], ['median', MED]]) {
@@ -470,7 +470,7 @@ function ex4(sec) {
   tag(g, slopeTxt, sx, sy - 14, MEAN, 13, z, 'right');
   tag(g, 'median: flat while they stay on top', X(MAXV * 0.62), Y(S.median) + 22, MED, 13, z, 'left');
   // the dots on the number line, the moving one ringed
-  const AY = 272;
+  const AY = 282;
   axis(g, X, 0, MAXV, 50, AY, z, 'k', 16);
   const { pos } = stacks(v);
   v.forEach((x, i) => dot(g, X(x), AY - 7 - pos[i] * 11, 5, i === top ? BOSS : DOT));
@@ -559,7 +559,7 @@ function ex6(sec) {
 
 // step 7: the mode, by tallying
 const SHOES = { 35: 1, 36: 2, 37: 4, 38: 6, 39: 5, 40: 4, 41: 3, 42: 3, 43: 1, 44: 1 };
-const COLOURS = [['red', '#dc2626', 7], ['blue', '#2563eb', 9], ['green', '#16a34a', 5], ['yellow', '#eab308', 3], ['purple', '#9333ea', 4], ['orange', '#f97316', 2]];
+const COLOURS = [['red', '#dc2626', 7], ['blue', '#2563eb', 9], ['green', '#16a34a', 5], ['yellow', '#eab308', 3], ['brown', '#92400e', 4], ['orange', '#f97316', 2]];
 // the order the 30 children answer in: a fixed shuffle so the piles grow unevenly
 function shuffled(list) { const a = [...list]; let x = 20261204; for (let i = a.length - 1; i > 0; i--) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; const j = (x >>> 0) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const SHOE_LIST = shuffled(Object.entries(SHOES).flatMap(([s, c]) => Array(c).fill(+s)));
@@ -621,7 +621,7 @@ const TRY = [
   () => setCompany([...START], MAXV),
   () => setCompany(START.map(() => 40), null),
   () => setCompany([25, 30, 30, 30, 35, 40, 40, 40, 65], null),
-  () => setCompany([5, 5, 5, 40, 45, 45, 45, 50, 50], null),
+  () => setCompany([5, 5, 5, 40, 45, 45, 45, 45, 50], null),
 ];
 for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener('click', () => { TRY[+btn.dataset.try](); $('play').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); });
 
