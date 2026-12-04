@@ -1,0 +1,4 @@
+  { slug: 'hypothesis-testing', kind: 'theory', title: 'Hypothesis tests and p-values', hook: 'Is this coin cheating?', tagline: 'Assume the coin is fair, then ask how often a fair coin would do something at least this lopsided. That share is the p-value.', name: 'Hypothesis tests and p-values', status: 'live', topic: 'Statistics', level: 'Starter', color: '#a16207', previewFile: true,
+    idea: 'Assume the dull explanation, then ask how often luck alone would give a result at least as extreme as yours: that share is the p-value.',
+    blurb: 'Flip a coin that may be biased, count every way a fair coin could do as well, add up the tails into a p-value, then reveal the coin and meet false alarms, power and the jelly beans.',
+    related: ['sampling', 'central-limit-theorem', 'bayes-theorem', 'correlation'] },

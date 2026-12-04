@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hypothesis tests and p-values · Is this coin cheating? · Lilavati</title>
+  <meta name="description" content="Flip a coin that may be biased and see how often a fair coin would do something at least as extreme: the p-value, built on screen from the counts of every way the flips can go.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/hypothesis-testing/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="Hypothesis tests and p-values · Is this coin cheating?">
+  <meta property="og:description" content="Flip a coin that may be biased and see how often a fair coin would do something at least as extreme: the p-value, built on screen from the counts of every way the flips can go.">
+  <meta property="og:url" content="https://lilavati.pages.dev/hypothesis-testing/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/hypothesis-testing.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hypothesis tests and p-values: Is this coin cheating?">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hypothesis tests and p-values · Is this coin cheating?">
+  <meta name="twitter:description" content="Flip a coin that may be biased and see how often a fair coin would do something at least as extreme: the p-value, built on screen from the counts of every way the flips can go.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/hypothesis-testing.png">
+  <meta name="twitter:image:alt" content="Hypothesis tests and p-values: Is this coin cheating?">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="hypothesis-testing">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>Hypothesis tests and p-values</h1>
+      <p class="hook">Is this coin cheating?</p>
+      <p class="idea">Assume the coin is fair, then ask how often a fair coin would do something at least this lopsided. That share is the p-value.</p>
+      <p>Below is a coin that may or may not be biased: its real chance of heads is hidden. Flip it, count the heads, and see where your count lands among everything a fair coin could do. Then reveal the coin and find out whether the test got it right.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What a hypothesis test is</h2>
+      <p>A <strong>hypothesis test</strong> checks whether what you saw could easily be luck. You assume the dull explanation is true, work out how often luck alone gives a result at least as extreme as yours, and only doubt the dull explanation if that is rare.</p>
+      <ul>
+        <li><strong>The null hypothesis:</strong> the dull explanation you start from. Here: the coin is fair, heads half the time.</li>
+        <li><strong>The result:</strong> what you saw. Here: k heads in n flips, some distance away from half.</li>
+        <li><strong>The p-value:</strong> if the null hypothesis were true, the chance of a result at least as far from half as yours. Small means "a fair coin rarely does this".</li>
+        <li><strong>The line:</strong> by custom, a p-value under 5 % (1 in 20) counts as "significant", and you say the coin is probably biased. It is a convention, not a law.</li>
+      </ul>
+      <p>It builds on <a href="../sampling/">sampling</a> (a handful of flips is a sample of everything the coin would do) and on <a href="../central-limit-theorem/">the bell curve</a>, which is the shape a fair coin's heads pile up into.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="700" aria-label="Your coin's flips as a grid of coins, then a chart of how many heads a fair coin gives in that many flips, with your count marked and the results at least as lopsided shaded red; the shaded share is the p-value"></canvas>
+          <div class="under">
+            <div class="row">
+              <label class="sl"><span>Flips <b id="nVal">100</b></span><input id="nIdx" type="range" min="0" max="7" step="1" value="4" aria-label="Number of flips"></label>
+              <button id="flip" type="button">Flip again</button>
+              <button id="reveal" class="outline" type="button">Reveal the coin</button>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>Your flips</h4>
+          <table class="tally"><tbody>
+            <tr><td><span class="dot head"></span>Heads</td><td id="tHeads"></td></tr>
+            <tr><td>Away from half</td><td id="tOff"></td></tr>
+            <tr class="ans"><td><span class="dot tail"></span>p-value</td><td id="tP"></td></tr>
+            <tr><td class="sub">verdict at the 5 % line</td><td id="tVerdict"></td></tr>
+          </tbody></table>
+          <h4>The coin</h4>
+          <label class="pick">Use <select id="coin" aria-label="Which coin to flip">
+            <option value="mystery" selected>a mystery coin</option>
+            <option value="0.5">a fair coin (50 % heads)</option>
+            <option value="0.55">a slightly biased coin (55 %)</option>
+            <option value="0.6">a biased coin (60 %)</option>
+            <option value="0.75">a very biased coin (75 %)</option>
+          </select></label>
+          <p class="hint-s" id="coinSay"></p>
+          <div class="btns"><button id="newCoin" class="outline secondary" type="button">New mystery coin</button></div>
+          <p class="hint-s">Grey bars: how often a <em>fair</em> coin gives each number of heads. <span class="key you"></span> your count. Red: every result at least as far from half as yours, on both sides; their share is the p-value.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Flip a fair coin 100 times, again and again.</strong> <span>It almost never lands on exactly 50. Results like 45 or 56 have big p-values: a fair coin does that all the time.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Flip the very biased coin (75 % heads) just 10 times.</strong> <span>Even 8 heads of 10 gives a p-value of 11 %: with so few flips a fair coin is lopsided quite often, so the test can't tell.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Flip the slightly biased coin (55 %) 100 times, a few times over.</strong> <span>At 100 flips the p-value usually stays above 5 %: the test misses it. Slide to 1000 flips and it is usually under 5 %. More flips catch smaller biases (step 6).</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Flip a fair coin 20 times, over and over, and count the red verdicts.</strong> <span>About 1 go in 25 says "suspicious" though the coin is fair. That is a false alarm, and the 5 % line lets them through on purpose.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Take a mystery coin, flip it 200 times, decide, then reveal.</strong> <span>A small p-value says "a fair coin rarely does this", not "the coin is surely biased". Sometimes the reveal surprises you (step 5).</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>From your flips to a p-value, step by step</h2>
+      <p class="lead">These pictures use your flips from above: how many times you flipped, and how many heads you got.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>Start by assuming the coin is fair</h3>
+          <p>You can't prove a coin is biased from one run of flips, because a fair coin is lopsided too: it hardly ever lands on exactly half. So turn the question round. Pretend the coin is fair, and ask whether your result looks odd for a fair coin.</p>
+          <p>This "dull" assumption is the <em>null hypothesis</em>. Picture a fair coin flipped the same number of times, again and again, and drop each run's heads onto a line next to yours. Is yours out among the rare ones, or lost in the crowd?</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Count every way the flips can go</h3>
+          <p>Imagined runs are rough. To be exact, list every possible sequence of heads and tails. With 10 flips there are 2 × 2 × … × 2 = 2<sup>10</sup> = 1024 sequences, and for a fair coin each one is equally likely.</p>
+          <p>Sort them by their number of heads: the columns hold 1, 10, 45, 120, 210, 252, … sequences, the row of Pascal's triangle that builds <a href="../central-limit-theorem/">the bell curve</a>. Now count the sequences at least as far from 5 heads as yours, on both sides. Step through it with Next.</p></div>
+        <figure><canvas id="ex2" width="640" height="420"></canvas>
+          <div class="stepper"><button id="s2Back" class="outline secondary" type="button">← Back</button><span id="s2No" class="stepno"></span><button id="s2Next" type="button">Next →</button></div>
+          <figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Add up the tail: that is the p-value</h3>
+          <p>With your own number of flips the columns are too tall to draw sequence by sequence, so draw each column as its share of all the sequences. The bars make a bell, and your count sits somewhere under it.</p>
+          <p>The results at least as far from half as yours are the two <em>tails</em>, one on each side. Add up their bars: that total is the p-value. It answers exactly one question: if the coin were fair, how often would you see something this lopsided or more?</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>Where to draw the line is a choice</h3>
+          <p>How small is "small"? Ronald Fisher suggested in 1925 that 1 in 20 was a convenient line, and the habit stuck: p under 5 % is called <em>significant</em>. Nothing in the maths picks 5 %. Physicists hunting new particles want about 1 in 3.5 million; a quick check might use 10 %.</p>
+          <p>Grow the tails in from the edges, adding bars while the total stays under the line. Where they stop are the cut-offs: any count beyond them would be called suspicious. A fair coin still lands out there now and then, and each time is a <em>false alarm</em>.</p>
+          <label class="pick">Line at <select id="line"><option value="0.1">10 %</option><option value="0.05" selected>5 %</option><option value="0.01">1 %</option><option value="0.001">0.1 %</option></select></label></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>A small p-value is not the chance the coin is fair</h3>
+          <p>The p-value is worked out assuming the coin is fair, so it can't also tell you how likely that is. To get the chance a suspicious coin is fair, you need to know how many biased coins there were to begin with: that is <a href="../bayes-theorem/">Bayes' theorem</a>.</p>
+          <p>Picture a bag of 1000 coins: 900 fair and 100 that land heads 60 % of the time. Flip each one your number of times and test it at 5 %. A few fair coins get flagged by luck, and some of the biased ones get caught. Of all the flagged coins, how many are fair?</p></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>More flips catch smaller biases</h3>
+          <p>A biased coin piles up its heads around its own chance, not around half. The test catches it when its count lands beyond the cut-offs of step 4. The share of its pile out there is the test's <em>power</em>: how often it catches a coin this biased.</p>
+          <p>More flips make both piles narrower (only like the square root of the flips, as on <a href="../central-limit-theorem/">the bell curve</a> page), so they overlap less. A 55 % coin is caught about 1 time in 7 with 100 flips, but nearly 9 times in 10 with 1000.</p></div>
+        <figure><canvas id="ex6" width="640" height="420"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">7</span>Test 20 things and expect a false alarm</h3>
+          <p>Each test of a fair coin has up to a 5 % chance of a false alarm. Run 20 tests and on average about one will cross the line, from luck alone: 20 × 5 % = 1. The chance at least one does is 1 − 0.95<sup>20</sup> ≈ 64 %.</p>
+          <p>This is the xkcd jelly-bean comic: no link to acne, 20 colours tested, and green comes out "significant". Here each colour is a fair coin flipped your number of times. Report only the winner and you have a headline.</p>
+          <button id="beans" class="outline" type="button">Test 20 new colours</button></div>
+        <figure><canvas id="ex7" width="640" height="400"></canvas><figcaption id="cap7"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>n</strong> is the number of flips and <strong>k</strong> your number of heads. <strong>q</strong> is the coin's real chance of heads. <strong>K</strong> (a capital) is the number of heads in a new run of n flips: a random number, not yet known. <strong>P(…)</strong> is the chance of what is in the brackets. The numbers below are yours from above.</p>
+      <div class="symbols">
+        <div><code class="formula">H₀: q = ½</code><p>In words: the null hypothesis, "the coin is fair" (H₀ is read "H nought"). Everything below is worked out as if it were true.</p></div>
+        <div><code class="formula" id="f2">P(K = k) = (n choose k) ÷ 2ⁿ</code><p>In words: for a fair coin, the chance of exactly k heads is the number of sequences with k heads (Pascal's triangle, step 2) divided by all 2ⁿ sequences.</p></div>
+        <div><code class="formula" id="f3"></code><p>In words: the p-value is the chance a fair coin lands at least as far from half as you did, on either side: the red tails of step 3 added up.</p></div>
+        <div><code class="formula" id="f4">call it significant when p ≤ α;   P(false alarm) ≤ α</code><p>In words: α (the Greek letter alpha) is the line you choose, usually 0.05. A fair coin crosses it at most that often (step 4).</p></div>
+        <div><code class="formula">P(at least one false alarm in m tests) = 1 − (1 − α)<sup>m</sup></code><p>In words: m is the number of tests. With m = 20 and α = 0.05 that is 1 − 0.95<sup>20</sup> ≈ 0.64, and on average m · α = 1 false alarm (step 7).</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Medicine trials.</strong> Half the patients get the new drug, half a dummy pill. The null hypothesis is "the drug does nothing"; a small p-value says the difference between the groups would rarely happen by luck.</li>
+        <li><strong>Websites and apps.</strong> Companies show two versions of a page to different visitors (an A/B test) and check whether the difference in clicks is bigger than luck would make.</li>
+        <li><strong>Particle physics.</strong> A new particle is only announced at "5 sigma": a bump in the data that background noise alone would make about 1 time in 3.5 million. The Higgs boson passed it in July 2012.</li>
+        <li><strong>Genetics.</strong> A study that scans the genome runs about a million independent tests at once, so it uses a much stricter line, p &lt; 0.00000005 (5 % divided by a million), to keep the false alarms of step 7 down.</li>
+        <li><strong>Science news.</strong> "Statistically significant" in a headline nearly always means p &lt; 0.05: a fair coin would rarely do it, not that the effect is big or certainly real.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>The lady tasting tea</h4><p>At Rothamsted, an agricultural research station in England, the scientist Muriel Bristol said she could taste whether the milk or the tea went into the cup first. Ronald Fisher's 1935 book <em>The Design of Experiments</em> turns it into a test: 8 cups, 4 of each, in random order. There are 70 ways to pick 4 cups of 8, so guessing all right by luck is 1 in 70. She is said to have got them all right.</p></article>
+        <article><h4>"Convenient to take this point"</h4><p>The 5 % line comes from Fisher's 1925 book <em>Statistical Methods for Research Workers</em>. P = .05, or 1 in 20, he wrote, is about two spreads from the average, and "it is convenient to take this point as a limit in judging whether a deviation is to be considered significant or not."</p></article>
+        <article><h4>82 years of boys</h4><p>In 1710 John Arbuthnot noticed that more boys than girls were christened in London in each of the 82 years from 1629 to 1710. If boys and girls were a coin toss, the chance of that is (½)<sup>82</sup>. It is often called the first significance test.</p></article>
+        <article><h4>10,000 flips in a prison camp</h4><p>Interned in Denmark during the Second World War, the mathematician John Kerrich tossed a coin 10,000 times and got 5067 heads. That is 67 away from half, and a fair coin is at least that far off about 18 % of the time: no evidence of bias.</p></article>
+        <article><h4>Green jelly beans</h4><p>xkcd comic 882, "Significant" (2011), tests 20 colours of jelly bean for a link to acne at p &lt; 0.05. Only green passes, and the newspaper reads "Green jelly beans linked to acne! … Only 5 % chance of coincidence!"</p></article>
+        <article><h4>Statisticians said it out loud</h4><p>In 2016 the American Statistical Association published six principles on p-values. The second: "P-values do not measure the probability that the studied hypothesis is true, or the probability that the data were produced by random chance alone."</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "p = 3 % means there is a 3 % chance the coin is fair." <strong>But:</strong> it is the chance a fair coin does something at least this lopsided. The chance the coin is fair depends also on how many biased coins were around to begin with (step 5, and <a href="../bayes-theorem/">Bayes' theorem</a>).</li>
+        <li><strong>Not:</strong> "p is above 5 %, so the coin is fair." <strong>But:</strong> it only means the flips don't show a bias. With 10 flips even a 75 % coin usually passes (step 6). Not enough evidence is not evidence of fairness.</li>
+        <li><strong>Not:</strong> "Significant means a big effect." <strong>But:</strong> flip a coin with 50.5 % heads a million times and the p-value is tiny, yet the bias is too small to matter. The p-value says whether, not how much.</li>
+        <li><strong>Not:</strong> "I tested lots of things and one came out under 5 %, so it's real." <strong>But:</strong> with 20 tests you expect about one false alarm from luck alone (step 7). Count all the tests you ran, not just the winner.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://en.wikipedia.org/wiki/P-value" target="_blank" rel="noopener">p-value</a><span>Wikipedia: the definition, a coin-flipping example, the history from Arbuthnot to Fisher, and how p-values are misused.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Lady_tasting_tea" target="_blank" rel="noopener">Lady tasting tea</a><span>Wikipedia: Fisher's experiment, the 1-in-70 count and what it taught about designing tests.</span></li>
+        <li><a href="https://psychclassics.yorku.ca/Fisher/Methods/chap3.htm" target="_blank" rel="noopener">Fisher, Statistical Methods for Research Workers, chapter 3</a><span>The 1925 text where the 1-in-20 line first appears, in Fisher's own words.</span></li>
+        <li><a href="https://www.amstat.org/asa/files/pdfs/p-valuestatement.pdf" target="_blank" rel="noopener">The ASA statement on p-values (2016)</a><span>The American Statistical Association's six principles: what a p-value does and doesn't tell you (PDF).</span></li>
+        <li><a href="https://xkcd.com/882/" target="_blank" rel="noopener">xkcd 882: Significant</a><span>The jelly-bean comic: 20 tests, one false alarm, one headline.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>

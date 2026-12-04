@@ -1,0 +1,30 @@
+/* Hypothesis tests and p-values: the flips slider and buttons, the panel's counts and coin picker, step 2's Back/Next */
+.under .row { display: flex; gap: .4rem .9rem; flex-wrap: wrap; align-items: center; width: 100%; }
+.under button { width: auto; margin: 0; padding: .35rem .8rem; font-size: .88rem; }
+.sl { display: flex; flex-direction: column; gap: .1rem; margin: 0; flex: 1; min-width: 8rem; font-size: .88rem; }
+.sl span { white-space: nowrap; }
+.sl b { font-family: var(--pico-font-family-monospace); margin-left: .2rem; }
+.sl input { margin: 0; }
+table.tally { font-size: .88rem; margin: 0 0 .5rem; }
+table.tally td { padding: .2rem .4rem; }
+table.tally td:last-child { text-align: right; font-family: var(--pico-font-family-monospace); white-space: nowrap; }
+table.tally td.sub { padding-left: 1.2rem; color: var(--ink-2); font-size: .8rem; }
+table.tally tr.ans td { font-weight: 700; color: #dc2626; }
+.dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .4rem; vertical-align: middle; }
+.dot.head { background: #a16207; } .dot.tail { background: #dc2626; border-radius: 2px; }
+.key.you { display: inline-block; width: 3px; height: .9rem; background: #a16207; vertical-align: middle; margin: 0 .2rem 0 .1rem; }
+label.pick { display: flex; gap: .5rem; align-items: center; font-size: .9rem; margin: .4rem 0; }
+label.pick select { width: auto; margin: 0; padding: .3rem 2rem .3rem .6rem; font-size: .88rem; }
+.panel .btns { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.panel .btns button { width: auto; margin: 0; padding: .35rem .7rem; font-size: .85rem; }
+#coinSay { min-height: 2.6em; }
+.step > div > button { width: auto; margin: .3rem 0 0; padding: .35rem .8rem; font-size: .88rem; }
+.stepper { display: flex; align-items: center; gap: .6rem; padding: .4rem .8rem; border-top: 1px solid var(--line); }
+.stepper button { width: auto; margin: 0; padding: .3rem .8rem; font-size: .85rem; }
+.stepper .stepno { font-size: .85rem; color: var(--ink-2); min-width: 4.5em; text-align: center; }
+.stepper #s2Next { margin-left: auto; }
+@media (max-width: 900px) {
+  .sl { font-size: .74rem; min-width: 0; }
+  .under .row { gap: .3rem .6rem; }
+  .under button { padding: .25rem .55rem; font-size: .78rem; }
+}
