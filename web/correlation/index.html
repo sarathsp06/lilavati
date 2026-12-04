@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Correlation · Ice cream sales and drownings rise together. Why? · Lilavati</title>
+  <meta name="description" content="Drag the dots and watch r, the correlation, from −1 to 1. Build it yourself from blue and pink rectangles, and see what it can't tell you: curves, and causes.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/correlation/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="Correlation · Ice cream sales and drownings rise together. Why?">
+  <meta property="og:description" content="Drag the dots and watch r, the correlation, from −1 to 1. Build it yourself from blue and pink rectangles, and see what it can't tell you: curves, and causes.">
+  <meta property="og:url" content="https://lilavati.pages.dev/correlation/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/correlation.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Correlation: Ice cream sales and drownings rise together. Why?">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Correlation · Ice cream sales and drownings rise together. Why?">
+  <meta name="twitter:description" content="Drag the dots and watch r, the correlation, from −1 to 1. Build it yourself from blue and pink rectangles, and see what it can't tell you: curves, and causes.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/correlation.png">
+  <meta name="twitter:image:alt" content="Correlation: Ice cream sales and drownings rise together. Why?">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="correlation">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>Correlation</h1>
+      <p class="hook">Ice cream sales and drownings rise together. Why?</p>
+      <p class="idea">One number from −1 to 1 that says how closely two measurements rise and fall together along a straight line.</p>
+      <p>Below, each dot is one thing measured twice. Drag the dots, or slide r to make data with the link you choose, and watch which dots agree and which disagree. Then build r yourself from rectangles, and see the two things it can't tell you.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What correlation is</h2>
+      <p><strong>Correlation</strong> measures how closely two measurements move together in a straight line: when one is above its average, is the other usually above its average too? The answer is a single number, <strong>r</strong>, the <em>correlation coefficient</em>.</p>
+      <ul>
+        <li><strong>Agree or disagree:</strong> a dot that is above average in both measurements, or below in both, <span class="agree">agrees</span>. A dot above in one and below in the other <span class="disagree">disagrees</span>. Blue always means agree and pink disagree on this page.</li>
+        <li><strong>The rectangle:</strong> from the two averages to the dot. Its area, counted plus for agreeing dots and minus for disagreeing ones, says how strongly that dot pulls r up or down.</li>
+        <li><strong>r:</strong> the rectangles added up and scaled by the spreads, so it always lands between −1 and 1. Near 1: the dots lie close to a rising line. Near −1: a falling line. Near 0: no straight-line link.</li>
+        <li><strong>What it doesn't say:</strong> why. Ice cream sales and drownings both rise on hot days; neither causes the other.</li>
+      </ul>
+      <p>This is part 6 of Statistics. It uses the average from <a href="../mean-median/">part 1</a> and the spread (standard deviation) from <a href="../standard-deviation/">part 2</a>. For the curious, <a href="../dot-product/">the dot product</a> shows why r is the cosine of an angle, and <a href="../least-squares/">least squares</a> fits the line r measures.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" width="800" height="640" aria-label="A scatter of dots you can drag. Dashed lines mark the two averages; the quarters where dots agree are shaded blue and where they disagree pink. The correlation r is shown at the top."></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label class="sl"><span>Make data with r = <b id="rVal">0.70</b></span><input id="rset" type="range" min="-1" max="1" step="0.05" value="0.7" aria-label="Make new data with this correlation"></label>
+              <span data-local><button id="sweep" class="outline" type="button">Pause</button></span>
+              <label class="chk"><input id="rects" type="checkbox"> Rectangles</label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>Your dots</h4>
+          <table class="tally"><tbody>
+            <tr><td>Dots</td><td id="tN"></td></tr>
+            <tr><td>Averages <span class="ov">x</span> and ȳ</td><td id="tM"></td></tr>
+            <tr><td><span class="dot ag"></span>Agreeing dots</td><td id="tA"></td></tr>
+            <tr><td><span class="dot dis"></span>Disagreeing dots</td><td id="tD"></td></tr>
+            <tr><td class="sub">blue rectangles add to</td><td id="tAr"></td></tr>
+            <tr><td class="sub">pink rectangles add to</td><td id="tDr"></td></tr>
+            <tr><td>Covariance (sum ÷ dots)</td><td id="tC"></td></tr>
+            <tr><td>Spreads s<sub>x</sub> and s<sub>y</sub></td><td id="tS"></td></tr>
+            <tr class="ans"><td>r = covariance ÷ (s<sub>x</sub> · s<sub>y</sub>)</td><td id="tR"></td></tr>
+            <tr><td class="sub">r² (share explained by a line)</td><td id="tR2"></td></tr>
+          </tbody></table>
+          <p class="hint-s">Drag a dot; tap an empty spot to add one; drag a dot off the edge to remove it.</p>
+          <div class="btns"><button id="fresh" class="outline" type="button">New random dots</button><button id="ushape" class="outline secondary" type="button">A U shape</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Slide r all the way to 1.</strong> <span>Every dot lands on one rising line and every dot is blue: above average in x means above average in y, every time.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Slide r to 0.</strong> <span>The dots look like a shapeless cloud. Turn on Rectangles: the blue and pink areas are there, but they cancel exactly.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Slide r to −0.8.</strong> <span>Now most dots are pink: when x is above its average, y tends to be below. The cloud leans down.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Start from r = 0.9 and drag one dot into the top-left corner.</strong> <span>One dot far from the averages draws a huge pink rectangle, and r drops a long way. A single odd point can make or break a correlation.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Press "A U shape".</strong> <span>y follows x exactly, along a curve, yet r is 0: the left arm is pink, the right arm blue, and they cancel. r only sees straight lines.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>Building r from your dots, step by step</h2>
+      <p class="lead">These pictures use the dots you set up above. Change them and the figures follow.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>Measure every dot from the averages</h3>
+          <p>Find the average of all the x's, written <span class="ov">x</span> ("x-bar"), and the average of all the y's, ȳ (as in <a href="../mean-median/">part 1</a>). Draw them as two dashed lines. They cross at the centre of the cloud.</p>
+          <p>Now move the axes there. Each dot gets two new numbers: x − <span class="ov">x</span>, how far it is right (+) or left (−) of the average, and y − ȳ, how far above (+) or below (−). Correlation only cares about these two distances, not about where the cloud sits.</p></div>
+        <figure><canvas id="ex1" width="640" height="420"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Each dot draws a rectangle, blue or pink</h3>
+          <p>Multiply the two distances: (x − <span class="ov">x</span>) · (y − ȳ). That is the area of the rectangle from the centre to the dot, with a sign. Above and right: plus times plus is plus. Below and left: minus times minus is plus too. Both are dots that <span class="agree">agree</span>, drawn blue.</p>
+          <p>Above and left, or below and right: plus times minus is minus. Those dots <span class="disagree">disagree</span>, drawn pink. Dots far from the centre draw big rectangles; dots near an average line draw thin ones that hardly count. Step through it with Next.</p></div>
+        <figure><canvas id="ex2" width="640" height="420"></canvas><figcaption id="cap2"></figcaption>
+          <div class="figctl"><button id="s2back" class="outline secondary" type="button">← Back</button><span id="s2no" class="stepno"></span><button id="s2next" type="button">Next →</button></div></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Add them up: the covariance</h3>
+          <p>Lay the blue rectangles end to end along a line, by area: the line grows to the right. Then lay the pink ones back from where the blue ended. Where you stop is the sum of all the products: more blue than pink ends to the right of 0, more pink ends to the left.</p>
+          <p>Divide that sum by the number of dots and you have the average rectangle, called the <strong>covariance</strong>. Its sign already tells you which way the cloud leans.</p></div>
+        <figure><canvas id="ex3" width="640" height="420"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>Divide by the spreads: r, between −1 and 1</h3>
+          <p>The covariance has a problem: it depends on the units. Measure x in centimetres instead of metres and every rectangle gets 100 times wider, so the covariance is 100 times bigger, though the cloud's shape hasn't changed at all.</p>
+          <p>The fix: divide by the spread of x and the spread of y, s<sub>x</sub> and s<sub>y</sub> (the standard deviations from <a href="../standard-deviation/">part 2</a>). They grow with the units too, so the units cancel. The covariance can never be bigger than s<sub>x</sub> · s<sub>y</sub>; it equals it only when every dot is on one rising line. So r = covariance ÷ (s<sub>x</sub> · s<sub>y</sub>) is always between −1 and 1. (Why never more? r is the cosine of the angle between the list of x-distances and the list of y-distances, see <a href="../dot-product/">the dot product</a>.)</p></div>
+        <figure><canvas id="ex4" width="640" height="420"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>r only measures straight lines</h3>
+          <p>r adds up agree and disagree. On a U shape the left arm falls (pink) and the right arm rises (blue), and they cancel: r = 0, although y depends on x perfectly. Zero correlation means no <em>straight-line</em> link, not no link.</p>
+          <p>The statistician Frank Anscombe made the same point in 1973 with four sets of 11 points. All four have the same averages and the same r = 0.816 and the same best line, but one is a curve and two hang on a single odd point. Pick a case and check the numbers: always draw the dots before you trust r.</p>
+          <label class="pick">Show <select id="case"><option value="u" selected>a perfect U shape</option><option value="q">Anscombe's quartet</option></select></label></div>
+        <figure><canvas id="ex5" width="640" height="420"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>Correlation is not causation: the hidden third factor</h3>
+          <p>Here are 150 made-up summer weeks. Weeks with more ice creams sold have more drownings: r is high. But ice cream doesn't drown anyone. The hot weather drives both: more people buy ice cream, and more people swim.</p>
+          <p>To see it, look only at weeks with about the same temperature. Inside each band the link mostly vanishes: r drops close to 0. The temperature, a third factor hidden from the first picture, made the correlation.</p></div>
+        <figure><canvas id="ex6" width="640" height="420"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">7</span>Optional: r² is the share a line explains</h3>
+          <p>Draw the best straight line through your dots (the <a href="../least-squares/">least squares</a> line; its slope is r · s<sub>y</sub> ÷ s<sub>x</sub>). Measure how far each dot is above or below ȳ, square and add: that is all the up-and-down in y. Then measure from the line instead: less is left over.</p>
+          <p>The share that disappears is exactly r². With r = 0.5, a line explains only 0.5 × 0.5 = 25 % of the up-and-down; three-quarters is left. That is why an r of 0.5 is weaker than it sounds.</p></div>
+        <figure><canvas id="ex7" width="640" height="420"></canvas><figcaption id="cap7"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: there are <strong>n</strong> dots; dot number i (from 1 to n) is at (x<sub>i</sub>, y<sub>i</sub>). <strong><span class="ov">x</span></strong> and <strong>ȳ</strong> are the averages, <strong>s<sub>x</sub></strong> and <strong>s<sub>y</sub></strong> the spreads. <strong>Σ</strong> (capital sigma) means "add this up for every dot". The numbers are yours from above.</p>
+      <div class="symbols">
+        <div><code class="formula" id="f1"></code><p>In words: each dot's rectangle, its distance from <span class="ov">x</span> times its distance from ȳ. Plus means it agrees, minus that it disagrees (step 2).</p></div>
+        <div><code class="formula" id="f2"></code><p>In words: the covariance is the average rectangle: add them all up and divide by the number of dots (step 3).</p></div>
+        <div><code class="formula" id="f3"></code><p>In words: the correlation is the covariance divided by both spreads, so the units cancel and it always lies between −1 and 1 (step 4).</p></div>
+        <div><code class="formula" id="f4"></code><p>In words: r squared is the share of the squared up-and-down in y that the best line takes away (step 7). Some books divide the covariance and the spreads by n − 1 instead of n; r comes out the same, because the n − 1 cancels.</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Health news.</strong> "People who drink coffee live longer" is a correlation found in a survey. Whether coffee is the cause needs more: a trial where people are given coffee or not at random, so no hidden factor can sort them.</li>
+        <li><strong>Saving and investing.</strong> Shares that rise and fall together (r near 1) don't protect each other. Spreading money over things with low or negative correlation is what makes a mix safer.</li>
+        <li><strong>Heredity.</strong> Tall parents tend to have tall children; Galton spent years measuring families to study exactly this link. The r is well below 1, which leads to <a href="../regression-to-the-mean/">regression to the mean</a>, part 7.</li>
+        <li><strong>Tests and exams.</strong> A test is trusted when scores on two sittings correlate strongly, and a school entrance test is judged by how well its scores correlate with later results.</li>
+        <li><strong>Recommendations.</strong> "People who liked this also liked…" finds people whose ratings correlate with yours and suggests what they liked.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Forearms and height, 1888</h4><p>Francis Galton worked out correlation in 1888 from measurements of forearm length and height, in a paper called "Co-relations and their measurement, chiefly from anthropometric data". Karl Pearson later turned his idea into the formula used today.</p></article>
+        <article><h4>Why the letter r</h4><p>r comes from Galton's word "reversion", later "regression": children of very tall parents tend to be less tall. He was already using the letter for it in 1877, before correlation had a name.</p></article>
+        <article><h4>Anscombe's quartet, 1973</h4><p>Frank Anscombe published four sets of 11 points in <em>The American Statistician</em> in 1973. All have <span class="ov">x</span> = 9, ȳ = 7.50, r = 0.816 and the best line y = 3.00 + 0.500 · x, and they look nothing alike. Step 5 draws them; you can check every number.</p></article>
+        <article><h4>The Datasaurus</h4><p>In 2017 Justin Matejka and George Fitzmaurice of Autodesk Research made 13 sets of 142 points, one shaped like a dinosaur, that all share the same averages, spreads and r = −0.06.</p></article>
+        <article><h4>Chocolate and Nobel prizes</h4><p>In 2012 Franz Messerli reported in the <em>New England Journal of Medicine</em> that across 23 countries, chocolate eaten per person and Nobel laureates per 10 million people correlate with r = 0.791. Switzerland came top in both. Richer countries can afford both chocolate and science.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "They are correlated, so one causes the other." <strong>But:</strong> a hidden third factor can drive both (step 6), the cause can run the other way, or it can be chance. Correlation is a clue, not a proof.</li>
+        <li><strong>Not:</strong> "r = 0 means the two have nothing to do with each other." <strong>But:</strong> it means no straight-line link. A U shape or a circle can have r = 0 with y fixed exactly by x (step 5).</li>
+        <li><strong>Not:</strong> "A bigger r means a steeper line." <strong>But:</strong> r says how close the dots are to a line, not how steep it is. A nearly flat line with every dot on it has r = 1.</li>
+        <li><strong>Not:</strong> "r = 0.5 means the line explains half." <strong>But:</strong> it explains r² = 25 % of the up-and-down in y (step 7).</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://www.mathsisfun.com/data/correlation.html" target="_blank" rel="noopener">Correlation (Maths is Fun)</a><span>Ice cream sales against temperature worked out by hand, and the heat-wave arch that gives r = 0.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Anscombe%27s_quartet" target="_blank" rel="noopener">Anscombe's quartet</a><span>Wikipedia: the four data sets in full, their shared numbers, and the Datasaurus that followed.</span></li>
+        <li><a href="https://www.tylervigen.com/spurious-correlations" target="_blank" rel="noopener">Spurious correlations</a><span>Tyler Vigen's collection of things that rise and fall together for no reason at all.</span></li>
+        <li><a href="https://guessthecorrelation.com/" target="_blank" rel="noopener">Guess the correlation</a><span>A game by Omar Wagih: see a scatter, guess r, and train your eye.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Pearson_correlation_coefficient" target="_blank" rel="noopener">Pearson correlation coefficient</a><span>Wikipedia: the formula in every form, the history from Bravais to Galton and Pearson, and the geometry.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
