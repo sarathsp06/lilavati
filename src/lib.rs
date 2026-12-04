@@ -19,6 +19,7 @@
 //! - `bayes`: Bayes' theorem: how a positive test changes the chance of being ill, counted in people.
 //! - `galton`: the bell curve: Galton boards, Pascal's triangle, adding random nudges (the central limit theorem).
 //! - `averages`: mean, median and mode: the balance point, the middle one, the most common, and why they disagree.
+//! - `spread`: standard deviation: distances to the mean, squared into squares; the variance and its side.
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
 pub mod fourier;
 pub mod motion;
@@ -44,3 +45,4 @@ pub mod attention;
 pub mod bayes;
 pub mod galton;
 pub mod averages;
+pub mod spread;
