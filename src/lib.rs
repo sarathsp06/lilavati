@@ -21,6 +21,7 @@
 //! - `averages`: mean, median and mode: the balance point, the middle one, the most common, and why they disagree.
 //! - `spread`: standard deviation: distances to the mean, squared into squares; the variance and its side.
 //! - `sampling`: polls: random samples, how much their share wobbles (√(p·(1 − p) ÷ n)) and the margin of error.
+//! - `hypothesis`: hypothesis tests and p-values: is a coin fair? Tail areas, the 5 % line, power, many tests.
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
 pub mod fourier;
 pub mod motion;
@@ -48,3 +49,4 @@ pub mod galton;
 pub mod averages;
 pub mod spread;
 pub mod sampling;
+pub mod hypothesis;
