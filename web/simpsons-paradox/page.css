@@ -1,0 +1,41 @@
+/* Simpson's paradox: the patient sliders under the picture, the cure-rate sliders and sums in the panel, the tank step's Back/Next */
+.under .row { display: flex; gap: .4rem .9rem; flex-wrap: wrap; align-items: center; width: 100%; }
+.under .say { margin: 0; flex-basis: 100%; }
+.under .views { gap: .3rem 1.2rem; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem .9rem; width: 100%; }
+.grid4[hidden], .under .row[hidden] { display: none; }
+.sl { display: flex; flex-direction: column; gap: .1rem; margin: 0; flex: 1; min-width: 7rem; font-size: .88rem; }
+.sl span { white-space: nowrap; }
+.sl b { font-family: var(--pico-font-family-monospace); margin-left: .2rem; }
+.sl input { margin: 0; }
+.chk { display: flex; gap: .35rem; align-items: center; margin: 0; font-size: .9rem; white-space: nowrap; }
+.chk input { margin: 0; }
+.panel .rates { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .8rem; margin-bottom: .4rem; }
+.panel .rates .sl { min-width: 0; font-size: .84rem; }
+table.tally { font-size: .86rem; margin: 0 0 .6rem; }
+table.tally th, table.tally td { padding: .22rem .4rem; }
+table.tally th.ta { color: #2563eb; text-align: right; } table.tally th.tb { color: #ea580c; text-align: right; }
+table.tally td + td { text-align: right; font-family: var(--pico-font-family-monospace); white-space: nowrap; font-size: .8rem; }
+table.tally td.win { font-weight: 800; background: #fef3c7; }
+table.tally tr.all td { border-top: 2px solid var(--line); }
+.key-sw, .panel .key { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: .4rem; vertical-align: middle; }
+.panel .key.easy { background: #16a34a; } .panel .key.hard { background: #7c3aed; }
+.panel .key.all { border-radius: 2px; height: 3px; width: 1.1rem; background: #1c1917; }
+.panel .btns { display: flex; gap: .4rem; flex-wrap: wrap; }
+.panel .btns button { width: auto; margin: 0; padding: .35rem .7rem; font-size: .85rem; }
+label.pick { display: flex; gap: .5rem; align-items: center; font-size: .9rem; margin: .4rem 0 0; flex-wrap: wrap; }
+label.pick b { font-family: var(--pico-font-family-monospace); min-width: 3em; }
+label.pick input[type=range] { flex: 1; min-width: 10rem; margin: 0; }
+label.pick select { width: auto; margin: 0; padding: .3rem 2rem .3rem .6rem; font-size: .88rem; }
+/* step 3: Back / Next under the tanks */
+.step figure .stager { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; display: grid; gap: .4rem; }
+.stager .say { font-size: .9rem; min-height: 2.8em; }
+.stager button { width: auto; margin: 0; padding: .3rem .8rem; font-size: .85rem; }
+.stager .stepno { font-size: .85rem; color: var(--ink-2); min-width: 5em; text-align: center; }
+.stager #f3 { margin-left: auto; }
+@media (max-width: 900px) {
+  .grid4 { grid-template-columns: 1fr 1fr; gap: .15rem .7rem; }
+  .sl { font-size: .74rem; min-width: 0; }
+  .chk { font-size: .8rem; }
+  .under .row { gap: .3rem .7rem; }
+}

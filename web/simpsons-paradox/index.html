@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simpson's paradox · A treatment can win in every group and still lose overall · Lilavati</title>
+  <meta name="description" content="Open surgery cured more patients with small kidney stones and more with large ones, yet fewer overall. Move the patients between groups and watch an average flip, with every sum shown.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/simpsons-paradox/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="Simpson's paradox · A treatment can win in every group and still lose overall">
+  <meta property="og:description" content="Open surgery cured more patients with small kidney stones and more with large ones, yet fewer overall. Move the patients between groups and watch an average flip, with every sum shown.">
+  <meta property="og:url" content="https://lilavati.pages.dev/simpsons-paradox/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/simpsons-paradox.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Simpson's paradox: A treatment can win in every group and still lose overall">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Simpson's paradox · A treatment can win in every group and still lose overall">
+  <meta name="twitter:description" content="Open surgery cured more patients with small kidney stones and more with large ones, yet fewer overall. Move the patients between groups and watch an average flip, with every sum shown.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/simpsons-paradox.png">
+  <meta name="twitter:image:alt" content="Simpson's paradox: A treatment can win in every group and still lose overall">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="simpsons-paradox">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>Simpson's paradox</h1>
+      <p class="hook">A treatment can win in every group and still lose overall</p>
+      <p class="idea">Compare two treatments group by group and one wins every time; add the groups together and the other one wins. No sum is wrong.</p>
+      <p>Below are the real numbers from a 1986 study of kidney stone operations. Move patients between the easy and the hard group, change how often each treatment works, and watch the overall winner flip while the group winners stay put.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What Simpson's paradox is</h2>
+      <p><strong>Simpson's paradox</strong> is when a comparison points one way inside every group, and the other way once the groups are put together.</p>
+      <ul>
+        <li><strong>The groups:</strong> some way of splitting the people up, here kidney stones that are small (easy to treat) or large (hard).</li>
+        <li><strong>The rates:</strong> in each group, the share of patients each treatment cured. Treatment A has the higher share in both groups.</li>
+        <li><strong>The total:</strong> add up all of A's patients and all of B's, and B has the higher share.</li>
+        <li><strong>Why:</strong> an overall rate is an average of the group rates, weighted by how many patients each group has. A got mostly hard cases, B mostly easy ones, so their averages use very different weights.</li>
+      </ul>
+      <p>It builds on two earlier parts of this chapter: the <a href="../mean-median/">average</a> (here a weighted one) and <a href="../correlation/">correlation</a>, where the same flip turns a trend line from uphill to downhill.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="600" aria-label="Bars for treatments A and B: the share cured with small stones, with large stones, and with all patients; A is taller in both groups but shorter overall"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row views">
+              <label class="chk"><input type="radio" name="view" id="vBars" value="bars" checked> Bars</label>
+              <label class="chk"><input type="radio" name="view" id="vDots" value="dots"> Scatter</label>
+            </div>
+            <div class="grid4" id="counts">
+              <label class="sl"><span>A, small stones <b id="nAsV"></b></span><input id="nAs" type="range" min="0" max="400" step="1" value="87" aria-label="Patients with small stones given treatment A"></label>
+              <label class="sl"><span>A, large stones <b id="nAlV"></b></span><input id="nAl" type="range" min="0" max="400" step="1" value="263" aria-label="Patients with large stones given treatment A"></label>
+              <label class="sl"><span>B, small stones <b id="nBsV"></b></span><input id="nBs" type="range" min="0" max="400" step="1" value="270" aria-label="Patients with small stones given treatment B"></label>
+              <label class="sl"><span>B, large stones <b id="nBlV"></b></span><input id="nBl" type="range" min="0" max="400" step="1" value="80" aria-label="Patients with large stones given treatment B"></label>
+            </div>
+            <div class="row" id="gapRow" hidden>
+              <label class="sl"><span>How much harder the hard course is <b id="gapV"></b></span><input id="gap" type="range" min="0" max="100" step="1" value="70" aria-label="How much harder the hard course is"></label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <div id="barsPanel">
+            <h4>Patients in each group</h4>
+            <p class="hint-s">The sliders under the picture. A is open surgery, B is keyhole surgery through the skin (PCNL); small stones are under 2 cm.</p>
+            <h4>Share cured</h4>
+            <div class="rates">
+              <label class="sl"><span>A, small <b id="rAsV"></b></span><input id="rAs" type="range" min="0" max="100" step="0.1" value="93.1" aria-label="Share cured by A with small stones"></label>
+              <label class="sl"><span>A, large <b id="rAlV"></b></span><input id="rAl" type="range" min="0" max="100" step="0.1" value="73" aria-label="Share cured by A with large stones"></label>
+              <label class="sl"><span>B, small <b id="rBsV"></b></span><input id="rBs" type="range" min="0" max="100" step="0.1" value="86.7" aria-label="Share cured by B with small stones"></label>
+              <label class="sl"><span>B, large <b id="rBlV"></b></span><input id="rBl" type="range" min="0" max="100" step="0.1" value="68.8" aria-label="Share cured by B with large stones"></label>
+            </div>
+            <h4>The sums</h4>
+            <table class="tally"><thead><tr><th></th><th class="ta">A</th><th class="tb">B</th></tr></thead><tbody>
+              <tr><td>Small</td><td id="tAs"></td><td id="tBs"></td></tr>
+              <tr><td>Large</td><td id="tAl"></td><td id="tBl"></td></tr>
+              <tr class="all"><td>All</td><td id="tA"></td><td id="tB"></td></tr>
+            </tbody></table>
+            <div class="btns"><button id="pKidney" class="outline">Kidney stones, 1986</button><button id="pSame" class="outline secondary">Same mix for both</button></div>
+          </div>
+          <div id="dotsPanel" hidden>
+            <h4>Hours of practice and test scores</h4>
+            <p class="hint-s">Each dot is a student. Green dots take an easy course, violet dots a hard one that needs more practice and gets lower scores.</p>
+            <table class="tally"><tbody>
+              <tr><td><span class="key easy"></span>Easy course</td><td id="sE"></td></tr>
+              <tr><td><span class="key hard"></span>Hard course</td><td id="sH"></td></tr>
+              <tr><td><span class="key all"></span>Everyone together</td><td id="sAll"></td></tr>
+            </tbody></table>
+            <p class="hint-s">The numbers are the slopes of the straight lines: points of score for each extra hour of practice.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Look at the kidney stone numbers.</strong> <span>A's bar is taller with small stones (93.1 % against 86.7 %) and with large stones (73.0 % against 68.8 %), yet shorter for all patients (78.0 % against 82.6 %).</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Give both treatments the same mix of patients.</strong> <span>With 175 small and 175 large stones each, A wins overall too. The flip needs the mixes to differ.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Send B the hard cases instead.</strong> <span>Swap the patients: now A gets mostly small stones and wins overall by far more than it does in either group.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Make large stones almost as easy as small ones.</strong> <span>When the two groups have nearly the same cure rate, the mix hardly matters and the flip goes away, even with the 1986 mixes.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Switch to the scatter and slide the gap.</strong> <span>Inside each course more practice means a higher score. Past a gap of about 40 % the line through everyone tips downhill.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>How the winner flips, step by step</h2>
+      <p class="lead">These pictures use the patients and cure rates you set above (the scatter step uses the scatter's gap). In every picture blue is treatment A and orange is treatment B; the paler shade is small stones, the full shade large stones.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>Group by group, one treatment is ahead</h3>
+          <p>Each square is one patient; a filled square was cured. Count them in each group: cured patients ÷ all patients in that group gives the cure rate.</p>
+          <p>Compare the two treatments only on the same kind of stone, small with small and large with large. With the 1986 numbers A is ahead in both rows.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>All together, the other one is ahead</h3>
+          <p>Now forget the stone sizes. Pour each treatment's two groups into one pile: add the cured patients, add all the patients, and divide.</p>
+          <p>The cured squares sink to the bottom of each pile, so how high they reach is the overall cure rate. With the 1986 numbers B's pile is filled higher.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Why: A got most of the hard cases</h3>
+          <p>Draw each group as a tank: its width is how many patients it has, and the water in it reaches that group's cure rate. A's tank is mostly the wide large-stone part, where any treatment does worse. B's is mostly small stones.</p>
+          <p>Lift the wall between the two parts and the water levels out. The level it settles at is the overall rate, and it ends up near the level of the wider part. Step through it with Next.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption>
+          <div class="under stager">
+            <p class="say" id="say3" aria-live="polite"></p>
+            <div class="row">
+              <button id="b3" class="outline secondary" type="button">← Back</button>
+              <span id="n3" class="stepno"></span>
+              <button id="f3" type="button">Next →</button>
+            </div>
+          </div></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>A weighted average can land anywhere in between</h3>
+          <p>A treatment's overall rate is its small-stone rate and its large-stone rate mixed in the proportions of its own patients. Across the bottom is the share of hard cases; each line runs from the treatment's small-stone rate (none hard) to its large-stone rate (all hard).</p>
+          <p>A's line lies above B's everywhere, so at the <em>same</em> mix A always wins. But each treatment sits at its own mix: A far to the right, B far to the left. Slide the grey line to compare both at one mix.</p>
+          <label class="pick">Same mix for both: large stones <b id="mixV"></b> <input id="mix" type="range" min="0" max="100" step="1" value="50"></label></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>Berkeley, 1973: the same flip with six groups</h3>
+          <p>In autumn 1973 the University of California, Berkeley admitted 44 % of the men and 35 % of the women who applied for graduate study. In the six largest departments, though, women had the higher admission rate in four of the six.</p>
+          <p>The bottom bars show where people applied. About half the men applied to departments A and B, which took most of their applicants. Most women applied to C to F, which turned most people away. The weights again did the flipping.</p></div>
+        <figure><canvas id="ex5" width="640" height="420"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>In a scatter plot, the trend line turns over</h3>
+          <p>The same thing happens with a <a href="../correlation/">correlation</a>. Inside each course, students who practise more score higher: both coloured lines go uphill. But the hard course needs more practice and gets lower scores, so its cloud sits down and to the right.</p>
+          <p>Fit one straight line through everyone and it is pulled from the high-left cloud to the low-right one: downhill. This picture uses the gap you set in the scatter above.</p></div>
+        <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">7</span>Which answer to trust depends on what causes what</h3>
+          <p>Both answers are correct sums; they answer different questions. To choose, ask what decided the groups. If the group came first and also steered the choice of treatment (doctors sent large stones to open surgery), compare within the groups.</p>
+          <p>If the treatment itself moves people between the groups, the groups are part of its effect and the total is the fair comparison. The numbers alone cannot tell you which case you are in.</p>
+          <label class="pick">Case <select id="cause"><option value="0" selected>kidney stones</option><option value="1">Berkeley admissions</option><option value="2">a pill that lowers blood pressure</option></select></label></div>
+        <figure><canvas id="ex7" width="640" height="400"></canvas><figcaption id="cap7"></figcaption></figure>
+      </div>
+
+      <details class="deeper"><summary>Going further: the overall gap taken apart</summary>
+        <p>The gap between the overall rates splits exactly into three parts. Write w<sub>A</sub> for A's share of large-stone patients and w<sub>B</sub> for B's (w for "weight"), and a<sub>small</sub>, a<sub>large</sub>, b<sub>small</sub>, b<sub>large</sub> for the four cure rates. Then</p>
+        <p><code class="formula">A's rate − B's rate = (1 − w<sub>A</sub>)·(a<sub>small</sub> − b<sub>small</sub>) + w<sub>A</sub>·(a<sub>large</sub> − b<sub>large</sub>) + (w<sub>A</sub> − w<sub>B</sub>)·(b<sub>large</sub> − b<sub>small</sub>)</code></p>
+        <p>In words: A's lead with small stones, A's lead with large stones (each counted in proportion to A's own patients), and then the price of A's harder mix: how many more hard cases A took, times how much worse hard cases go. The first two are positive when A is better in both groups; Simpson's paradox is the third one being bigger than them. The bars below are your numbers.</p>
+        <figure><canvas id="ex8" width="640" height="340"></canvas><figcaption id="cap8"></figcaption></figure>
+      </details>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>n</strong> is a number of patients and <strong>c</strong> a number cured; a subscript says which group, so n<sub>small</sub> is the patients with small stones. <strong>r</strong> is a cure rate (r<sub>A</sub> is A's overall rate) and <strong>w</strong> is a weight: the share of a treatment's patients who are in the large-stone group, between 0 and 1. The numbers are yours from above.</p>
+      <div class="symbols">
+        <div><code class="formula" id="fm1"></code><p>In words: a cure rate is the cured patients divided by all the patients in that group (step 1).</p></div>
+        <div><code class="formula" id="fm2"></code><p>In words: the overall rate adds up the cured and the patients of both groups before dividing (step 2).</p></div>
+        <div><code class="formula" id="fm3"></code><p>In words: the same overall rate, as the two group rates mixed by the weight w, A's share of hard cases (steps 3 and 4).</p></div>
+        <div><code class="formula">r<sub>A</sub>(w) &gt; r<sub>B</sub>(w) at every w, yet r<sub>A</sub>(w<sub>A</sub>) &lt; r<sub>B</sub>(w<sub>B</sub>)</code><p>In words: Simpson's paradox. At any one mix A beats B, but A at its own mix loses to B at B's mix. That needs the mixes w<sub>A</sub> and w<sub>B</sub> to be different (step 4).</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Medical studies.</strong> When doctors choose who gets which treatment, the sickest patients often get the stronger one. Comparing raw cure rates then punishes the stronger treatment, which is why trials assign treatments at random.</li>
+        <li><strong>Hospital league tables.</strong> A hospital that takes the hardest cases can have the highest death rate overall and the lowest in every kind of case. Fair tables compare like with like ("case-mix adjustment").</li>
+        <li><strong>Covid death rates.</strong> Early in 2020, the share of known cases who died was higher in Italy than in China, yet lower in every age group: Italy's cases were much older.</li>
+        <li><strong>Admissions and pay.</strong> A company or a university can look biased overall and not in any single department, or the other way round, depending on where people apply. Berkeley in 1973 is the famous case.</li>
+        <li><strong>Sports averages.</strong> One batter can have the better average in each of two seasons and the worse average over both, when they batted far more in their weaker season.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Named after a 1951 paper</h4><p>Edward H. Simpson described it in "The Interpretation of Interaction in Contingency Tables" in the Journal of the Royal Statistical Society in 1951. Colin Blyth gave it the name "Simpson's paradox" in 1972.</p></article>
+        <article><h4>Spotted 50 years earlier</h4><p>Karl Pearson in 1899 and Udny Yule in 1903 had already described the effect, which is why it is also called the Yule–Simpson effect.</p></article>
+        <article><h4>350 patients each</h4><p>Charig and colleagues compared kidney stone operations in the BMJ on 29 March 1986: open surgery cured 273 of 350 patients (78 %), keyhole surgery 289 of 350 (83 %). Split by stone size, open surgery was ahead in both groups: 81 of 87 and 192 of 263, against 234 of 270 and 55 of 80.</p></article>
+        <article><h4>Berkeley's 12,763 applicants</h4><p>For autumn 1973, 8442 men and 4321 women applied to graduate study at Berkeley; about 44 % of the men and 35 % of the women got in. Bickel, Hammel and O'Connell (Science, 1975) found that women tended to apply to the departments that were hardest to get into.</p></article>
+        <article><h4>Jeter and Justice</h4><p>David Justice had a better batting average than Derek Jeter in 1995 (.253 against .250) and in 1996 (.321 against .314), but Jeter's was better over the two years together: 195 hits in 630 at bats (.310) against Justice's 149 in 551 (.270).</p></article>
+        <article><h4>Once in 60 tables</h4><p>Fill a two-by-two-by-two table of chances completely at random and the order flips like this with a chance of exactly 1 in 60 (Pavlides and Perlman, 2009).</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "One of the two numbers must be a mistake." <strong>But:</strong> both are correct sums. They answer different questions: "which did better on these patients?" and "which is better for a patient like this one?"</li>
+        <li><strong>Not:</strong> "Always trust the split numbers." <strong>But:</strong> only when the groups were there before the treatment and steered who got it. If the treatment changes which group you end up in, the split numbers mislead (step 7).</li>
+        <li><strong>Not:</strong> "It only happens with tiny samples." <strong>But:</strong> the kidney study had 700 patients and Berkeley over 12,000 applicants. It is plain arithmetic about weights, not luck.</li>
+        <li><strong>Not:</strong> "Splitting into more groups always gets you closer to the truth." <strong>But:</strong> another split (by age, say) could flip the answer again. Only knowing what causes what tells you when to stop.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://en.wikipedia.org/wiki/Simpson%27s_paradox" target="_blank" rel="noopener">Simpson's paradox</a><span>Wikipedia: the kidney stone, Berkeley and batting tables in full, and the history from Pearson and Yule to Simpson.</span></li>
+        <li><a href="https://plato.stanford.edu/entries/paradox-simpson/" target="_blank" rel="noopener">Simpson's Paradox</a><span>Stanford Encyclopedia of Philosophy: Simpson's own 1951 example and how causal diagrams decide which numbers to trust.</span></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9960320/" target="_blank" rel="noopener">Simpson's Paradox in Clinical Research: A Cautionary Tale</a><span>Bonovas and Piovani (2023): the kidney stone table and examples from hospitals and Covid, written for doctors.</span></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1339981/" target="_blank" rel="noopener">Charig et al. (1986), BMJ</a><span>The original kidney stone study: open surgery, keyhole surgery and shock waves compared on over 1000 patients.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>

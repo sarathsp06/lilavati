@@ -1,0 +1,4 @@
+  { slug: 'simpsons-paradox', kind: 'application', title: "Simpson's paradox", hook: 'A treatment can win in every group and still lose overall', tagline: 'Compare two treatments group by group and one wins every time; add the groups together and the other one wins. No sum is wrong.', name: "Simpson's paradox", status: 'live', topic: 'Statistics', level: 'Starter', color: '#9f1239', previewFile: true,
+    idea: 'An overall rate is a weighted average of the group rates, so different mixes of easy and hard cases can reverse a comparison that holds in every group.',
+    blurb: 'Move kidney stone patients between treatments, watch the overall winner flip while the group winners stay, and see the same flip in Berkeley admissions and a scatter plot.',
+    related: ['correlation', 'regression-to-the-mean', 'bayes-theorem', 'mean-median'] },

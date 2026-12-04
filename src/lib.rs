@@ -23,6 +23,7 @@
 //! - `sampling`: polls: random samples, how much their share wobbles (√(p·(1 − p) ÷ n)) and the margin of error.
 //! - `hypothesis`: hypothesis tests and p-values: is a coin fair? Tail areas, the 5 % line, power, many tests.
 //! - `correlation`: correlation: rectangles from the averages, covariance, r between −1 and 1, Anscombe's quartet.
+//! - `simpson`: Simpson's paradox: a treatment ahead in every group but behind overall, weighted averages.
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
 //! - `regression`: regression to the mean: skill + luck, the best fall back, Galton's heights.
 pub mod fourier;
@@ -54,3 +55,4 @@ pub mod sampling;
 pub mod hypothesis;
 pub mod correlation;
 pub mod regression;
+pub mod simpson;
