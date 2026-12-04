@@ -6,7 +6,10 @@ import { CONCEPTS, CHAPTERS, card } from './concepts.js';
 import { Plane, COL, I2, apply, rot, mul } from './la.js';
 
 document.getElementById('cards').innerHTML = CONCEPTS.filter(c => c.status === 'live' && !c.series).map(card).join('');
-document.getElementById('cards-la').innerHTML = CHAPTERS[0].slugs.map(s => card(CONCEPTS.find(c => c.slug === s))).join('');
+// one card grid per chapter, in the chapter's own order
+const chapterCards = (ch, id) => { document.getElementById(id).innerHTML = ch.slugs.map(s => CONCEPTS.find(c => c.slug === s)).filter(c => c && c.status === 'live').map(card).join(''); };
+chapterCards(CHAPTERS[0], 'cards-la');
+chapterCards(CHAPTERS[1], 'cards-stats');
 document.getElementById('soon').innerHTML = CONCEPTS.filter(c => c.status !== 'live').map(card).join('');
 await init();
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
