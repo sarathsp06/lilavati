@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standard deviation · How far from average is normal? · Lilavati</title>
+  <meta name="description" content="Two archers whose arrows average out on the bullseye, one steady and one wild. Square each miss into a real square: the average square is the variance and its side is the standard deviation.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/standard-deviation/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="Standard deviation · How far from average is normal?">
+  <meta property="og:description" content="Two archers whose arrows average out on the bullseye, one steady and one wild. Square each miss into a real square: the average square is the variance and its side is the standard deviation.">
+  <meta property="og:url" content="https://lilavati.pages.dev/standard-deviation/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/standard-deviation.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Standard deviation: How far from average is normal?">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Standard deviation · How far from average is normal?">
+  <meta name="twitter:description" content="Two archers whose arrows average out on the bullseye, one steady and one wild. Square each miss into a real square: the average square is the variance and its side is the standard deviation.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/standard-deviation.png">
+  <meta name="twitter:image:alt" content="Standard deviation: How far from average is normal?">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="standard-deviation">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>Standard deviation</h1>
+      <p class="hook">How far from average is normal?</p>
+      <p class="idea">Square every distance from the average, take the average square, and its side is the typical distance.</p>
+      <p>Below, two archers shoot six arrows each. Both average out right on the bullseye, yet one is clearly the better archer. Drag the arrows and watch each miss turn into a square, the squares average into one, and that square's side become the standard deviation.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What the standard deviation is</h2>
+      <p>The <strong>standard deviation</strong> is one number that says how spread out some values are: roughly, how far a typical value lies from the average.</p>
+      <ul>
+        <li><strong>The question:</strong> the average (the <em>mean</em>, from <a href="../mean-median/">part 1</a>) tells you where the values sit, not how much they scatter. Two archers can have the same average and still be nothing alike.</li>
+        <li><strong>The recipe:</strong> take each value's distance to the mean, square it, average the squares (that average is the <em>variance</em>), then take the square root.</li>
+        <li><strong>Why squares:</strong> plain distances cancel out, left misses against right misses. Squares are never negative, and they count big misses extra.</li>
+        <li><strong>On this page:</strong> the values are where the arrows land, in centimetres left (−) or right (+) of the bullseye, and the squares are drawn as real squares.</li>
+      </ul>
+      <p>This is part 2 of the statistics chapter. It builds on the mean from <a href="../mean-median/">Mean, median and mode</a>, and it is the "spread" that <a href="../central-limit-theorem/">the bell curve</a> uses.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="744" aria-label="Two archers' arrows on a number line in centimetres, each arrow's distance to the mean squared into a square; beside them the average square, whose side is the standard deviation"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <button id="shoot" class="outline" type="button">Shoot again</button>
+              <button id="reset" class="outline secondary" type="button">Start over</button>
+              <label class="chk"><input id="sq" type="checkbox" checked> Squares</label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>The numbers (cm)</h4>
+          <table class="tally">
+            <thead><tr><th></th><th class="ka">Asha</th><th class="kb">Bo</th></tr></thead>
+            <tbody>
+              <tr><td>Mean (the average arrow)</td><td id="mA"></td><td id="mB"></td></tr>
+              <tr><td>Average distance, with signs</td><td id="dA"></td><td id="dB"></td></tr>
+              <tr><td>Average distance, signs dropped</td><td id="aA"></td><td id="aB"></td></tr>
+              <tr><td>Variance: the average square (cm²)</td><td id="vA"></td><td id="vB"></td></tr>
+              <tr class="sdrow"><td>Standard deviation: its side</td><td id="sA"></td><td id="sB"></td></tr>
+            </tbody>
+          </table>
+          <p class="hint-s">Drag any arrow left or right. Each faint square has the arrow's distance to its archer's mean (the dashed line) as its side. The purple square on the right is the average of those squares; the purple band on the line is the mean ± one standard deviation.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Read the "average distance, with signs" row.</strong> <span>It is 0 for both archers, always. Distances to the mean cancel, so they can't tell a steady archer from a wild one (step 1).</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Drag Bo's far-left arrow even further out, to −10.</strong> <span>The mean moves a little, but the average square jumps: one big miss counts far more as a square than as a distance (step 2).</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Slide all of Asha's arrows 4 cm to the right.</strong> <span>Her mean moves with them, but every distance to the mean stays the same, so her standard deviation does not change. It measures spread, not aim.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Make Asha's arrows twice as far apart.</strong> <span>Every square gets 4 times bigger, so the variance is 4 times bigger, but the standard deviation, the side, only doubles. Back in centimetres (step 4).</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Put all six of Bo's arrows on one spot.</strong> <span>No distances, no squares: a standard deviation of 0 means no spread at all.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>From six misses to one number, step by step</h2>
+      <p class="lead">These pictures use the arrows from above. <label class="pick inline">Follow <select id="who"><option value="1" selected>Bo's arrows</option><option value="0">Asha's arrows</option></select></label></p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>Distances to the mean cancel out</h3>
+          <p>First find the mean: add up where the arrows landed and divide by how many there are. Then measure each arrow's distance to the mean, with a sign: + if it is to the right, − if it is to the left.</p>
+          <p>Now try averaging those distances. Lay them end to end: the ones to the right carry you right, the ones to the left carry you exactly back. That is what the mean is, the balance point, so the total is always 0 and so is the plain average distance. It can't measure spread.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Squaring makes every miss count, and big ones most</h3>
+          <p>You could just drop the signs and average the sizes: that is the <em>mean absolute deviation</em>. The standard deviation squares each distance instead. A square is never negative, (−8)² = 64 just like 8² = 64, so nothing cancels.</p>
+          <p>Squares also punish big misses: a miss twice as far makes a square four times as big. The bars at the bottom show how much of the total each arrow makes: the biggest miss gets a bigger share of the squares than of the plain distances.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>The variance is the average square</h3>
+          <p>Add up the areas of all the squares and share the total out equally among the arrows. Each share is the <em>variance</em>: the average squared distance to the mean.</p>
+          <p>In the picture the squares melt into equal squares with the same total area. The variance is in square centimetres (cm²), because it is an area, so it is hard to compare with the arrows themselves.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>The standard deviation is the side of that square</h3>
+          <p>To get back to centimetres, take the side of the average square: its square root. That side is the <em>standard deviation</em>. It is a length, like the misses, so you can lay it on the target.</p>
+          <p>The band from the mean minus one standard deviation to the mean plus one holds the "typical" arrows. The ones outside it are the unusual misses. That is the answer to "how far from average is normal?"</p></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>On a bell curve: 68, 95 and 99.7 %</h3>
+          <p>Six arrows are too few for a shape. But many measurements, like the heights of thousands of adults, pile up into the <a href="../central-limit-theorem/">bell curve</a>. Then the standard deviation tells you exactly how much lies where.</p>
+          <p>Within one standard deviation of the mean: 68 % of everything. Within two: 95 %. Within three: 99.7 %. So something more than two standard deviations from the mean happens about 1 time in 20, and more than three only 3 times in 1000.</p>
+          <label class="pick">Data <select id="bellData"><option value="men" selected>men's heights</option><option value="women">women's heights</option><option value="iq">IQ scores</option></select></label></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <details class="deeper"><summary>Going further: why a sample divides by n − 1</summary>
+        <p>So far the six arrows were all there is, and we divided by 6. Often your values are only a <em>sample</em> from something bigger (all the arrows an archer will ever shoot), and you want that bigger spread. Then the usual formula divides by n − 1 instead of n, where n is how many values you have. This is called <em>Bessel's correction</em>, after the astronomer Friedrich Bessel.</p>
+        <p>Why? A sample's own mean sits right in the middle of that sample, closer to its values than the true mean is, so the distances come out a little too small. The picture checks it with your arrows: treat the six as everything, draw every possible sample of 2 arrows (36 of them, the same arrow may come twice) and work out each sample's variance both ways. Dividing by n = 2 lands on half the true variance on average; dividing by n − 1 = 1 lands exactly on it.</p>
+        <figure><canvas id="ex6" width="640" height="360"></canvas><figcaption id="cap6"></figcaption></figure>
+        <p>With many values the difference is tiny (dividing by 999 or by 1000 hardly matters). Calculators show both: σ or σ<sub>n</sub> divides by n, s or σ<sub>n−1</sub> by n − 1.</p>
+      </details>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>n</strong> is how many values there are; <strong>x₁, x₂, …, xₙ</strong> are the values (the small number says which arrow: x₁ is the first); <strong>x̄</strong>, "x bar", is their mean. <strong>Σ</strong> (capital sigma) means "add up, for every value". <strong>σ</strong> (small sigma) is the standard deviation, so <strong>σ²</strong> is the variance. The numbers are your <span id="symWho">Bo's</span> arrows from above.</p>
+      <div class="symbols">
+        <div><code class="formula" id="f1"></code><p>In words: the mean is the total divided by how many there are.</p></div>
+        <div><code class="formula" id="f2"></code><p>In words: the distances to the mean, with their signs, always add up to 0 (step 1).</p></div>
+        <div><code class="formula" id="f3"></code><p>In words: the variance is the average of the squared distances to the mean, the average square (steps 2 and 3).</p></div>
+        <div><code class="formula" id="f4"></code><p>In words: the standard deviation is the square root of the variance, the side of the average square, in the same units as the values (step 4).</p></div>
+        <div><code class="formula" id="f5"></code><p>In words: for a sample, divide by n − 1 instead of n (Going further).</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Heights.</strong> In a study of nearly 150,000 pairs of twins, men born 1980–1994 averaged 178.4 cm with a standard deviation of 7.59 cm, so about two in three men are between 170.8 and 186 cm. Women: 164.7 cm, standard deviation 7.07 cm.</li>
+        <li><strong>IQ and exam scores.</strong> IQ tests are scaled to a mean of 100 and a standard deviation of 15, so about two-thirds of people score 85 to 115 and about 2 % score above 130. Many exams are scaled the same way.</li>
+        <li><strong>Factories.</strong> A machine filling 500 g bags never gets them all exactly right. The standard deviation of the weights says how much spare to put in, and "Six Sigma" quality programmes aim to keep the limits many standard deviations away from the average.</li>
+        <li><strong>Money.</strong> The "volatility" of a share price is the standard deviation of its daily or yearly changes: two funds with the same average return can have very different risks.</li>
+        <li><strong>Error bars and polls.</strong> A result written "12.3 ± 0.4" usually means a standard deviation of 0.4; a poll's margin of error is about two standard deviations (see <a href="../sampling/">Sampling and the margin of error</a>).</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Named in 1894</h4><p>Karl Pearson first used the term "standard deviation" in writing in 1894, after using it in his lectures. Before that, Gauss and others called much the same thing the "mean error".</p></article>
+        <article><h4>"We shall term this quantity the Variance"</h4><p>Ronald Fisher named the variance in his 1918 paper on the inheritance of traits, "The Correlation Between Relatives on the Supposition of Mendelian Inheritance".</p></article>
+        <article><h4>Squares against distances</h4><p>In 1914 the astronomer Arthur Eddington wrote that the plain average distance was the better measure. In 1920 Fisher showed that, for bell-shaped errors, the squares use all the information in the data and the plain distances waste some. Eddington agreed, but added a footnote: with real data full of odd outliers, the plain distances often work better.</p></article>
+        <article><h4>3.4 in a million</h4><p>Bill Smith introduced Six Sigma at Motorola in 1986. Its famous target, 3.4 defects per million, is the share of a bell curve beyond 4.5 standard deviations on one side: six, minus 1.5 allowed for the process drifting over time.</p></article>
+        <article><h4>Once in 1.4 million years</h4><p>Something that happens every day and is bell-shaped lands more than 3 standard deviations from the mean about 1 day in 370, about once a year. More than 6 standard deviations: about once every 1.38 million years.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "The standard deviation is the average distance from the mean." <strong>But:</strong> that is the mean absolute deviation. The standard deviation is the square root of the average <em>square</em>, which is never smaller; for a bell curve it is about 1.25 times as big.</li>
+        <li><strong>Not:</strong> "A small standard deviation means the values are right." <strong>But:</strong> it only says they are close to each other. An archer whose arrows all cluster 5 cm left of the bullseye has a tiny standard deviation and still misses. Spread (precision) and aim (accuracy) are separate.</li>
+        <li><strong>Not:</strong> "The variance and the standard deviation are in the same units as the data." <strong>But:</strong> the variance is in squared units (cm²); only its square root, the standard deviation, is back in cm.</li>
+        <li><strong>Not:</strong> "68 % of any data lies within one standard deviation." <strong>But:</strong> that is true for bell-shaped data. Six arrows, or lopsided data like incomes, can give quite different shares.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://www.mathsisfun.com/data/standard-deviation.html" target="_blank" rel="noopener">Maths Is Fun: Standard deviation and variance</a><span>The same recipe worked through on the heights of five dogs, with the sample n − 1 version.</span></li>
+        <li><a href="https://ourworldindata.org/human-height" target="_blank" rel="noopener">Our World in Data: Human height</a><span>Where the height numbers come from, with the bell curves for men and women and what 68 % and 95 % mean in centimetres.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Standard_deviation" target="_blank" rel="noopener">Wikipedia: Standard deviation</a><span>Formulas, worked examples, Bessel's correction and the history from Gauss to Pearson.</span></li>
+        <li><a href="https://gmd.copernicus.org/articles/15/5481/2022/" target="_blank" rel="noopener">Hodson (2022): RMSE or MAE, when to use them or not</a><span>A modern paper on squares against plain distances, including the Eddington and Fisher story.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
