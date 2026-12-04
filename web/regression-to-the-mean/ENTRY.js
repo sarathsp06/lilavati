@@ -1,0 +1,4 @@
+{ slug: 'regression-to-the-mean', kind: 'application', title: 'Regression to the mean', hook: 'Why the rookie of the year often disappoints next season', tagline: 'The best scores are skill plus good luck. Next season the luck is fresh, so the stars fall back toward the average.', name: 'Regression to the mean', status: 'live', topic: 'Statistics', level: 'Starter', color: '#a16207', previewFile: true,
+    idea: 'When a result is part skill and part luck, the most extreme results are usually followed by ones closer to the average, with no change in skill.',
+    blurb: 'Watch the top 10 of one season fall back in the next, split their scores into skill and luck, and see why Galton’s tall parents had shorter children and scolding seems to beat praise.',
+    related: ['correlation', 'standard-deviation', 'simpsons-paradox', 'central-limit-theorem'] }
