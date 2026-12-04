@@ -22,6 +22,7 @@
 //! - `spread`: standard deviation: distances to the mean, squared into squares; the variance and its side.
 //! - `sampling`: polls: random samples, how much their share wobbles (√(p·(1 − p) ÷ n)) and the margin of error.
 //! - `hypothesis`: hypothesis tests and p-values: is a coin fair? Tail areas, the 5 % line, power, many tests.
+//! - `correlation`: correlation: rectangles from the averages, covariance, r between −1 and 1, Anscombe's quartet.
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
 pub mod fourier;
 pub mod motion;
@@ -50,3 +51,4 @@ pub mod averages;
 pub mod spread;
 pub mod sampling;
 pub mod hypothesis;
+pub mod correlation;

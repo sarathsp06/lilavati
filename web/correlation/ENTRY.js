@@ -1,0 +1,4 @@
+  { slug: 'correlation', kind: 'theory', title: 'Correlation', hook: 'Ice cream sales and drownings rise together. Why?', tagline: 'One number from −1 to 1 that says how closely two measurements rise and fall together along a straight line.', name: 'Correlation', status: 'live', topic: 'Statistics', level: 'Starter', color: '#166534', previewFile: true,
+    idea: 'How closely two measurements move together along a straight line: the average agreement of their distances from their averages, scaled to lie between −1 and 1.',
+    blurb: 'Drag dots and watch r, build it from blue and pink rectangles around the averages, then see what it misses: curves, Anscombe’s quartet, and a hidden third factor.',
+    related: ['standard-deviation', 'regression-to-the-mean', 'least-squares', 'dot-product'] }
