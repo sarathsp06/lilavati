@@ -1,0 +1,43 @@
+/* Mean, median and mode: the company seesaw and its panel, the pocket-money idea figure, the picker in step 7 */
+.idea-fig { margin: .8rem 0 .4rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+.idea-fig canvas { display: block; width: 100%; height: auto; }
+.idea-fig figcaption { padding: .4rem .8rem .2rem; font-size: .85rem; color: var(--ink-2); }
+.idea-fig .under { margin: 0 .8rem .7rem; display: grid; gap: .5rem; }
+.idea-fig .under .row { display: flex; gap: .6rem; align-items: center; }
+.idea-fig .under button { width: auto; margin: 0; padding: .35rem .8rem; font-size: .88rem; }
+.idea-fig .under #iNext { margin-left: auto; }
+.under .proofsay { font-size: 1rem; line-height: 1.5; min-height: 4.5em; margin: 0; }
+.under .proofsay b { font-family: inherit; }
+.under .proofsay .replay { display: inline-block; width: auto; margin: 0 0 0 .3rem; padding: .1rem .6rem; font-size: .8rem; }
+.under .stepno { font-size: .85rem; color: var(--ink-2); min-width: 6em; text-align: center; }
+.idea-controls { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin: .6rem 0; }
+.idea-controls .lbl { font-size: .9rem; color: var(--ink-2); }
+.idea-controls label { display: flex; gap: .35rem; align-items: center; margin: 0; font-size: .9rem; font-weight: 700; }
+.idea-controls input[type=number] { width: 4.2rem; margin: 0; padding: .25rem .4rem; height: auto; font-family: var(--pico-font-family-monospace); }
+#ideaFormula { font-family: var(--pico-font-family-monospace); font-size: .95rem; margin: .4rem 0 .8rem; overflow-x: auto; white-space: nowrap; }
+/* the seesaw is dragged sideways, so a sideways swipe on it moves a dot and an up-and-down swipe scrolls the page */
+#stage { touch-action: pan-y; cursor: grab; }
+#stage:active { cursor: grabbing; }
+.under .row { display: flex; gap: .4rem .6rem; flex-wrap: wrap; align-items: center; }
+.under .row button { width: auto; margin: 0; padding: .35rem .8rem; font-size: .88rem; }
+.under .say { margin: 0; }
+table.tally { font-size: .88rem; margin: 0 0 .5rem; }
+table.tally td { padding: .2rem .4rem; }
+table.tally td:last-child { text-align: right; font-family: var(--pico-font-family-monospace); white-space: nowrap; }
+table.tally td.sub { padding-left: 1.4rem; color: var(--ink-2); font-size: .8rem; }
+table.tally tr.mean td { font-weight: 700; color: #c2410c; }
+table.tally tr.med td { font-weight: 700; color: #0f766e; }
+table.tally tr.mode td { font-weight: 700; color: #7c3aed; }
+.key { display: inline-block; width: .75rem; height: .75rem; margin-right: .4rem; vertical-align: middle; }
+.k-mean { background: #ea580c; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.k-med { border: 2.5px solid #0f766e; border-radius: 50%; }
+.k-mode { border: 2px solid #7c3aed; border-radius: 3px; }
+.panel .btns { display: flex; gap: .4rem; flex-wrap: wrap; }
+.panel .btns button { width: auto; margin: 0; padding: .35rem .7rem; font-size: .85rem; }
+label.pick { display: flex; gap: .5rem; align-items: center; font-size: .9rem; margin: .4rem 0 0; }
+label.pick select { width: auto; margin: 0; padding: .3rem 2rem .3rem .6rem; font-size: .88rem; }
+@media (max-width: 900px) {
+  .under .row button { padding: .25rem .55rem; font-size: .78rem; }
+  .under .proofsay { font-size: .9rem; }
+  #ideaFormula { font-size: .76rem; }
+}

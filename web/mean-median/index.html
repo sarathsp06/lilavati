@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mean, median and mode · Why the average salary isn't what most people earn · Lilavati</title>
+  <meta name="description" content="Drag the pay of everyone in a small company along a seesaw: the mean is where it balances, the median the middle person, the mode the tallest stack. Bring in the boss and watch the mean run away while the median barely moves.">
+  <!-- share -->
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="mean-median">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>Mean, median and mode</h1>
+      <p class="hook">Why the average salary isn't what most people earn</p>
+      <p class="idea">Three ways to find the middle of a list of numbers: share it out equally, line them up and take the middle one, or take the most common. One huge value drags only the first.</p>
+      <p>Below, every dot is one person's pay at a small company, sitting on a seesaw. Drag the dots, bring in the boss on a huge salary, and watch where the seesaw balances, who stands in the middle and which stack is tallest.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What mean, median and mode are</h2>
+      <p>The <strong>mean</strong>, the <strong>median</strong> and the <strong>mode</strong> are three different answers to one question: what is a typical value in this list of numbers? Each is sometimes called "the average".</p>
+      <ul>
+        <li><strong>The mean:</strong> add everything up and share it out equally. If the company's pay were pooled and split evenly, everyone would get the mean. On the seesaw it is the point where the dots balance.</li>
+        <li><strong>The median:</strong> line everyone up from lowest to highest pay and take the person in the middle. Half earn less, half earn more.</li>
+        <li><strong>The mode:</strong> the value that turns up most often: the tallest stack of dots.</li>
+        <li><strong>Why they disagree:</strong> the mean uses how big every value is, so one huge pay packet pulls it up. The median only uses the order, so it hardly notices. That is why "the average salary" (usually a mean) is more than most people earn.</li>
+      </ul>
+      <p>This is the first page of the statistics chapter; you need nothing more than adding, dividing and putting numbers in order.</p>
+    </section>
+
+    <section id="idea" data-label="The idea" class="block reveal">
+      <h2>The idea with five friends' pocket money</h2>
+      <p class="lead">Five friends get this much pocket money a week, in euros. Change the numbers if you like, then step through with Next: first share the money out equally, then line the friends up.</p>
+      <figure class="idea-fig"><canvas id="ideaCanvas" width="900" height="420" aria-label="Five bars of pocket money; the parts above the mean move into the gaps of the shorter bars until all are level, then the bars are sorted by height and the middle one is the median"></canvas>
+        <figcaption id="ideaCap"></figcaption>
+        <div class="under">
+          <p class="say proofsay" id="ideaSay" aria-live="polite"></p>
+          <div class="row">
+            <button id="iBack" class="outline secondary" type="button">← Back</button>
+            <span id="iStepNo" class="stepno"></span>
+            <button id="iNext" type="button">Next →</button>
+          </div>
+        </div></figure>
+      <div class="idea-controls">
+        <span class="lbl">Pocket money (€):</span>
+        <label>A <input class="money" type="number" min="0" max="20" step="1" value="2" aria-label="Friend A's pocket money"></label>
+        <label>B <input class="money" type="number" min="0" max="20" step="1" value="9" aria-label="Friend B's pocket money"></label>
+        <label>C <input class="money" type="number" min="0" max="20" step="1" value="3" aria-label="Friend C's pocket money"></label>
+        <label>D <input class="money" type="number" min="0" max="20" step="1" value="16" aria-label="Friend D's pocket money"></label>
+        <label>E <input class="money" type="number" min="0" max="20" step="1" value="5" aria-label="Friend E's pocket money"></label>
+      </div>
+      <p class="formula" id="ideaFormula"></p>
+      <p>The mean listens to every amount, so D's €16 lifts it. The median only listens to the order: make D's 16 into 20 and it is still the biggest, so the middle friend does not change. The company below is the same thing with pay, and a boss instead of D.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="430" aria-label="Dots for each person's pay stacked on a seesaw; a triangle under the seesaw sits at the mean, where it balances; the middle person is ringed as the median and the tallest stack is marked as the mode"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <button id="boss" type="button">Bring in the boss</button>
+              <button id="add" class="outline" type="button">+ person</button>
+              <button id="del" class="outline" type="button">− person</button>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>The company</h4>
+          <table class="tally"><tbody>
+            <tr><td>People</td><td id="tN"></td></tr>
+            <tr><td>Total pay</td><td id="tSum"></td></tr>
+            <tr class="mean"><td><span class="key k-mean"></span>Mean</td><td id="tMean"></td></tr>
+            <tr><td class="sub">total ÷ people</td><td id="tMeanX"></td></tr>
+            <tr class="med"><td><span class="key k-med"></span>Median</td><td id="tMed"></td></tr>
+            <tr><td class="sub" id="tMedHow">the middle person</td><td id="tMedX"></td></tr>
+            <tr class="mode"><td><span class="key k-mode"></span>Mode</td><td id="tMode"></td></tr>
+            <tr><td>Earn less than the mean</td><td id="tBelow"></td></tr>
+          </tbody></table>
+          <p class="hint-s">Pay in thousands of euros a year. Drag a dot sideways to change someone's pay. The orange triangle is the mean: the seesaw balances there. The green ring marks the middle person (the median), the purple box the tallest stack (the mode).</p>
+          <div class="btns"><button id="reset" class="outline secondary" type="button">Start again</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Bring in the boss on €250k.</strong> <span>The mean jumps from €38.9k to €60k, but the median only moves from €35k to €37.5k. Now 8 of the 10 people earn less than "the average pay".</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Pay the boss even more: €300k.</strong> <span>Every extra €10k for the boss lifts the mean by €1k (shared among 10 people), and the median does not move at all: the boss was already the last in the line.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Give everyone the same pay.</strong> <span>One stack, and the mean, median and mode all sit on it. They only disagree when the values are spread out unevenly.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Make two stacks equally tall.</strong> <span>Now there are two modes. A list can have one mode, several, or none at all when every value is different.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Hire three interns on €5k.</strong> <span>Now the long tail is on the left, and the mean is pulled down below the median. The mean always leans towards the tail.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>Why the three disagree, step by step</h2>
+      <p class="lead">These pictures use the company you set up above: everyone's pay, in thousands of euros a year.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>The mean is the balance point</h3>
+          <p>Measure how far each person's pay is from the mean. Some are below it (blue arrows), some above (pink arrows). Now lay the blue arrows end to end, and the pink arrows end to end.</p>
+          <p>The two lines always come out exactly the same length. That is what makes the mean the balance point: the distances below it and above it cancel. It follows from sharing out: the people above the mean have exactly the extra that would fill up the people below it.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>One newcomer moves the mean by their distance ÷ the head count</h3>
+          <p>When the boss joins, the total pay grows by the boss's pay. Think of it in two parts: the boss's pay up to the old mean changes nothing, and the rest, the boss's distance above the old mean, gets shared out among everyone.</p>
+          <p>So cut that distance into as many equal pieces as there are people now. One piece is how far the mean moves. A boss €211k above the old mean, among 10 people, moves it €21k. It does not matter that 9 of the 10 earn nothing like that.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>The median: line them up, cross off from both ends</h3>
+          <p>To find the median, put everyone in order of pay. Then cross off the lowest and the highest, then the next lowest and next highest, and so on, one from each end at a time.</p>
+          <p>With an odd number of people, one is left over: that person's pay is the median. Exactly as many people earn less as earn more. Crossing off never looks at how big a value is, only where it stands in the line.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>The median counts places, not amounts</h3>
+          <p>Watch the top earner's pay grow and shrink. The mean follows every euro. The median stays put, because the top earner is still at the end of the line, so the same person is left in the middle.</p>
+          <p>The median only moves when someone crosses from one side of it to the other. That is why it is called <em>resistant</em>: a few wild values can't drag it. The mean has no such protection.</p></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>An even count: halfway between the middle two</h3>
+          <p>With an even number of people, crossing off from both ends leaves two in the middle, not one. Neither of them has more people above than below.</p>
+          <p>So the median is taken as halfway between them: add the two and divide by 2. It might be a pay that nobody actually earns, and that is fine.</p></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>A long tail pulls the mean towards it</h3>
+          <p>Real incomes look like your company with the boss, at the size of a country: most households in a big hump, and a long thin tail of high earners stretching far to the right. In the United States in 2024 the median household income was $83,730, but the mean was $121,000.</p>
+          <p>The median splits the area into two equal halves. The mean must balance the whole shape, and the long tail sits far out on the seesaw, so the balance point slides towards it. The most common bracket (the mode) sits lower still.</p></div>
+        <figure><canvas id="ex6" width="640" height="440"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">7</span>The mode: the most common, even for things that aren't numbers</h3>
+          <p>The mode is simply the value you see most often: count each value and take the tallest pile. A shoe shop cares about it: the size it sells most is the one to stock most of.</p>
+          <p>It is the only one of the three that works for things you can't add or put in order. There is no mean of red and blue, and no middle colour, but there is a most popular one.</p>
+          <label class="pick">Count <select id="cat"><option value="shoes" selected>shoe sizes in a class of 30</option><option value="colour">favourite colours in a class of 30</option></select></label></div>
+        <figure><canvas id="ex7" width="640" height="400"></canvas><figcaption id="cap7"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>n</strong> is how many values there are (people in the company). <strong>x₁, x₂, …, xₙ</strong> are the values themselves; the small number underneath, the <em>subscript</em>, says which one: x₃ is the third person's pay. <strong>x̄</strong>, read "x bar", is the mean. <strong>Σ</strong> (the Greek capital sigma) means "add up, for every value". The numbers below are yours from above.</p>
+      <div class="symbols">
+        <div><code class="formula">x̄ = (x₁ + x₂ + … + xₙ) ÷ n</code><p>In words: the mean is the total shared out equally among the n values.</p></div>
+        <div><code class="formula" id="f1"></code><p>In words: the same with your company's pay, in thousands of euros.</p></div>
+        <div><code class="formula">Σ (xᵢ − x̄) = 0</code><p>In words: add up every value's distance from the mean, counting those below it as negative, and you get exactly 0. That is the balance of step 1. (xᵢ, "x sub i", stands for any one of the values.)</p></div>
+        <div><code class="formula">new x̄ = x̄ + (c − x̄) ÷ (n + 1)</code><p>In words: when one more value c joins, the mean moves by c's distance from the old mean, divided by the new head count (step 2). Raising one value by d moves the mean by d ÷ n.</p></div>
+        <div><code class="formula" id="f3"></code><p>In words: line the values up from smallest to largest. With an odd n the median is the one in place (n + 1) ÷ 2; with an even n it is halfway between the two middle ones (steps 3 and 5).</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Pay and income.</strong> Official statistics report median pay and median household income because a few very high earners would pull a mean far above what a typical person gets.</li>
+        <li><strong>House prices.</strong> One mansion sold on a street lifts the mean price of the street's sales a lot and the median hardly at all, so price reports usually quote the median.</li>
+        <li><strong>The gender pay gap.</strong> In the UK, employers with 250 or more staff must publish both the mean and the median gap in hourly pay; when they differ a lot, a few highly paid people are behind it.</li>
+        <li><strong>Marks and scores.</strong> A class average or a grade point average is a mean: every mark counts by its size, so one zero for a missed test drags it down far more than it would move the median.</li>
+        <li><strong>Shops and clothes.</strong> Shoe and clothing sizes, the most popular product, the busiest hour: these are modes, because what matters is how many people want each one.</li>
+        <li><strong>Cleaning up photos.</strong> A median filter replaces each pixel with the median of its neighbours. A single speck of noise is a wild value, so the median ignores it, while edges stay sharp.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Almost everyone has more legs than average</h4><p>A few people have fewer than two legs and nobody has more, so the mean number of legs is a little under 2. Nearly everyone is above the mean. The median and the mode are both exactly 2.</p></article>
+        <article><h4>$83,730 and $121,000</h4><p>The US Census Bureau's report <em>Income in the United States: 2024</em> gives the median household income as $83,730 and the mean as $121,000. One household in six (16 %) had $200,000 or more, and that tail lifts the mean.</p></article>
+        <article><h4>Naming the middle</h4><p>Antoine Augustin Cournot was the first to call it the median (<em>valeur médiane</em>) in 1843. Francis Galton, who had written "middle-most value" in 1869, used the English word median in 1881.</p></article>
+        <article><h4>The mode, 1895</h4><p>Karl Pearson named the mode in a paper of 1895: "I have found it convenient to use the term <em>mode</em> for the abscissa corresponding to the ordinate of maximum frequency", in plain words the value under the highest point of the graph.</p></article>
+        <article><h4>Lake Wobegon</h4><p>Garrison Keillor's radio show <em>A Prairie Home Companion</em> ended its news from the made-up town of Lake Wobegon, "where all the children are above average". Above the median: impossible, half are below it. Above the mean: all but one can be, if that one is far, far below.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "The average salary is what a typical person earns." <strong>But:</strong> "average" usually means the mean, and a few huge salaries pull the mean above what most people get. For a typical person, look at the median.</li>
+        <li><strong>Not:</strong> "Half the people are above the average." <strong>But:</strong> half are above the median. Above the mean there can be far fewer than half: 2 out of 10 in the company with the boss.</li>
+        <li><strong>Not:</strong> "The median is the middle of the range, halfway between the smallest and largest." <strong>But:</strong> it is the middle <em>person</em> once everyone is lined up. Halfway between the lowest pay and the boss's would be €137.5k, which nobody near the middle earns.</li>
+        <li><strong>Not:</strong> "The mean is better because it uses all the numbers." <strong>But:</strong> that is exactly what makes it jump about with one wild value. Neither is better; they answer different questions: "what if we shared it out equally?" and "what does the person in the middle get?"</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://www.census.gov/library/publications/2025/demo/p60-286.html" target="_blank" rel="noopener">Income in the United States: 2024</a><span>US Census Bureau (P60-286): the median and mean household income and the income brackets used in step 6 (Table A-2 in the PDF).</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Median" target="_blank" rel="noopener">Median</a><span>Wikipedia: the definition, why it resists wild values, and its history from navigation to Galton.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Mode_(statistics)" target="_blank" rel="noopener">Mode (statistics)</a><span>Wikipedia: modes of lists and of curves, and how mean, median and mode sit in skewed shapes.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Arithmetic_mean" target="_blank" rel="noopener">Arithmetic mean</a><span>Wikipedia: the mean, the balance property, and when it misleads.</span></li>
+        <li><a href="https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data" target="_blank" rel="noopener">Khan Academy: summarising quantitative data</a><span>Short videos and practice questions on mean, median and mode, and on how outliers affect them.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>

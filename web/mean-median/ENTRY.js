@@ -1,0 +1,4 @@
+  { slug: 'mean-median', kind: 'theory', title: 'Mean, median and mode', hook: 'Why the average salary isn’t what most people earn', tagline: 'Three ways to find the middle of a list of numbers: share it out equally, line them up and take the middle one, or take the most common. One huge value drags only the first.', name: 'Mean, median and mode', status: 'live', topic: 'Statistics', level: 'Starter', color: '#d9480f', previewFile: true,
+    idea: 'The mean shares the total out equally and balances the values; the median is the middle value once they are lined up; the mode is the most common.',
+    blurb: 'Drag everyone’s pay along a seesaw, bring in the boss, and watch the mean run off while the median barely moves.',
+    related: ['standard-deviation', 'central-limit-theorem', 'least-squares', 'bayes-theorem'] },
