@@ -1,0 +1,27 @@
+/* Differential equations: the slope field with its curve, the two sliders under it, Euler's table */
+/* no touch-action here: a swipe on the picture scrolls the page; only a touch on the pink dot is kept (app.js) */
+#stage { cursor: default; }
+#stage.grab { cursor: ns-resize; }
+.under .row { display: flex; gap: .3rem 1.2rem; flex-wrap: wrap; align-items: flex-end; width: 100%; }
+.under .say { margin: 0; flex-basis: 100%; }
+.under .slab { flex: 1; min-width: 9rem; margin: 0; font-size: .82rem; }
+.under .slab span { display: block; white-space: nowrap; }
+.under .slab b, .panel label b { font-family: var(--pico-font-family-monospace); }
+.under input[type=range] { margin: 0; width: 100%; }
+.panel .formula { margin: .2rem 0 .4rem; font-size: .92rem; padding: .55rem .7rem; }
+.panel label.check { display: flex; gap: .5rem; align-items: center; font-size: .9rem; margin: .2rem 0 .6rem; }
+.panel label.check input { margin: 0; }
+.c-blue { color: #1d4ed8; } .c-amber { color: #b45309; } .c-red { color: #dc2626; } .c-green { color: #15803d; } .c-pink { color: #be185d; }
+table.tally { font-size: .84rem; margin: 0 0 .6rem; }
+table.tally td { padding: .22rem .4rem; text-align: right; font-family: var(--pico-font-family-monospace); white-space: nowrap; }
+table.tally tr.head td { font-size: .74rem; color: var(--ink-2, #57534e); font-family: inherit; }
+table.tally tr.sum td { border-top: 2px solid #d97706; }
+table.tally td[colspan] { text-align: left; font-family: inherit; color: var(--ink-2, #57534e); font-size: .78rem; }
+.figctl { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-top: .5rem; font-size: .85rem; }
+.figctl label { margin: 0; }
+.figctl select { margin: 0; width: auto; padding: .3rem 2rem .3rem .6rem; font-size: .85rem; }
+@media (max-width: 900px) {
+  .under .slab { font-size: .75rem; min-width: 8rem; }
+}
+.panel label.klab { font-size: .9rem; }
+.panel label.klab b { white-space: nowrap; }

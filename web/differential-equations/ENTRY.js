@@ -1,0 +1,4 @@
+  { slug: 'differential-equations', kind: 'theory', hook: 'How a cup of coffee knows how fast to cool', tagline: 'It only obeys one rule: the hotter it is than the room, the faster it cools. Follow the rule step by step and its whole future appears.', name: 'Differential equations', status: 'live', topic: 'Calculus', level: 'Curious', color: '#1e40af', previewFile: true,
+    idea: 'A differential equation gives the rate of change of a quantity from its value now; a solution is a whole curve that obeys it, and a starting value picks which one.',
+    blurb: 'See a rule as a field of slope marks, drag a start and watch its curve thread through, follow it by hand with Euler’s small steps, and find where coffee, bacteria and fish settle.',
+    related: ['exponential-growth', 'derivatives', 'chaos', 'orbits'] }

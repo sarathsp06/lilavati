@@ -30,6 +30,7 @@
 //! - `chain`: the chain rule: a nudge through linked things, the rates multiplying, the outer rate read at u = g(x).
 //! - `ftc`: the fundamental theorem of calculus: the area so far, the squeezed sliver, F(b) − F(a).
 //! - `growth`: e and exponential growth: compounding n times a year, (1 + 1 ÷ n)ⁿ → e, slope = height, doubling times.
+//! - `diffeq`: differential equations: a rule for the rate of change, slope fields, Euler's steps, equilibria.
 pub mod fourier;
 pub mod motion;
 pub mod orbit;
@@ -64,3 +65,4 @@ pub mod limits;
 pub mod chain;
 pub mod ftc;
 pub mod growth;
+pub mod diffeq;
