@@ -10,6 +10,7 @@ document.getElementById('cards').innerHTML = CONCEPTS.filter(c => c.status === '
 const chapterCards = (ch, id) => { document.getElementById(id).innerHTML = ch.slugs.map(s => CONCEPTS.find(c => c.slug === s)).filter(c => c && c.status === 'live').map(card).join(''); };
 chapterCards(CHAPTERS[0], 'cards-la');
 chapterCards(CHAPTERS[1], 'cards-stats');
+chapterCards(CHAPTERS[2], 'cards-calc');
 document.getElementById('soon').innerHTML = CONCEPTS.filter(c => c.status !== 'live').map(card).join('');
 await init();
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
