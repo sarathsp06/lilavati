@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How you can walk halfway forever and still arrive · Limits · Lilavati</title>
+  <meta name="description" content="A limit is the number a function's values close in on as x closes in on a point, without ever needing to reach it. Shrink a tolerance band, watch the page find a window that fits, and see why a slope at one point needs a limit.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/limits/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="How you can walk halfway forever and still arrive · Limits">
+  <meta property="og:description" content="A limit is the number a function's values close in on as x closes in on a point, without ever needing to reach it. Shrink a tolerance band, watch the page find a window that fits, and see why a slope at one point needs a limit.">
+  <meta property="og:url" content="https://lilavati.pages.dev/limits/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/limits.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How you can walk halfway forever and still arrive: Get as close as you like to a point and see what the values close in on. That number is the limit, even if the point itself gives 0 ÷ 0.">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How you can walk halfway forever and still arrive · Limits">
+  <meta name="twitter:description" content="A limit is the number a function's values close in on as x closes in on a point, without ever needing to reach it. Shrink a tolerance band, watch the page find a window that fits, and see why a slope at one point needs a limit.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/limits.png">
+  <meta name="twitter:image:alt" content="How you can walk halfway forever and still arrive: Get as close as you like to a point and see what the values close in on. That number is the limit, even if the point itself gives 0 ÷ 0.">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="limits">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>How you can walk halfway forever and still arrive</h1>
+      <p class="idea">Get as close as you like to a point and see what the values close in on. That number is the limit, even if the point itself gives 0 ÷ 0.</p>
+      <p>Walk half the way to a wall, then half of what is left, and again. You never run out of steps, yet you close in on the wall and on nothing else. Below, a curve does the same near a point where its formula breaks down. Set how close you demand it to be, and the page looks for a stretch of the curve that stays that close.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What a limit is</h2>
+      <p>A <strong>limit</strong> is the one number that the values of a function get close to, and stay close to, as its input gets close to a chosen point.</p>
+      <ul>
+        <li><strong>The point, a:</strong> the place x closes in on. Here x is the input, a number you choose, and f(x), said "f of x", is the value the function gives back for it.</li>
+        <li><strong>The limit, L:</strong> the number the values f(x) close in on. "The limit of f(x) as x approaches a is L" means you can keep f(x) as close to L as you like by keeping x close enough to a.</li>
+        <li><strong>Never at a itself:</strong> the limit only asks about x near a. At a the function may have no value at all (0 ÷ 0), or a different one. The limit does not care.</li>
+        <li><strong>Sometimes there is none:</strong> if the values jump, or wobble for ever, no single number fits, and the function has no limit there.</li>
+      </ul>
+      <p>The first curve on this page is f(x) = (x·x − 1) ÷ (x − 1). At x = 1 it is 0 ÷ 0, which is no number. But just before and just after 1 its values close in on 2, so its limit at 1 is 2.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="540" aria-label="A curve near the point a, a blue band around the target height L and an amber window around a. Drag the dot on the bottom line to move x."></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label class="pick">Curve <select id="kind">
+                <option value="0" selected>A gap: (x·x − 1) ÷ (x − 1)</option>
+                <option value="1">sin(x) ÷ x</option>
+                <option value="2">A jump</option>
+                <option value="3">A wobble: sin(1 ÷ x)</option>
+                <option value="4">A squeezed wobble: x·sin(1 ÷ x)</option>
+              </select></label>
+              <button id="auto" class="outline secondary">■ Stop</button>
+            </div>
+            <div class="row sliders">
+              <label class="nlab">How close, ε <b id="epsVal"></b><input id="eps" type="range" min="0" max="9" step="1" value="0"></label>
+              <label class="nlab">Target L <b id="tgtVal"></b><input id="target" type="range" min="-0.5" max="4.5" step="0.05" value="2"></label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>The numbers</h4>
+          <table class="tally"><tbody>
+            <tr><td>The point</td><td id="tA"></td></tr>
+            <tr><td><span class="key band"></span>Band, L ± ε</td><td id="tBand"></td></tr>
+            <tr><td><span class="key win"></span>Window, a ± δ</td><td id="tWin"></td></tr>
+            <tr><td>Your x</td><td id="tX"></td></tr>
+            <tr><td>f(x)</td><td id="tF"></td></tr>
+            <tr><td>f(x) is off L by</td><td id="tOff"></td></tr>
+          </tbody></table>
+          <p class="hint-s" id="note"></p>
+          <p class="hint-s"><strong>ε</strong> (epsilon) is how close to L you demand the curve to be: the blue band reaches ε above and below L. <strong>δ</strong> (delta) is the page's reply: the amber window reaches δ to each side of a, and inside it the curve stays in the band. The picture zooms in as the band gets thinner. Drag the dot on the bottom line to move x.</p>
+          <button id="reset" class="outline secondary">Put L back on the limit</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Let the band shrink.</strong> <span>You demand ε = 1, then 0.5, 0.2, down to 0.001. Every time, the page finds a window. That is what "the limit is 2" means: no demand is too strict.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Aim at the wrong number: L = 2.5.</strong> <span>With a generous ε = 1 a window still fits. Tighten to 0.2 and none does: near x = 1 the curve is near 2, more than 0.2 away from 2.5. Only one number survives every ε.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Drag x towards 0 on sin(x) ÷ x.</strong> <span>The values climb to 0.99, 0.9999, closing in on 1. Put x exactly on 0 and there is no value: 0 ÷ 0.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Try to trap the jump.</strong> <span>Just left of 2 the values are near 1, just right they are near 2. A band with ε = 0.2 cannot hold both, wherever you put L.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Squeeze the wobble.</strong> <span>sin(1 ÷ x) swings between −1 and 1 in every window, so it has no limit at 0. Multiply by x and the swings are pinned between −x and x: now the limit is 0.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>From "getting closer" to a limit, step by step</h2>
+      <p class="lead">These pictures use the curve, the ε and the target L you chose above.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>Halfway, then halfway again</h3>
+          <p>Zeno's walk: each step covers half of what is left. After 1 step you have gone 1/2 of the way, after 2 steps 3/4, after 3 steps 7/8. What is left halves every time: after n steps it is 1 ÷ 2ⁿ (1 divided by 2, n times over).</p>
+          <p>No step lands on the wall. But name any gap, however small, and after enough steps you are inside it and never leave. So the totals 1/2, 3/4, 7/8, … have the limit 1, and it makes sense to say 1/2 + 1/4 + 1/8 + … = 1.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Close in on a from both sides</h3>
+          <p>A curve can do what the walker does. Put x at a distance from a, work out f(x), then try again 10 times closer, from the left and from the right.</p>
+          <p>For the first two curves the working is a division whose top and bottom both shrink towards 0. Their ratio does not shrink: it settles. If both sides settle on the same number, that number is the limit.</p></div>
+        <figure><canvas id="ex2" width="640" height="600"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>What happens at a itself does not count</h3>
+          <p>At x = 1 the first curve asks for 0 ÷ 0. Dividing asks "what times the bottom gives the top?", and every number times 0 gives 0, so 0 ÷ 0 picks no number. The curve has a gap there.</p>
+          <p>Now fill the gap with any value you like. The two dots sliding in along the curve never touch your value, so they still close in on the same height. The limit is read from the neighbours of a, never from a.</p>
+          <div class="figctl"><label for="fa">Value at a: <strong id="faVal"></strong></label><input type="range" id="fa" min="0" max="100" step="1" value="82"></div></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>"As close as you like" is a challenge and a reply</h3>
+          <p>"Closes in on L" can be tested. You challenge with a tolerance ε: "keep f(x) within ε of L". The reply is a window around a, δ to each side. The window starts wide, with part of the curve outside the band (red), and narrows until nothing is outside.</p>
+          <p>Then you halve ε and ask again. If there is a reply to every challenge, the limit is L. If for some ε the window shrinks to nothing and red is still left, L is not the limit.</p></div>
+        <figure><canvas id="ex4" width="640" height="440"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>When no number passes the test</h3>
+          <p>A jump: from the left the values close in on 1, from the right on 2. A band thinner than the jump cannot hold both sides, so every target fails.</p>
+          <p>A wobble: sin(1 ÷ x) reaches 1 and −1 again and again, ever closer to 0. However far you zoom in, the window still holds a top and a bottom, so no thin band can contain it.</p>
+          <div class="figctl"><label for="noCase">Show</label><select id="noCase"><option value="0">a jump</option><option value="1">an endless wobble</option></select></div></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>Why calculus needs this: the slope at one point</h3>
+          <p>How steep is a curve at a single point? A slope needs two points: rise ÷ run. So take the point you care about and a second one nearby, and slide the second towards the first.</p>
+          <p>At the point itself the rise is 0 and the run is 0: 0 ÷ 0 again. But the slopes on the way settle on one number, and that limit is the slope of the curve there. The slope from (1, 1) to (x, x·x) is exactly (x·x − 1) ÷ (x − 1), the first curve on this page. <a href="../derivatives/">Derivatives</a>, the next part, are these limits.</p></div>
+        <figure><canvas id="ex6" width="640" height="440"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>f(x)</strong> is the value of the function at x. <strong>a</strong> is the point x closes in on and <strong>L</strong> is the limit. <strong>lim</strong> is short for limit and the arrow <strong>→</strong> is read "approaches". <strong>ε</strong> (epsilon) is the tolerance around L and <strong>δ</strong> (delta) is the reach of the window around a. <strong>|x − a|</strong> is the distance between x and a.</p>
+      <div class="symbols">
+        <div><code class="formula">lim x→a f(x) = L</code><p>In words: the limit of f(x), as x approaches a, is L. The values get and stay as close to L as you like once x is close enough to a.</p></div>
+        <div><code class="formula">for every ε &gt; 0 there is a δ &gt; 0:  0 &lt; |x − a| &lt; δ  gives  |f(x) − L| &lt; ε</code><p>In words: whatever band you ask for, there is a window that fits it. The "0 &lt;" leaves out x = a itself.</p></div>
+        <div><code class="formula">lim x→1 (x·x − 1) ÷ (x − 1) = 2,   lim x→0 sin(x) ÷ x = 1</code><p>In words: both are 0 ÷ 0 at the point itself, yet the values nearby settle on 2 and on 1 (x in radians for the second).</p></div>
+        <div><code class="formula">1/2 + 1/4 + … + 1/2ⁿ = 1 − 1/2ⁿ  →  1  as n → ∞</code><p>In words: after n halfway steps you are 1 ÷ 2ⁿ short of the wall, and that gap shrinks below any tolerance. Here n → ∞ means "as n grows without end".</p></div>
+        <div><code class="formula">slope at a = lim x→a (f(x) − f(a)) ÷ (x − a)</code><p>In words: the slope of a curve at one point is the limit of rise ÷ run as the second point slides onto the first.</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Speed right now.</strong> Speed is distance ÷ time, but at one instant no time passes and no distance is covered. "60 km/h at this moment" is the limit of distance ÷ time over shorter and shorter moments.</li>
+        <li><strong>0.999… = 1.</strong> The decimals 0.9, 0.99, 0.999, … fall short of 1 by 0.1, 0.01, 0.001. The gap goes below any tolerance, so the endless decimal stands for their limit, which is exactly 1.</li>
+        <li><strong>Interest paid more and more often.</strong> £1 at 100% a year, paid in n equal parts, grows to (1 + 1 ÷ n)ⁿ: 2 for yearly, 2.61 for monthly, 2.71 for daily. The limit as n grows is e = 2.718…</li>
+        <li><strong>Cooling coffee.</strong> A hot drink closes in on room temperature: the gap shrinks by the same fraction every few minutes and never quite reaches zero. Room temperature is the limit.</li>
+        <li><strong>The circle's π.</strong> Polygons with more and more sides, drawn inside a circle, have perimeters that close in on the circle's own. Every digit of π ever computed is a step towards a limit.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Zeno's puzzle</h4><p>Zeno of Elea argued around 450 BC that a runner can never finish a race, because first there is half the track to cover, then half of the rest, and so on. His own writings are lost; we know the puzzles from Aristotle's <em>Physics</em>.</p></article>
+        <article><h4>Ghosts of departed quantities</h4><p>In 1734 Bishop George Berkeley mocked the calculus of Newton and Leibniz in <em>The Analyst</em>: their vanishing little steps were "the ghosts of departed quantities". He was right that the reasoning had a hole. Limits filled it about a century later.</p></article>
+        <article><h4>Who gave us ε and δ</h4><p>Bernard Bolzano used the idea in 1817 and Augustin-Louis Cauchy built his 1821 textbook <em>Cours d'analyse</em> on limits. The wording used today, "for every ε there is a δ", comes from Karl Weierstrass's lectures in Berlin around 1860.</p></article>
+        <article><h4>A sum that never settles</h4><p>In 1703 the monk Guido Grandi studied 1 − 1 + 1 − 1 + … Its running totals are 1, 0, 1, 0, for ever. They close in on nothing, so the sum has no limit.</p></article>
+        <article><h4>Adding less and less, without end</h4><p>The sum 1 + 1/2 + 1/3 + 1/4 + … adds smaller and smaller pieces, yet it passes every number in the end. Nicole Oresme proved it around 1350. Shrinking steps alone do not make a limit.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "The limit at a is the value at a." <strong>But:</strong> the limit is about the values near a. The value at a can be missing or different, and the limit stays the same.</li>
+        <li><strong>Not:</strong> "A limit is a number you get closer to but never reach." <strong>But:</strong> the limit is an exact number, like 2. Whether the function ever equals it is beside the point: the constant function 5 has the limit 5 and is always on it.</li>
+        <li><strong>Not:</strong> "0 ÷ 0 is 0, or 1." <strong>But:</strong> 0 ÷ 0 is no number. A limit that looks like 0 ÷ 0 can come out as 2, as 1, or not exist. You have to look at the values nearby.</li>
+        <li><strong>Not:</strong> "Getting closer is enough." <strong>But:</strong> the values must get within <em>every</em> tolerance and stay there. 0.9, 0.99, 0.999, … get closer to 5 at each step too, but never within 4 of it.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://en.wikipedia.org/wiki/Limit_of_a_function" target="_blank" rel="noopener">Limit of a function</a><span>Wikipedia: the definition, one-sided limits, limits at infinity and the history.</span></li>
+        <li><a href="https://openstax.org/books/calculus-volume-1/pages/2-2-the-limit-of-a-function" target="_blank" rel="noopener">OpenStax Calculus, 2.2 The limit of a function</a><span>A free textbook chapter with tables, graphs and exercises.</span></li>
+        <li><a href="https://www.3blue1brown.com/lessons/limits" target="_blank" rel="noopener">3Blue1Brown: Limits, L'Hôpital's rule and epsilon delta definitions</a><span>A video on what "approach" means, with the ε and δ definition drawn out.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Zeno%27s_paradoxes" target="_blank" rel="noopener">Zeno's paradoxes</a><span>Wikipedia: the runner, Achilles and the tortoise, and 2,400 years of replies.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
