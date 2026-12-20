@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The chain rule · How bicycle gears multiply your pedalling · Lilavati</title>
+  <meta name="description" content="The chain rule gives the rate of change through linked things: multiply the rate of each link, each read at the right place. Follow a nudge through two graphs, watch the stretches multiply and settle, and work out the slope of sin(x²) yourself.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/chain-rule/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="The chain rule · How bicycle gears multiply your pedalling">
+  <meta property="og:description" content="The chain rule gives the rate of change through linked things: multiply the rate of each link, each read at the right place. Follow a nudge through two graphs, watch the stretches multiply and settle, and work out the slope of sin(x²) yourself.">
+  <meta property="og:url" content="https://lilavati.pages.dev/chain-rule/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/chain-rule.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How bicycle gears multiply your pedalling: When one thing drives a second and the second drives a third, their rates multiply.">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The chain rule · How bicycle gears multiply your pedalling">
+  <meta name="twitter:description" content="The chain rule gives the rate of change through linked things: multiply the rate of each link, each read at the right place. Follow a nudge through two graphs, watch the stretches multiply and settle, and work out the slope of sin(x²) yourself.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/chain-rule.png">
+  <meta name="twitter:image:alt" content="How bicycle gears multiply your pedalling: When one thing drives a second and the second drives a third, their rates multiply.">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="chain-rule">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>How bicycle gears multiply your pedalling</h1>
+      <p class="idea">When one thing drives a second and the second drives a third, their rates multiply.</p>
+      <p>One turn of the pedals turns the wheel 3 times, and each turn of the wheel carries you 2.1 metres, so one pedal turn is 3 × 2.1 = 6.3 metres. Below you can change the gears, then follow a small nudge through two linked curves, watch the two stretches multiply, and work out a slope such as that of sin(x²) yourself.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What the chain rule is</h2>
+      <p>The <strong>chain rule</strong> says how fast the end of a chain of linked quantities changes when you change the start: multiply the rates of the links.</p>
+      <ul>
+        <li><strong>A chain:</strong> a quantity y depends on a quantity u, and u depends on a quantity x. On a bicycle the metres you travel (y) depend on the turns of the wheel (u), and those depend on the turns of the pedals (x).</li>
+        <li><strong>A rate:</strong> how much one quantity changes for each 1 of another. It is the slope from <a href="../derivatives/">Derivatives and integrals</a>. Here: 3 wheel turns per pedal turn, and 2.1 metres per wheel turn.</li>
+        <li><strong>The rule:</strong> the rate of y against x is the rate of y against u, times the rate of u against x. Here 2.1 × 3 = 6.3 metres per pedal turn.</li>
+        <li><strong>At the right place:</strong> on a curve the rate is different at every point. The inner rate is read at x. The outer rate is read at the value of u that this x produces, not at x.</li>
+      </ul>
+      <p>The bicycle just below is the plainest chain: both rates stay the same whatever you do. After it the links are curves such as u = x·x and y = sin u, whose rates change from place to place. There you find each rate by shrinking a nudge, the idea from <a href="../limits/">Limits</a>.</p>
+    </section>
+
+    <section id="idea" data-label="The idea" class="block reveal">
+      <h2>The idea on a bicycle</h2>
+      <p class="lead">The pedals turn the front chainring. The chain pulls the small sprocket on the back wheel round by the same number of teeth. The wheel rolls along the road. Change the teeth and watch one turn of the pedals.</p>
+      <figure class="idea-fig"><canvas id="ideaCanvas" width="800" height="420" aria-label="A bicycle's chainring, chain, sprocket and back wheel turning, with counters for pedal turns, wheel turns and metres travelled"></canvas>
+        <figcaption id="ideaCap"></figcaption></figure>
+      <div class="idea-controls">
+        <label>Front chainring <b id="frontVal">48</b> teeth<input id="front" type="range" min="24" max="52" step="2" value="48"></label>
+        <label>Back sprocket <b id="rearVal">16</b> teeth<input id="rear" type="range" min="12" max="32" step="1" value="16"></label>
+      </div>
+      <p class="formula" id="ideaSum"></p>
+      <p>Read it as: teeth pulled per pedal turn, divided by teeth per wheel turn, gives wheel turns per pedal turn; times the metres per wheel turn gives metres per pedal turn. The two rates multiply. They do not add. On a bicycle each rate is one fixed number. Below, the links are curves, and the same multiplying works at each point.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="480" aria-label="Two graphs side by side. On the left u against x with a nudge in x and the change in u it causes. On the right y against u with that change in u and the change in y it causes"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label class="sl"><span>x = <b id="xVal">1</b></span><input id="x" type="range" min="-2" max="1" step="0.05" value="1"></label>
+              <label class="sl"><span>nudge Δx = <b id="dxVal">1</b></span><input id="dx" type="range" min="0" max="6" step="1" value="0"></label>
+              <button id="auto" class="outline secondary">■ Stop</button>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <label>Chain <select id="kind">
+            <option value="0" selected>y = (3·x + 1)²</option>
+            <option value="1">y = sin(x²)</option>
+            <option value="2">y = √(1 + x²)</option>
+            <option value="3">y = 1 ÷ (1 + x²)</option>
+            <option value="4">bicycle: y = 2.1·(3·x)</option>
+          </select></label>
+          <table class="tally"><tbody id="tbody"></tbody></table>
+          <p class="hint-s" id="note"></p>
+          <p class="hint-s">Δ (delta) means "a change in". <span class="key kx"></span>Blue is x and its nudge Δx. <span class="key ku"></span>Amber is u, the middle quantity, and its change Δu. <span class="key ky"></span>Violet is y and its change Δy. The amber u found on the left graph is where you stand on the right graph.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Watch the nudge shrink on (3·x + 1)² at x = 1.</strong> <span>The inner ratio Δu ÷ Δx is 3 every time. The outer ratio Δy ÷ Δu goes 11, 9.5, 8.75, 8.3 and settles on 8. Their product settles on 24.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Now slide x from 1 down to 0.</strong> <span>The inner rate is still 3, but the product drops from 24 to 6. At x = 0 you stand at u = 1 on the right graph, where the outer curve is much less steep.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Try sin(x²) at x = 1.5.</strong> <span>Here u = 2.25. The inner rate is 3 and the outer rate is about −0.63, so y falls about 1.9 for each 1 of x, although u is rising.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Move x to 0 on sin(x²).</strong> <span>The inner curve is flat there: its rate is 0. The outer rate is 1, but 1 × 0 = 0. One link that stands still stops the whole chain.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Pick the bicycle and let the nudge shrink.</strong> <span>The ratios are 3, 2.1 and 6.3 for every nudge and every x. Straight links have one rate everywhere, so the size of the nudge and the place do not matter.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>Why the rates multiply, step by step</h2>
+      <p class="lead">These pictures use the chain, the x and the nudge you chose above.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>A nudge travels through both links</h3>
+          <p>Start at your x and move it a little, by Δx. The inner link turns that into a change in u: Δu is the new u minus the old u.</p>
+          <p>The outer link never sees x. It only sees that u moved by Δu, starting from your u. It turns that into a change in y: Δy is the new y minus the old y.</p></div>
+        <figure><canvas id="ex1" width="640" height="420"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>Each link stretches the nudge</h3>
+          <p>Put x, u and y on three number lines with the same scale. The inner link stretches Δx into Δu: the stretch is Δu ÷ Δx. The outer link stretches Δu into Δy: the stretch is Δy ÷ Δu. A stretch below 1 shrinks, and a negative one turns the arrow round.</p>
+          <p>Multiply the two stretches and the Δu on top cancels the Δu underneath: (Δy ÷ Δu) × (Δu ÷ Δx) = Δy ÷ Δx. This is exact for a nudge of any size.</p></div>
+        <figure><canvas id="ex2" width="640" height="440"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Shrink the nudge and the stretches settle</h3>
+          <p>For a big nudge the stretches depend on its size. Make Δx smaller and smaller and each one settles on a fixed number: the slope of that link at that point.</p>
+          <p>Δu ÷ Δx settles on the slope of the inner curve at x. Δy ÷ Δu settles on the slope of the outer curve at u. Their product was equal to Δy ÷ Δx all the way, so it settles on the slope of the whole chain. That is the chain rule.</p></div>
+        <figure><canvas id="ex3" width="640" height="420"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>Read the outer slope at u, not at x</h3>
+          <p>The outer link starts from u, the value the inner link produced. So its slope must be read on the outer curve at u.</p>
+          <p>A common slip is to read both slopes at x. The picture slides along the outer curve from the wrong place, u = x, to the right place, u = g(x), and compares both products with the slope measured using a tiny nudge.</p></div>
+        <figure><canvas id="ex4" width="640" height="420"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>Work one out yourself</h3>
+          <p>Four moves. Name the inside u. Find the slope of the inside at x. Find the slope of the outside at u. Multiply.</p>
+          <p>You need to know the slope of each link by itself: the slope of u² is 2·u, of sin u it is cos u, of √u it is 1 ÷ (2·√u), of 1 ÷ u it is −1 ÷ u², and of a·x + b it is a. The picture does the four moves for your chain and then checks the answer: a line with that slope just touches the curve of the whole chain.</p></div>
+        <figure><canvas id="ex5" width="640" height="460"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>Three links: multiply three slopes</h3>
+          <p>Feed y into one more link, z = h(y). The nudge is stretched a third time, and the same cancelling works: (Δz ÷ Δy) × (Δy ÷ Δu) × (Δu ÷ Δx) = Δz ÷ Δx.</p>
+          <p>However long the chain, the rule is the same: one slope per link, each read where the chain is at that moment, all multiplied.</p>
+          <div class="figctl"><label for="link">Third link</label><select id="link">
+            <option value="0" selected>z = sin y</option>
+            <option value="1">z = y ÷ 2 (halve it)</option>
+            <option value="2">z = y² (square it)</option>
+          </select></div></div>
+        <figure><canvas id="ex6" width="640" height="500"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+
+      <details class="deeper"><summary>Going further: a chain with millions of links</summary>
+        <p>A neural network is a long chain: each layer takes the numbers from the layer before and passes new numbers on, and at the end one number says how wrong the answer was. To learn, the network needs the slope of that error against every one of its weights.</p>
+        <p>Backpropagation is exactly the chain rule used for this: it starts at the error and multiplies slopes link by link, backwards, reusing the products so far, so all the slopes come out in one sweep. What the network then does with them is on <a href="../gradient-descent/">Gradients and gradient descent</a>.</p>
+      </details>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>u = g(x)</strong> is the inner link, the rule that turns x into u, and <strong>y = f(u)</strong> is the outer link, so <strong>y = f(g(x))</strong> is the whole chain. <strong>Δx</strong> (delta x) is a change in x. <strong>dy/dx</strong> (say "d y by d x") is the rate of y against x: the number Δy ÷ Δx settles on as Δx shrinks. <strong>g′(x)</strong> (say "g prime of x") is another way to write the slope of g at x, and <strong>f′(u)</strong> the slope of f at u.</p>
+      <div class="symbols">
+        <div><code class="formula">Δy ÷ Δx = (Δy ÷ Δu) · (Δu ÷ Δx)</code><p>In words: for any nudge, the total stretch is the outer stretch times the inner stretch, because the Δu cancels (as long as Δu is not 0).</p></div>
+        <div><code class="formula">dy/dx = dy/du · du/dx</code><p>In words: the rate of y against x is the rate of y against u, times the rate of u against x.</p></div>
+        <div><code class="formula">the slope of f(g(x)) at x  =  f′(g(x)) · g′(x)</code><p>In words: the slope of the outside, read at the inside's value, times the slope of the inside at x.</p></div>
+        <div><code class="formula">slope of sin(x²) = cos(x²) · 2·x,   slope of (3·x + 1)² = 2·(3·x + 1) · 3</code><p>In words: the slope of the outside with the inside left in place, times the slope of the inside.</p></div>
+        <div><code class="formula">dz/dx = dz/dy · dy/du · du/dx</code><p>In words: with three links, multiply three rates, each read where the chain is at that moment.</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Gears.</strong> A bicycle with 48 teeth in front and 16 behind turns the wheel 3 times per pedal turn. A car in a gear of 1.5 with a final drive of 4 turns its engine 1.5 × 4 = 6 times for each turn of the wheels.</li>
+        <li><strong>Changing units.</strong> There are 1,000 metres per kilometre and 1 ÷ 3,600 hours per second, so 1 km per hour is 1,000 ÷ 3,600 = 0.278 metres per second, and 36 km per hour is 10 metres per second. Every unit change is a chain of constant rates.</li>
+        <li><strong>Blowing up a balloon.</strong> Its volume depends on its radius r, and the radius depends on time: the volume grows at 4·π·r² times the rate the radius grows. Blow steadily and the radius grows more and more slowly, because 4·π·r² keeps getting bigger.</li>
+        <li><strong>Power.</strong> The energy of motion is ½·m·v², with m the mass and v the speed, and the speed depends on time. By the chain rule the energy changes at m·v times the acceleration, which is force times speed. That is why a car needs more power to speed up at 100 km per hour than at 30.</li>
+        <li><strong>Training AI models.</strong> A neural network is a chain of layers. Backpropagation uses the chain rule to find how the final error changes with each weight, and <a href="../gradient-descent/">gradient descent</a> then nudges every weight the right way.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Leibniz, 1676, with a slip</h4><p>Gottfried Wilhelm Leibniz first used the rule in a manuscript of 1676, for the slope of √(a + b·z + c·z²): a square root with a quadratic inside. His calculation had a sign error. The dy/du · du/dx way of writing it is his too.</p></article>
+        <article><h4>Missing from Euler</h4><p>The rule is not stated in any of Leonhard Euler's calculus books. What is thought to be the first modern statement is in Joseph-Louis Lagrange's <em>Théorie des fonctions analytiques</em> of 1797, about 120 years after Leibniz used it.</p></article>
+        <article><h4>Why old bicycles had giant wheels</h4><p>A penny-farthing has no chain: one pedal turn is one wheel turn, so the only way to go further was a bigger wheel: riders used the biggest their legs could reach, about 1.3 to 1.5 metres across. John Kemp Starley's Rover Safety Bicycle of 1885 used a chain and two sprockets to multiply instead.</p></article>
+        <article><h4>Backwards through the chain, 1970</h4><p>Seppo Linnainmaa described multiplying the slopes of a long computation from the end backwards in his 1970 master's thesis at the University of Helsinki. Today that method, reverse-mode automatic differentiation, is how neural networks get their slopes.</p></article>
+        <article><h4>Too many small links</h4><p>Multiply 100 rates of 0.5 and you get about 8 × 10⁻³¹. In 1991 Sepp Hochreiter showed in his diploma thesis that this is why deep networks were so hard to train: the slopes for the early layers almost vanish.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "The slope of f(g(x)) is f′(x)·g′(x)." <strong>But:</strong> f′(g(x))·g′(x). The outer slope is read at u = g(x), where the outer link really is, not at x.</li>
+        <li><strong>Not:</strong> "The slope of sin(x²) is cos(x²)." <strong>But:</strong> cos(x²)·2·x. The inside moves at its own rate, 2·x, and that rate multiplies in.</li>
+        <li><strong>Not:</strong> "Rates through a chain add up." <strong>But:</strong> they multiply. 3 wheel turns per pedal turn and 2.1 metres per wheel turn make 6.3 metres per pedal turn, not 5.1.</li>
+        <li><strong>Not:</strong> "dy/dx is a fraction, so du simply cancels." <strong>But:</strong> dy/dx is what the fraction Δy ÷ Δx settles on. The cancelling is done with the nudges, where it is exact, and the result is kept as the nudge shrinks.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://en.wikipedia.org/wiki/Chain_rule" target="_blank" rel="noopener">Chain rule (Wikipedia)</a><span>The statement, several proofs (including what to do when Δu is 0), the history and the version for many variables.</span></li>
+        <li><a href="https://www.3blue1brown.com/lessons/chain-rule-and-product-rule" target="_blank" rel="noopener">3Blue1Brown: Visualizing the chain rule and product rule</a><span>A video with the same three number lines, each nudge stretched by the next link.</span></li>
+        <li><a href="https://openstax.org/books/calculus-volume-1/pages/3-6-the-chain-rule" target="_blank" rel="noopener">OpenStax Calculus Volume 1, 3.6 The chain rule</a><span>A free textbook chapter with many worked examples and exercises to try.</span></li>
+        <li><a href="https://www.3blue1brown.com/lessons/backpropagation-calculus" target="_blank" rel="noopener">3Blue1Brown: Backpropagation calculus</a><span>The chain rule written out link by link for a small neural network.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>

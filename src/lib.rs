@@ -27,6 +27,7 @@
 //! - `simpson`: Simpson's paradox: a treatment ahead in every group but behind overall, weighted averages.
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
 //! - `limits`: limits: values closing in on a number, tolerance bands and the windows that answer them, Zeno's walk.
+//! - `chain`: the chain rule: a nudge through linked things, the rates multiplying, the outer rate read at u = g(x).
 pub mod fourier;
 pub mod motion;
 pub mod orbit;
@@ -58,3 +59,4 @@ pub mod correlation;
 pub mod regression;
 pub mod simpson;
 pub mod limits;
+pub mod chain;
