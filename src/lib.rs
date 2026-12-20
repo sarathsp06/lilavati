@@ -26,6 +26,7 @@
 //! - `regression`: regression to the mean: skill + luck, the best fall back, Galton's heights.
 //! - `simpson`: Simpson's paradox: a treatment ahead in every group but behind overall, weighted averages.
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
+//! - `growth`: e and exponential growth: compounding n times a year, (1 + 1 ÷ n)ⁿ → e, slope = height, doubling times.
 pub mod fourier;
 pub mod motion;
 pub mod orbit;
@@ -56,3 +57,4 @@ pub mod hypothesis;
 pub mod correlation;
 pub mod regression;
 pub mod simpson;
+pub mod growth;
