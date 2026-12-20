@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Differential equations · How a cup of coffee knows how fast to cool · Lilavati</title>
+  <meta name="description" content="A differential equation is a rule for how fast something changes, given where it is now. See the rule as a field of slope marks, thread a curve through it from any start, follow it by hand with Euler's small steps, and find where things settle.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/differential-equations/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="Differential equations · How a cup of coffee knows how fast to cool">
+  <meta property="og:description" content="A differential equation is a rule for how fast something changes, given where it is now. See the rule as a field of slope marks, thread a curve through it from any start, follow it by hand with Euler's small steps, and find where things settle.">
+  <meta property="og:url" content="https://lilavati.pages.dev/differential-equations/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/differential-equations.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How a cup of coffee knows how fast to cool: It only obeys one rule: the hotter it is than the room, the faster it cools. Follow the rule step by step and its whole future appears.">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Differential equations · How a cup of coffee knows how fast to cool">
+  <meta name="twitter:description" content="A differential equation is a rule for how fast something changes, given where it is now. See the rule as a field of slope marks, thread a curve through it from any start, follow it by hand with Euler's small steps, and find where things settle.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/differential-equations.png">
+  <meta name="twitter:image:alt" content="How a cup of coffee knows how fast to cool: It only obeys one rule: the hotter it is than the room, the faster it cools. Follow the rule step by step and its whole future appears.">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="differential-equations">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>How a cup of coffee knows how fast to cool</h1>
+      <p class="idea">It only obeys one rule: the hotter it is than the room, the faster it cools. Follow the rule step by step and its whole future appears.</p>
+      <p>Nobody tells a cup of coffee what temperature to be in ten minutes. It only "knows" how fast to cool right now, and that depends on how hot it is right now. Below, that rule is drawn as a field of little slope marks. Drag the starting temperature and watch a curve thread its way through the marks, then follow the rule yourself in small steps and see how close you get. Two more rules are waiting: bacteria that multiply, and fish in a pond that can only feed so many.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What a differential equation is</h2>
+      <p>A <strong>differential equation</strong> is a rule that tells you how fast a quantity is changing from its value right now, instead of telling you the quantity itself.</p>
+      <ul>
+        <li><strong>The rule:</strong> written y′ = …, where y is the quantity (a temperature, a number of fish), t is time, and y′ (say "y prime") is the rate of change of y: how much y changes per unit of time, which is the slope of its graph. For the coffee, y′ = −0.05·(y − 20): every minute it loses 0.05 °C for each degree it is hotter than the 20 °C room.</li>
+        <li><strong>A solution:</strong> not a number but a whole curve, y against t, whose slope at every moment is exactly what the rule says for the height it has there.</li>
+        <li><strong>A family of curves:</strong> many curves obey the same rule. Say where y starts and only one of them is left.</li>
+        <li><strong>Following the rule:</strong> when nobody knows a formula for the curve, you can still walk along it in small steps: new y = y + rate · step. That is Euler's method, and it is how computers do it.</li>
+      </ul>
+      <p>This page builds on <a href="../derivatives/">derivatives</a> (part 2), where the slope of a graph is its rate of change. <a href="../exponential-growth/">e and exponential growth</a> (part 6) studies the rule y′ = k·y on its own; here its number e = 2.718… is taken as known.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="600" aria-label="A field of small slope marks given by the rule, the curve that follows them from the starting value, and the straight steps of Euler's method. Drag the pink dot on the left edge up or down to change the starting value"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label class="slab"><span>Start y₀ = <b id="y0Val"></b></span><input id="y0" type="range" min="0" max="100" step="1" value="90"></label>
+              <label class="slab"><span>Euler's step h = <b id="hVal"></b></span><input id="h" type="range" min="0" max="5" step="1" value="2"></label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <label>Rule <select id="kind">
+            <option value="0" selected>Coffee cooling in a room</option>
+            <option value="1">Bacteria multiplying</option>
+            <option value="2">Fish in a pond</option>
+          </select></label>
+          <p class="formula" id="rule"></p>
+          <p class="hint-s" id="ruleWords"></p>
+          <label class="klab">Rate constant k = <b id="kVal"></b><input id="k" type="range" min="0.01" max="0.15" step="0.01" value="0.05"></label>
+          <label class="check"><input id="showEuler" type="checkbox" checked> Show Euler's steps</label>
+          <h4>Euler's first steps</h4>
+          <table class="tally"><tbody id="tbody"></tbody></table>
+          <p class="hint-s">Grey marks: the slope the rule gives at each point. <b class="c-blue">Blue</b>: the true curve from your start. <b class="c-amber">Amber</b>: Euler's straight steps. <b class="c-red">Red</b>: the biggest gap between them. <b class="c-green">Green</b>: where the rate is 0. Drag the <b class="c-pink">pink</b> dot, or use the Start slider.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Drag the coffee's starting temperature up and down.</strong> <span>Hot or iced, every curve ends at 20 °C, the room. Start at exactly 20 °C and the curve is flat: the rate there is 0, so nothing ever changes.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Make Euler's steps smaller.</strong> <span>With steps of 10 minutes the amber line strays up to 8.3 °C from the true curve. With steps of 1 minute the gap is under 0.7 °C.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Take giant steps.</strong> <span>With k = 0.06 and steps of 20 minutes, Euler sends the coffee from 90 °C to 6 °C, colder than the room, which no real cup does. The rule is fine; the step is too long for it.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Start the bacteria at 0, then at 0.5 thousand.</strong> <span>From 0 the curve stays at 0 for ever: nothing to multiply. From 0.5 thousand it climbs to 27 thousand in 8 hours. Like the coffee's 20 °C, 0 is a resting point, but here the curves run away from it.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Put 50 fish in the pond, then 1,400.</strong> <span>From 50 the count grows slowly, then fast, then levels off at 1,000, an S-shaped curve. From 1,400 it falls to 1,000. The pond has two resting points: 0, which curves leave, and 1,000, which they all approach.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>From a rule to a curve, step by step</h2>
+      <p class="lead">These pictures use the rule, the rate constant k, the starting value and the step you chose above.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>The rule turns a height into a slope</h3>
+          <p>Pick any value of y and put it into the rule. Out comes a rate: how fast y would be changing if it had that value. A rate is a slope, so you can draw it as a little slanted mark at that height.</p>
+          <p>None of these three rules mentions the time t, so the same height gets the same mark at every moment. Fill the picture with marks and you have a <strong>slope field</strong>: the rule made visible, before any curve is drawn.</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>A solution is a curve that agrees with every mark</h3>
+          <p>A curve <strong>solves</strong> the differential equation if, at every point it passes through, its own slope equals the rate the rule gives for that height. The picture checks this at one moving point: the curve's slope on one line, the rule's rate on the next.</p>
+          <p>Switch to the straight line. It leaves the start in the right direction, but its slope never changes while the rule's rate does, so it is not a solution.</p>
+          <div class="figctl"><label for="cand">Check</label><select id="cand"><option value="0" selected>the true curve</option><option value="1">a straight line from the start</option></select></div></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Euler's method: follow the mark for one short step</h3>
+          <p>You know where you are, and the rule gives the rate there. Pretend the rate stays the same for a short time h. Then y changes by rate · h, so <strong>new y = y + rate · h</strong>. At the new point ask the rule again, and repeat.</p>
+          <p>Each step is plain arithmetic, written out in the picture with your numbers. The steps are straight while the true curve bends, so a small gap opens.</p></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>Halve the step, halve the gap</h3>
+          <p>A shorter step leaves the rate less time to change behind your back. The picture runs Euler's method again and again, each time with half the step, and measures the biggest gap to the true curve. The bars shrink by roughly half each time, and closer to exactly half as the steps get smaller.</p>
+          <p>This matters because most differential equations have no formula for their solution at all. Then small steps are the only way, and the true curve in this picture is something nobody can draw. Lilavati's <a href="../orbits/">orbits</a>, <a href="../chaos/">chaos</a> and <a href="../three-body-problem/">three-body</a> pages all move by taking steps like these, with a sharper method than Euler's.</p></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>Where the rate is zero, nothing moves</h3>
+          <p>Plot the rule itself: the rate y′ against y. Where the graph crosses zero, the rate is 0, and a curve that starts there stays there for ever. Such a value is an <strong>equilibrium</strong>.</p>
+          <p>Now look either side. Where the rate is positive, y grows (the dots drift right); where it is negative, y shrinks (they drift left). If both sides push towards the equilibrium it is <strong>stable</strong>: everything nearby ends up there. If they push away it is <strong>unstable</strong>: the smallest nudge and y leaves.</p></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>The start picks one curve out of the family</h3>
+          <p>Through every point of the picture there is exactly one mark, so exactly one curve can pass through it. Curves that obey the same rule never cross. Together they fill the picture: the <strong>family</strong> of solutions.</p>
+          <p>For these three rules the family has a formula with one free number, C. The rule alone cannot tell you C. The starting value y₀ (say "y nought", the value of y at t = 0) does: put t = 0 into the formula and solve for C. You can check the formula against the rule in step 2.</p></div>
+        <figure><canvas id="ex6" width="640" height="400"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+
+      <details class="deeper"><summary>Going further: rules about the rate of the rate, and why Euler's method is not enough</summary>
+        <p>A weight bouncing on a spring obeys y″ = −y: its acceleration y″ (the rate of change of the rate) is the opposite of its position y. That is a <strong>second-order</strong> equation, and it needs two starting values, a position and a speed. The trick is to call the speed v and write two linked first-order rules: y′ = v and v′ = −y. Then you can step both together, exactly as above. Planets are stepped the same way, with a position and a speed in each direction.</p>
+        <p>Do that with Euler's method and something goes wrong: every step multiplies the energy y² + v² by exactly 1 + h², where h is the step. With h = 0.1, after 100 steps the swing is 64 % bigger than it started, though a real spring never gains energy. So simulations use sharper methods. The best known, Runge–Kutta 4, looks at the rate four times within each step and averages; the <a href="../chaos/">chaos</a> page shows it under "Four peeks per step".</p>
+        <p>Rules can also depend on the time itself, y′ = f(t, y): the coffee in a room that is warming up, say. Then the marks at one height change from left to right, but everything on this page still works.</p>
+      </details>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>t</strong> is time and <strong>y</strong> is the quantity that changes; <strong>y(t)</strong> is its value at time t. <strong>y′</strong> (y prime, also written dy/dt) is its rate of change, the slope of the curve. <strong>f(y)</strong> stands for the rule: whatever you do to y to get the rate. <strong>y₀</strong> (y nought) is the starting value, y at t = 0. <strong>h</strong> is the length of one step in time, and <strong>yₙ</strong> (y sub n) is Euler's value after n steps. <strong>k</strong> is the rate constant, <strong>K</strong> the ceiling (1,000 fish here) and <strong>e</strong> = 2.718…</p>
+      <div class="symbols">
+        <div><code class="formula">y′ = f(y),   y(0) = y₀</code><p>In words: the rate of change of y is given by a rule applied to y itself, and y starts at y₀. The curve y(t) is what you are looking for.</p></div>
+        <div><code class="formula">yₙ₊₁ = yₙ + h·f(yₙ)</code><p>In words: Euler's method. The next value is the current value plus the step times the rate at the current value.</p></div>
+        <div><code class="formula">y′ = −k·(y − 20)   has   y(t) = 20 + (y₀ − 20)·e^(−k·t)</code><p>In words: cooling. The gap to the room, y₀ − 20 at the start, shrinks by the same fraction in every minute.</p></div>
+        <div><code class="formula">y′ = k·y·(1 − y ÷ K)   has   y(t) = K ÷ (1 + (K ÷ y₀ − 1)·e^(−k·t))</code><p>In words: growth with a ceiling, the logistic equation. It grows like k·y while y is small and slows to a stop as y nears K.</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>The weather forecast.</strong> The air obeys differential equations for wind, pressure, heat and moisture. No formula solves them, so forecasting centres step them forward on supercomputers, a few minutes of weather at a time.</li>
+        <li><strong>Epidemics.</strong> In the SIR model (Kermack and McKendrick, 1927) the rate of new infections is proportional to the number infectious times the number still susceptible. Its curves rise, peak and fall like the waves of a real outbreak.</li>
+        <li><strong>Carbon dating.</strong> Carbon-14 decays by the rule y′ = −k·y: the more there is, the faster it goes. Half of it is gone after about 5,730 years, so the amount left in a bone tells its age.</li>
+        <li><strong>Medicine doses.</strong> The body clears many drugs at a rate proportional to the amount in the blood, the same rule as the cooling coffee. That is why a leaflet says "every 8 hours": the timing comes from the drug's half-life.</li>
+        <li><strong>Spacecraft and video games.</strong> Gravity gives a rule for how a speed changes; a physics engine or a mission planner steps it forward many times a second. The <a href="../orbits/">orbits</a> page does this in front of you.</li>
+        <li><strong>Charging a phone.</strong> A capacitor charging through a resistor follows y′ = (supply − y) ÷ (R·C), cooling in reverse: fast at first, then creeping up to full.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Newton, anonymously, 1701</h4><p>Isaac Newton published the cooling rule in 1701, anonymously and in Latin, in the Royal Society's <em>Philosophical Transactions</em>. The paper is called "Scala graduum Caloris", a scale of the degrees of heat.</p></article>
+        <article><h4>Euler's steps, 1768</h4><p>Leonhard Euler set out the step-by-step method in his book <em>Institutionum calculi integralis</em>, published from 1768 to 1770. More than 250 years later it is still the first numerical method taught for differential equations.</p></article>
+        <article><h4>The ceiling on growth, 1838</h4><p>The Belgian mathematician Pierre François Verhulst proposed the growth-with-a-ceiling rule in a short note of 1838, as a model of how populations grow. In a longer paper published in 1845 he named its curve "logistic", without saying why.</p></article>
+        <article><h4>Why ENIAC was built</h4><p>ENIAC, the electronic computer completed in 1945, was designed to calculate artillery firing tables for the US Army. Every entry in such a table is the flight of a shell: a differential equation, stepped through from the gun to the ground.</p></article>
+        <article><h4>Fish and the war</h4><p>During the First World War there was far less fishing in the Adriatic, and a bigger share of what was caught was predatory fish. To explain it, Vito Volterra published two linked differential equations for predators and prey in 1926. Alfred Lotka had used the same equations in a book in 1925.</p></article>
+        <article><h4>Giant steps make chaos</h4><p>Take Euler steps that are far too long in the fish pond and the count hops up and down for ever instead of settling. That stepped rule is the logistic map, which Robert May made famous in <em>Nature</em> in 1976 as a simple rule with very complicated behaviour.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "Solving a differential equation gives a number, like solving 2·x = 6." <strong>But:</strong> the answer is a whole curve, a value of y for every time t.</li>
+        <li><strong>Not:</strong> "The rule tells you where y is." <strong>But:</strong> it only tells you how fast y changes. You also need a starting value; without one you have a family of curves.</li>
+        <li><strong>Not:</strong> "Euler's method gives the true curve if you do the sums right." <strong>But:</strong> each step follows a straight mark while the true curve bends. Smaller steps shrink the gap; they never remove it.</li>
+        <li><strong>Not:</strong> "An equilibrium is where things end up." <strong>But:</strong> only a stable one. A pencil balanced on its point is at an equilibrium too, and it does not stay.</li>
+        <li><strong>Not:</strong> "Every differential equation has a formula for its solution." <strong>But:</strong> most do not. The three on this page were chosen because they do, so you can see how good the steps are.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://www.3blue1brown.com/lessons/differential-equations" target="_blank" rel="noopener">3Blue1Brown: Differential equations, a tourist's guide</a><span>A video on what a differential equation is, built around the equation of a swinging pendulum, with some basic numerical methods.</span></li>
+        <li><a href="https://openstax.org/books/calculus-volume-2/pages/4-2-direction-fields-and-numerical-methods" target="_blank" rel="noopener">OpenStax Calculus Volume 2, 4.2 Direction fields and numerical methods</a><span>A free textbook chapter on slope fields, equilibria and Euler's method, with worked examples and exercises.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Euler_method" target="_blank" rel="noopener">Euler method (Wikipedia)</a><span>The method, why its error shrinks in proportion to the step, and when long steps make it unstable.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Newton%27s_law_of_cooling" target="_blank" rel="noopener">Newton's law of cooling (Wikipedia)</a><span>The history of the coffee's rule and when real objects do and do not follow it.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Logistic_function" target="_blank" rel="noopener">Logistic function (Wikipedia)</a><span>Verhulst's S-shaped curve and the many places it turns up, from ecology to machine learning.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
