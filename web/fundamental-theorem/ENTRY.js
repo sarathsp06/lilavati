@@ -1,0 +1,4 @@
+  { slug: 'fundamental-theorem', kind: 'theory', hook: 'How one subtraction does the work of a thousand rectangles', tagline: 'The area under a curve grows exactly as fast as the curve is high, so an area is the change in any function with that slope.', name: 'The fundamental theorem of calculus', status: 'live', topic: 'Calculus', level: 'Curious', color: '#047857', previewFile: true,
+    idea: 'The area so far under a curve has the curve’s height as its slope, so the area from a to b is F(b) − F(a) for any F with that slope.',
+    blurb: 'Sweep out the area under a bath’s flow, a parabola or a bell curve, squeeze a thin sliver between two boxes to see why the area grows as fast as the curve is high, and check a thousand rectangles against one subtraction.',
+    related: ['derivatives', 'riemann-sums', 'limits', 'taylor-series'] }

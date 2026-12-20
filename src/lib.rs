@@ -28,6 +28,7 @@
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
 //! - `limits`: limits: values closing in on a number, tolerance bands and the windows that answer them, Zeno's walk.
 //! - `chain`: the chain rule: a nudge through linked things, the rates multiplying, the outer rate read at u = g(x).
+//! - `ftc`: the fundamental theorem of calculus: the area so far, the squeezed sliver, F(b) − F(a).
 pub mod fourier;
 pub mod motion;
 pub mod orbit;
@@ -60,3 +61,4 @@ pub mod regression;
 pub mod simpson;
 pub mod limits;
 pub mod chain;
+pub mod ftc;
