@@ -26,6 +26,7 @@
 //! - `regression`: regression to the mean: skill + luck, the best fall back, Galton's heights.
 //! - `simpson`: Simpson's paradox: a treatment ahead in every group but behind overall, weighted averages.
 //! - `topology`: rubber sheets with holes, V − E + F (the Euler characteristic) and what cutting changes.
+//! - `ftc`: the fundamental theorem of calculus: the area so far, the squeezed sliver, F(b) − F(a).
 pub mod fourier;
 pub mod motion;
 pub mod orbit;
@@ -56,3 +57,4 @@ pub mod hypothesis;
 pub mod correlation;
 pub mod regression;
 pub mod simpson;
+pub mod ftc;

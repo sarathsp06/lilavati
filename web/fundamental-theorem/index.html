@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How one subtraction does the work of a thousand rectangles · The fundamental theorem of calculus · Lilavati</title>
+  <meta name="description" content="Sweep out the area under a curve and watch it grow exactly as fast as the curve is high. That one fact turns a sum of a thousand rectangles into a single subtraction, F(b) − F(a).">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/fundamental-theorem/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="How one subtraction does the work of a thousand rectangles · The fundamental theorem of calculus">
+  <meta property="og:description" content="Sweep out the area under a curve and watch it grow exactly as fast as the curve is high. That one fact turns a sum of a thousand rectangles into a single subtraction, F(b) − F(a).">
+  <meta property="og:url" content="https://lilavati.pages.dev/fundamental-theorem/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/fundamental-theorem.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="How one subtraction does the work of a thousand rectangles: The area under a curve grows exactly as fast as the curve is high, so an area is the change in any function with that slope.">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How one subtraction does the work of a thousand rectangles · The fundamental theorem of calculus">
+  <meta name="twitter:description" content="Sweep out the area under a curve and watch it grow exactly as fast as the curve is high. That one fact turns a sum of a thousand rectangles into a single subtraction, F(b) − F(a).">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/fundamental-theorem.png">
+  <meta name="twitter:image:alt" content="How one subtraction does the work of a thousand rectangles: The area under a curve grows exactly as fast as the curve is high, so an area is the change in any function with that slope.">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="fundamental-theorem">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>How one subtraction does the work of a thousand rectangles</h1>
+      <p class="idea">The area under a curve grows exactly as fast as the curve is high, so an area is the change in any function with that slope.</p>
+      <p>On the <a href="../riemann-sums/">Riemann sums</a> page an area took hundreds of thin rectangles. Here you sweep the area out yourself, watch how fast it grows, and see why that speed is always the height of the curve. Then you use it: one subtraction gives the same area as all those rectangles.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What the fundamental theorem of calculus is</h2>
+      <p>The <strong>fundamental theorem of calculus</strong> says that finding an area and finding a slope are opposite jobs, so each one undoes the other.</p>
+      <ul>
+        <li><strong>The area so far:</strong> take a curve f, where f(x) is its height at the place x. Fix a start, a. For every x, let A(x) be the area between the curve and the axis from a to x. A(x) is a new function: the area so far.</li>
+        <li><strong>First part:</strong> the slope of A at x is the height f(x). Where the curve is high the area grows fast; where the curve is at 0 the area stands still.</li>
+        <li><strong>Second part:</strong> if F is <em>any</em> function whose slope is f, the area from a to b is F(b) − F(a). No rectangles: two values and one subtraction.</li>
+      </ul>
+      <p>The first curve on this page is a bath filling. Its height is the flow into the bath, in litres a minute, and the area so far is the water in the bath, in litres. The water rises exactly as fast as the tap runs: that is the theorem. This page builds on <a href="../derivatives/">slopes</a> and <a href="../riemann-sums/">areas from rectangles</a>.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="600" aria-label="Top: a curve with the area under it shaded from the start a to the edge x. Bottom: the graph of that area so far, with a line touching it at x whose slope equals the curve's height"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label>Curve <select id="kind">
+                <option value="0" selected>A bath filling</option>
+                <option value="1">The line y = x</option>
+                <option value="2">The parabola y = x·x</option>
+                <option value="3">A wave, y = sin x</option>
+                <option value="4">A bell curve</option>
+              </select></label>
+              <button id="auto" class="outline secondary">■ Stop</button>
+            </div>
+            <div class="row">
+              <label class="nlab">Edge x <b id="xVal"></b><input id="xs" type="range" min="0" max="1000" step="1" value="300"></label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4>The numbers</h4>
+          <table class="tally"><tbody>
+            <tr><td>Start, a</td><td id="tA"></td></tr>
+            <tr><td>Edge, x</td><td id="tX"></td></tr>
+            <tr><td><span class="key hgt"></span>Height there, f(x)</td><td id="tF"></td></tr>
+            <tr><td><span class="key slp"></span>Slope of A at x</td><td id="tS"></td></tr>
+            <tr><td><span class="key area"></span>Area so far, A(x)</td><td id="tArea"></td></tr>
+            <tr><td class="sub">above the axis</td><td id="tUp"></td></tr>
+            <tr><td class="sub"><span class="key below"></span>below the axis</td><td id="tDown"></td></tr>
+          </tbody></table>
+          <p class="subtract">One subtraction: F(x) − F(a) = <b id="tSub"></b></p>
+          <p class="hint-s" id="formula"></p>
+          <p class="hint-s">Drag the two dots on the top picture: a is where the area starts, x is its moving edge. The slope is measured from the area itself (the area between x − 0.001 and x + 0.001, divided by 0.002), not read off the curve.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Watch the bath fill.</strong> <span>The lower graph climbs fastest at the start, where the flow is highest, and more gently as the tap is turned down. At every moment its slope is the height of the flow above it.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Stop where the flow crosses 0, at x = 3.81.</strong> <span>The plug is out and the tap just keeps up: the water neither rises nor falls. The lower graph is at its highest and its slope is 0. After that the flow is below 0 and the water drops.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Take the line y = x from 0 to 3.</strong> <span>The area is a triangle: ½ · 3 · 3 = 4.5. The area so far is A(x) = x·x ÷ 2, a parabola, and its slope at 3 is 3: the height of the line there.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Move the start a under the parabola.</strong> <span>The lower graph slides up or down as a whole and keeps its shape. Its slope at x does not change at all: a different start only adds a constant.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Pick the bell curve.</strong> <span>Nobody can write a formula for this area with ordinary functions. The area so far still exists, and its slope is still the height of the bell.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>Why the area grows as fast as the curve is high, step by step</h2>
+      <p class="lead">These pictures use the curve, the start a and the edge x you set above.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>The area so far is a function of its own</h3>
+          <p>Fix the start a. Stop the edge at some x and measure the shaded area: one number. Plot it as a dot above that x. Move the edge, measure again, plot again.</p>
+          <p>The dots trace a new curve, A(x): for each x, the area from a to x. The rest of the page is about one question: how steep is this new curve?</p></div>
+        <figure><canvas id="ex1" width="640" height="490"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>A step sideways adds one thin sliver</h3>
+          <p>Move the edge a little, from x to x + h (h is the width of the step). The area grows by the sliver between them: A(x + h) − A(x).</p>
+          <p>The sliver has a curved top, but it is trapped between two boxes of the same width h. The dashed blue box is as tall as the lowest height of the curve inside the sliver, the pink box as tall as the highest. So the sliver's area is at least h × lowest and at most h × highest. (Below the axis, heights and areas are negative numbers, and the same holds.)</p>
+          <div class="figctl"><label for="hK">Step h <strong id="hVal"></strong></label><input type="range" id="hK" min="0" max="5" step="1" value="0"></div></div>
+        <figure><canvas id="ex2" width="640" height="420"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Divide by h and squeeze</h3>
+          <p>Divide all three by h. The boxes become just their heights, and the middle becomes sliver ÷ h: the rise of A over the run h, which is the slope of A across that step. So that slope lies between the lowest and the highest height.</p>
+          <p>Now halve h, again and again. The sliver gets so thin that its lowest and highest heights are both pushed onto the height at x itself, f(x). The slope caught between them has nowhere else to go: <strong>the slope of A at x is f(x)</strong>. (That closing-in is a <a href="../limits/">limit</a>.)</p></div>
+        <figure><canvas id="ex3" width="640" height="420"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>Any function with that slope is A plus a constant</h3>
+          <p>Suppose you know some other function F whose slope is also f. (F is called an antiderivative of f; for the parabola x·x one is x·x·x ÷ 3.) At every x, F and A are equally steep, so the gap between them can never grow or shrink.</p>
+          <p>The ruler measures that gap as it moves: always the same number. At the start, A is 0, so the gap is F(a). That gives a formula for the area: <strong>A(x) = F(x) − F(a)</strong>. Lift F by any constant C with the slider and the gap changes, but F(x) − F(a) does not.</p>
+          <div class="figctl"><label for="cK">Lift F by C = <strong id="cVal"></strong></label><input type="range" id="cK" min="-3" max="3" step="1" value="2"></div></div>
+        <figure><canvas id="ex4" width="640" height="420"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>Check it: many rectangles against one subtraction</h3>
+          <p>On the left, the slow way from the Riemann sums page: rectangles under your curve from a to x, each as tall as the curve at its middle, doubled again and again up to 1,024.</p>
+          <p>On the right, the theorem: read F at the two ends and subtract. The rectangles creep towards a number; the subtraction is already there.</p></div>
+        <figure><canvas id="ex5" width="640" height="420"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>Below the axis, the area so far goes down</h3>
+          <p>The slope of A is f(x) even when f(x) is negative. Where the curve is under the axis, A slopes downhill: that stretch of area is taken away, not added.</p>
+          <p>So A is highest exactly where the curve crosses the axis going down, and lowest where it comes back up. What is left at the end is the area above minus the area below.</p>
+          <div class="figctl"><button id="useWave" class="outline">Use this wave above</button></div></div>
+        <figure><canvas id="ex6" width="640" height="490"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">7</span>Move the start: that is the "+ C"</h3>
+          <p>Start the area somewhere else and every value of A changes by the same amount: the area between the old start and the new one. The whole graph slides up or down; its shape and its slopes stay.</p>
+          <p>So a curve has a whole family of area functions, one for each start, all the same except for a constant. That is why an antiderivative is written F(x) + C. In F(b) − F(a) the C appears twice and cancels, so any member of the family gives the same area.</p></div>
+        <figure><canvas id="ex7" width="640" height="540"></canvas><figcaption id="cap7"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>f(x)</strong> is the height of the curve at x. <strong>a</strong> is where the area starts and <strong>b</strong> is where it ends. <strong>∫ₐˣ f(t) dt</strong> means "the area under f from a to x"; the letter t just names the places in between, because x is already used for the edge. <strong>A′(x)</strong>, read "A prime of x", is the slope of A at x. <strong>h</strong> is a small step sideways.</p>
+      <div class="symbols">
+        <div><code class="formula">A(x) = ∫ₐˣ f(t) dt</code><p>In words: A(x) is the area so far, from the start a to the edge x. Area below the axis counts as negative.</p></div>
+        <div><code class="formula">h · (lowest f) ≤ A(x + h) − A(x) ≤ h · (highest f)</code><p>In words: the sliver added between x and x + h is at least the box as tall as the lowest height and at most the box as tall as the highest. "Lowest" and "highest" are over that sliver only.</p></div>
+        <div><code class="formula">A′(x) = f(x)</code><p>In words: the first part of the theorem. The area so far grows at a rate equal to the height of the curve.</p></div>
+        <div><code class="formula">∫ₐᵇ f(x) dx = F(b) − F(a),   for any F with F′(x) = f(x)</code><p>In words: the second part. The area from a to b is the change in F, any function whose slope is f. Adding a constant C to F changes nothing: (F(b) + C) − (F(a) + C) is the same.</p></div>
+      </div>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Your water meter.</strong> The dial shows litres so far; the flow through the pipe is how fast the dial turns. Your bill is the reading at the end of the month minus the reading at the start: F(b) − F(a), with no need to know the flow at every moment.</li>
+        <li><strong>Battery percentage.</strong> The current flowing out of a battery is the rate at which its charge falls. Phones and electric cars add up the current over time to estimate the charge left, a method called coulomb counting.</li>
+        <li><strong>Chances from a bell curve.</strong> The chance that a measurement lands between a and b is an area under a bell curve. Statistics software keeps the area so far (the cumulative distribution) and subtracts its two ends. See <a href="../central-limit-theorem/">the bell curve</a>.</li>
+        <li><strong>Work and energy.</strong> The work done stretching a spring is the area under its force, k·x, where x is how far it is stretched and k its stiffness. A function with that slope is ½·k·x·x, the stored energy, so the work is the energy at the end minus the energy at the start.</li>
+        <li><strong>Every calculus answer you look up.</strong> Tables of integrals and computer algebra systems are lists of antiderivatives F. They are useful only because of this theorem: once you have F, an area is one subtraction.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Proved with rulers first</h4><p>The first published proof of a form of the theorem was by the Scot James Gregory, in his <em>Geometriae Pars Universalis</em> of 1668. It was all geometry: tangents and areas, no formulas.</p></article>
+        <article><h4>Newton's teacher</h4><p>Isaac Barrow proved a more general version in his <em>Lectiones Geometricae</em> of 1670. He was the first Lucasian Professor at Cambridge and gave the chair up in 1669 to his student, Isaac Newton.</p></article>
+        <article><h4>Written in 1671, printed in 1736</h4><p>Newton finished his <em>Method of Fluxions</em> in 1671, but it was only published in 1736, after his death. Leibniz's first paper on calculus came out in October 1684, which fed their long quarrel over who was first.</p></article>
+        <article><h4>The bell has no formula</h4><p>Between 1833 and 1841 Joseph Liouville worked out which functions can have an antiderivative written with ordinary functions. The bell curve e^(−x·x) cannot. Its area so far got a name of its own instead: the error function.</p></article>
+        <article><h4>But the whole bell is √π</h4><p>The area under e^(−x·x) over the whole line is exactly √π = 1.7725. No formula for the area so far, yet an exact answer for all of it.</p></article>
+        <article><h4>A machine that does it</h4><p>In 1854 the Swiss mathematician Jakob Amsler-Laffon built the first modern planimeter: trace the outline of a shape with its pointer and a small wheel reads off the area. It adds up as it goes, like A(x).</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "An integral is an antiderivative." <strong>But:</strong> an integral is an area, the limit of sums of rectangles. That an antiderivative computes it is the theorem, and it is a surprise, not a definition.</li>
+        <li><strong>Not:</strong> "The + C is decoration." <strong>But:</strong> it stands for the choice of start. Each start gives a different area so far; they differ by a constant. In F(b) − F(a) it cancels, which is why you can leave it out there.</li>
+        <li><strong>Not:</strong> "Every curve's area has a formula." <strong>But:</strong> every unbroken curve has an area so far, and its slope is the curve. A formula for it in ordinary functions may not exist, as for the bell curve.</li>
+        <li><strong>Not:</strong> "F(b) − F(a) always works." <strong>But:</strong> only if the curve has no break between a and b. For 1 ÷ (x·x) from −1 to 1, F(x) = −1 ÷ x gives −2, yet the curve shoots up without limit at 0 and the area is endless.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://en.wikipedia.org/wiki/Fundamental_theorem_of_calculus" target="_blank" rel="noopener">Fundamental theorem of calculus</a><span>Wikipedia: both parts with full proofs, and the history from Gregory and Barrow to Newton and Leibniz.</span></li>
+        <li><a href="https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus" target="_blank" rel="noopener">OpenStax Calculus, 5.3 The fundamental theorem of calculus</a><span>A free textbook chapter with worked examples and exercises.</span></li>
+        <li><a href="https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-3-the-definite-integral-and-its-applications/part-a-definition-of-the-definite-integral-and-first-fundamental-theorem/" target="_blank" rel="noopener">MIT OpenCourseWare 18.01SC: the first fundamental theorem</a><span>Lecture videos, notes and problems with solutions from MIT's first calculus course.</span></li>
+        <li><a href="https://tutorial.math.lamar.edu/Classes/CalcI/ComputingDefiniteIntegrals.aspx" target="_blank" rel="noopener">Paul's Online Notes: Computing definite integrals</a><span>Many worked F(b) − F(a) examples, including what goes wrong when the curve has a break.</span></li>
+        <li><a href="https://en.wikipedia.org/wiki/Error_function" target="_blank" rel="noopener">Error function</a><span>Wikipedia: the area so far under the bell curve, the function with no ordinary formula.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
