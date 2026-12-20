@@ -1,0 +1,4 @@
+  { slug: 'exponential-growth', kind: 'theory', hook: 'Why 100% interest, paid every instant, makes you only 2.718 times richer', tagline: 'The more there is, the faster it grows, and one number, e, sits behind all growth of that kind.', name: 'e and exponential growth', status: 'live', topic: 'Calculus', level: 'Starter', color: '#ea580c', previewFile: true,
+    idea: 'Exponential growth is growth in proportion to what is already there. Pay 100% interest in ever smaller pieces and £1 settles on £2.71828…, the number e, and eˣ is the one curve whose slope equals its height.',
+    blurb: 'Pay interest yearly, monthly, daily or every instant and watch the total settle on e, then see why the slope of eˣ equals its height, where the rule of 70 comes from, and why this growth beats any power in the end.',
+    related: ['derivatives', 'taylor-series', 'limits', 'differential-equations'] }

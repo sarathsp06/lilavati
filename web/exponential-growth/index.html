@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e and exponential growth · Why 100% interest, paid every instant, makes you only 2.718 times richer · Lilavati</title>
+  <meta name="description" content="Exponential growth is growth in proportion to what is already there. Pay 100% interest in smaller and smaller pieces and watch £1 settle on £2.71828, the number e, then see why eˣ is the one curve whose slope equals its height.">
+  <!-- share -->
+  <link rel="canonical" href="https://lilavati.pages.dev/exponential-growth/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lilavati">
+  <meta property="og:title" content="e and exponential growth · Why 100% interest, paid every instant, makes you only 2.718 times richer">
+  <meta property="og:description" content="Exponential growth is growth in proportion to what is already there. Pay 100% interest in smaller and smaller pieces and watch £1 settle on £2.71828, the number e, then see why eˣ is the one curve whose slope equals its height.">
+  <meta property="og:url" content="https://lilavati.pages.dev/exponential-growth/">
+  <meta property="og:image" content="https://lilavati.pages.dev/og/exponential-growth.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Why 100% interest, paid every instant, makes you only 2.718 times richer: The more there is, the faster it grows, and one number, e, sits behind all growth of that kind.">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="e and exponential growth · Why 100% interest, paid every instant, makes you only 2.718 times richer">
+  <meta name="twitter:description" content="Exponential growth is growth in proportion to what is already there. Pay 100% interest in smaller and smaller pieces and watch £1 settle on £2.71828, the number e, then see why eˣ is the one curve whose slope equals its height.">
+  <meta name="twitter:image" content="https://lilavati.pages.dev/og/exponential-growth.png">
+  <meta name="twitter:image:alt" content="Why 100% interest, paid every instant, makes you only 2.718 times richer: The more there is, the faster it grows, and one number, e, sits behind all growth of that kind.">
+  <meta property="og:logo" content="https://lilavati.pages.dev/icon-512.png">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#faf8f4">
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="exponential-growth">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>Why 100% interest, paid every instant, makes you only 2.718 times richer</h1>
+      <p class="idea">The more there is, the faster it grows, and one number, e, sits behind all growth of that kind.</p>
+      <p>A bank that pays 100% a year turns £1 into £2. Paid in two halves it is £2.25, because the second half also pays interest on the first. Below you can pay the interest monthly, daily or every instant, change the rate and the number of years, and watch where the total settles. Then the steps show why the same number, e, appears in every curve that grows this way.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what reveal">
+      <h2>What exponential growth and e are</h2>
+      <p><strong>Exponential growth</strong> is growth in proportion to what is already there: the more you have, the faster it grows.</p>
+      <ul>
+        <li><strong>Times, not plus:</strong> in equal stretches of time the amount is multiplied by the same number. A straight line adds the same amount each time; an exponential multiplies by the same amount each time.</li>
+        <li><strong>A fixed doubling time:</strong> so it always takes the same time to double, whether it is going from 1 to 2 or from 1,000 to 2,000.</li>
+        <li><strong>The number e:</strong> let £1 grow at 100% a year, with the growth added every instant instead of once at the end. After one year you have £2.71828… That number is called <strong>e</strong>.</li>
+        <li><strong>Why e is special:</strong> the curve eˣ (e to the power x, "e multiplied by itself x times") is the one curve whose slope at every point equals its height. Its rate of growth is exactly its size.</li>
+        <li><strong>Decay:</strong> a negative rate gives the same thing running down: a fixed time to halve, the half-life.</li>
+      </ul>
+      <p>This page leans on <a href="../limits/">limits</a> (what a sequence of numbers settles on) and on <a href="../derivatives/">derivatives</a> (the slope of a curve at one point).</p>
+    </section>
+
+    <section id="idea" data-label="The idea" class="block reveal">
+      <h2>The idea on one example: doubling</h2>
+      <p class="lead">One bacterium splits into two, and then each of those splits. Every step, the number added is the number already there. Move the slider to add doublings, and compare with adding 1 each step.</p>
+      <figure class="idea-fig"><canvas id="ideaCanvas" width="800" height="400" aria-label="Bars for 1, 2, 4, 8 and so on, each bar made of what was there before and an equal part just added, and a row of dots for adding 1 each step"></canvas>
+        <figcaption id="ideaCap"></figcaption></figure>
+      <div class="idea-controls">
+        <label>Doublings <b id="ideaNVal">6</b><input id="ideaN" type="range" min="1" max="10" step="1" value="6"></label>
+      </div>
+      <p class="formula" id="ideaSum"></p>
+      <p>Read it as: start with 1 and multiply by 2 once for every step. Doubling is growth of 100% per step, added in one go at the end of the step. Below, a bank adds the 100% in smaller pieces through the year, and the question is what that does to the total.</p>
+    </section>
+
+    <section id="play" data-label="Play">
+      <div class="toy">
+        <div class="viewer">
+          <canvas id="stage" class="wide" width="900" height="540" aria-label="The balance of an account that starts at 1 pound, as a staircase that rises at each interest payment, with the smooth curve for interest paid every instant and the straight line for interest on the first pound only"></canvas>
+          <div class="under">
+            <p class="say" id="say"></p>
+            <div class="row">
+              <label class="nlab">Interest paid <b id="payVal">once a year</b><input id="pay" type="range" min="0" max="7" step="1" value="0"></label>
+              <button id="auto" class="outline secondary">■ Stop</button>
+            </div>
+            <div class="row two">
+              <label class="nlab">Rate a year <b id="rateVal">100%</b><input id="rate" type="range" min="-100" max="100" step="1" value="100"></label>
+              <label class="nlab">Years <b id="yearsVal">1</b><input id="years" type="range" min="1" max="10" step="1" value="1"></label>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <h4 id="tabTitle">£1 after 1 year at 100%</h4>
+          <table class="tally"><tbody id="tbody"></tbody></table>
+          <p class="hint-s" id="dbl"></p>
+          <p class="hint-s"><span class="key amt"></span>Orange: your account. It rises at each payment. <span class="key add"></span>Green: the interest a payment adds. <span class="key lim"></span>Black dashes: interest paid every instant. <span class="key line"></span>Blue: interest on the first £1 only, a straight line.</p>
+          <p class="hint-s">A rate below 0 takes a share away at each payment instead: decay.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="try" data-label="Try this" class="block reveal">
+      <h2>Try this</h2>
+      <ol class="try">
+        <li><strong>Pay the 100% in smaller and smaller pieces.</strong> <span>Once a year gives £2. Twice gives £2.25, monthly £2.6130, daily £2.7146. The gains shrink, and every instant gives £2.71828: the number e.</span><button class="outline" data-try="0">Show me</button></li>
+        <li><strong>Try 7% for 10 years.</strong> <span>Paid once a year, £1 becomes £1.9672; paid every instant, £2.0138. Either way it has about doubled. That is the rule of 70: 70 ÷ 7 = 10 years.</span><button class="outline" data-try="1">Show me</button></li>
+        <li><strong>Halve the rate and double the time.</strong> <span>50% for 2 years, paid every instant, is £2.71828 again. Only the rate times the time matters. Paid once a year it is 1.5 × 1.5 = £2.25.</span><button class="outline" data-try="2">Show me</button></li>
+        <li><strong>Leave 100% running for 10 years.</strong> <span>The straight line reaches £11. Paid yearly, the account doubles ten times to £1,024. Paid every instant it reaches £22,026. Most of that arrives in the last two years.</span><button class="outline" data-try="3">Show me</button></li>
+        <li><strong>Make the rate −50%.</strong> <span>Now each payment takes a share away. Paid every instant, £1 falls to £0.6065 in a year and halves every 1.39 years, again and again, never quite reaching 0.</span><button class="outline" data-try="4">Show me</button></li>
+      </ol>
+    </section>
+
+    <section id="steps" data-label="Step by step" class="block">
+      <h2>From interest to e, step by step</h2>
+      <p class="lead">These pictures use the rate and the payments you chose above.</p>
+
+      <div class="step reveal">
+        <div><h3><span class="num">1</span>Each payment is a share of what is there</h3>
+          <p>Call the yearly rate r (100% is r = 1) and the number of payments in a year n. Each payment is r ÷ n of the balance on that day. So each payment multiplies the balance by (1 + r ÷ n).</p>
+          <p>The balance grows, so every payment is a little bigger than the last one. After n payments the £1 has been multiplied n times: (1 + r ÷ n)ⁿ, where the small raised n means "multiplied by itself n times".</p></div>
+        <figure><canvas id="ex1" width="640" height="400"></canvas><figcaption id="cap1"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">2</span>More payments help less and less</h3>
+          <p>Doubling the number of payments halves each one. You gain a little, because interest starts earning interest sooner, but the gain shrinks every time: £2, £2.25, £2.44, £2.61 …</p>
+          <p>The totals never pass a certain number. For r = 1 that number is 2.71828…, and it is called <strong>e</strong>. It is the <a href="../limits/">limit</a> of (1 + 1 ÷ n)ⁿ as n grows. For another rate the limit is e multiplied by itself r times, eʳ.</p></div>
+        <figure><canvas id="ex2" width="640" height="400"></canvas><figcaption id="cap2"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">3</span>Paid every instant, the slope is the rate times the height</h3>
+          <p>With n payments, the balance rises by (r ÷ n) × balance over a stretch of time 1 ÷ n. Rise divided by run is r × balance, however small the stretch is.</p>
+          <p>So on the smooth curve, the <a href="../derivatives/">slope</a> at any moment is r times the height at that moment. This is the meaning of exponential growth: rate of growth in proportion to size. The picture checks it by shrinking a step h on your curve.</p>
+          <div class="figctl"><label for="tPick">Moment <strong id="tVal"></strong></label><input type="range" id="tPick" min="0.1" max="0.7" step="0.05" value="0.5"></div></div>
+        <figure><canvas id="ex3" width="640" height="400"></canvas><figcaption id="cap3"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">4</span>Why e and not 2 or 3</h3>
+          <p>Take any base a and the curve aˣ. A step h further on, its height is aˣ⁺ʰ = aˣ·aʰ. So the slope is (aˣ·aʰ − aˣ) ÷ h = aˣ × (aʰ − 1) ÷ h: the height times a number that does not depend on x.</p>
+          <p>Call that number k. For 2ˣ it is 0.693, so the slope is always less than the height. For 3ˣ it is 1.099, a little more. In between there is one base with k exactly 1, where slope equals height. That base is e = 2.71828…, the same number as in step 2. The number k is called the natural logarithm of a, written ln a.</p>
+          <div class="figctl"><label for="base">Base a = <strong id="baseVal"></strong></label><input type="range" id="base" min="1.5" max="4" step="0.01" value="2"><button class="outline" data-base="2">2</button><button class="outline" data-base="e">e</button><button class="outline" data-base="3">3</button></div></div>
+        <figure><canvas id="ex4" width="640" height="400"></canvas><figcaption id="cap4"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">5</span>The doubling time, and the rule of 70</h3>
+          <p>Paid every instant for t years, £1 becomes e^(r·t): e to the power r times t. It has doubled when r·t reaches the power that turns e into 2. That power is ln 2 = 0.693. So the doubling time is 0.693 ÷ r, and it is the same for every doubling.</p>
+          <p>With the rate as a percent that is 69.3 ÷ percent, rounded to 70 because 70 divides nicely. In general ln x answers "how long does growth at 100% take to turn 1 into x?". With a negative rate the same length of time halves the amount: the half-life.</p></div>
+        <figure><canvas id="ex5" width="640" height="400"></canvas><figcaption id="cap5"></figcaption></figure>
+      </div>
+
+      <div class="step reveal">
+        <div><h3><span class="num">6</span>In the end it beats any straight line or power</h3>
+          <p>Give a rival a head start: £1,000 added every year (a straight line), or 1,000·x², or x¹⁰, where x is the number of years. Early on the rival is far ahead.</p>
+          <p>But look at what one more year does. The exponential is multiplied by the same number every year. The rival's multiplier sinks towards 1, because one more year is a smaller and smaller share of all the years so far. Once the rival's multiplier is the smaller one, the gap closes every year until the exponential passes it for good.</p>
+          <div class="figctl"><label for="rival">Rival</label><select id="rival"><option value="0" selected>1,000·x, a straight line</option><option value="1">1,000·x²</option><option value="2">x¹⁰</option></select></div></div>
+        <figure><canvas id="ex6" width="640" height="460"></canvas><figcaption id="cap6"></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="symbols" data-label="In symbols" class="block reveal">
+      <h2>In symbols</h2>
+      <p class="lead">Reading the symbols: <strong>r</strong> is the rate of growth per year as a fraction (7% is r = 0.07), <strong>n</strong> is the number of payments in a year and <strong>t</strong> is the time in years. <strong>r·t</strong> means r times t. A small raised number or letter is a power: <strong>aˣ</strong> is a multiplied by itself x times. <strong>e</strong> is the number 2.71828… and <strong>ln a</strong>, the natural logarithm of a, is the power that turns e into a.</p>
+      <div class="symbols">
+        <div><code class="formula">(1 + r ÷ n)^(n·t)  →  e^(r·t)  as n grows</code><p>In words: £1 with interest paid n times a year for t years; as the payments get more frequent the total settles on e to the power r times t.</p></div>
+        <div><code class="formula">e = the limit of (1 + 1 ÷ n)ⁿ = 2.71828…</code><p>In words: e is what £1 becomes in one year at 100%, when the interest is added every instant.</p></div>
+        <div><code class="formula">slope of aˣ = ln(a) × aˣ,   so   slope of eˣ = eˣ</code><p>In words: the slope of an exponential curve is a fixed multiple of its height; for the base e that multiple is 1, so slope and height are equal.</p></div>
+        <div><code class="formula">doubling time = ln 2 ÷ r = 0.693 ÷ r ≈ 70 ÷ (percent a year)</code><p>In words: divide 70 by the growth in percent a year to get the years it takes to double. With a negative rate it is the half-life.</p></div>
+      </div>
+      <p>The next page, <a href="../taylor-series/">Taylor series</a>, builds eˣ from simple powers of x: 1 + x + x²/2 + … And <a href="../differential-equations/">Differential equations</a> starts from "rate in proportion to amount" and finds this curve as the answer.</p>
+    </section>
+
+    <section id="uses" data-label="Where you meet it" class="block reveal">
+      <h2>Where you meet it</h2>
+      <ul class="uses">
+        <li><strong>Savings and debts.</strong> Interest is paid on the interest already added. A credit card debt at 20% a year, left alone, doubles in about 3.8 years; savings at 3% take about 23 years to double.</li>
+        <li><strong>The start of an epidemic.</strong> While almost nobody is immune, each infected person passes it to about the same number of others, so new cases are in proportion to current cases. In March 2020, confirmed COVID-19 cases in many countries doubled every few days.</li>
+        <li><strong>Carbon dating.</strong> Carbon-14 decays with a half-life of about 5,730 years. Wood with a quarter of the carbon-14 of living wood has been through two half-lives: it is about 11,500 years old.</li>
+        <li><strong>Computer chips.</strong> Moore's law, from Gordon Moore in 1965 and revised by him in 1975, says the number of transistors on a chip doubles about every two years. It held for roughly half a century.</li>
+        <li><strong>A cooling cup of tea.</strong> By Newton's law of cooling, the gap between the tea and the room shrinks in proportion to the gap itself, so it decays exponentially: fast at first, then slowly.</li>
+      </ul>
+    </section>
+
+    <section id="facts" data-label="Fun facts" class="block reveal">
+      <h2>Fun facts</h2>
+      <div class="facts">
+        <article><h4>Bernoulli's bank, 1683</h4><p>Jacob Bernoulli met this number in 1683 while studying compound interest. He showed that the limit of (1 + 1 ÷ n)ⁿ lies between 2 and 3.</p></article>
+        <article><h4>Why the letter e</h4><p>Leonhard Euler used the letter e for it in a letter to Christian Goldbach in 1731, and in print in his <em>Mechanica</em> of 1736. The name stuck.</p></article>
+        <article><h4>Paper to the Moon</h4><p>Paper 0.1 mm thick, folded in half 42 times, would be 2⁴² × 0.1 mm thick: about 440,000 km, further than the Moon. In 2002 Britney Gallivan, a school student in California, set the record: 12 folds.</p></article>
+        <article><h4>Rice on a chessboard</h4><p>One grain on the first square, two on the second, doubling each time: the 64 squares hold 2⁶⁴ − 1 = 18,446,744,073,709,551,615 grains.</p></article>
+        <article><h4>Never a fraction</h4><p>Euler proved in 1737 that e cannot be written as a fraction of whole numbers. In 1873 Charles Hermite proved more: e is not the solution of any polynomial equation with whole-number coefficients.</p></article>
+        <article><h4>The rule of 72, in 1494</h4><p>Luca Pacioli gave the rule with 72 instead of 70 in his <em>Summa de arithmetica</em> of 1494, long before e or logarithms were known. 72 suits interest paid once a year at rates near 8%.</p></article>
+      </div>
+    </section>
+
+    <section id="mixups" data-label="Common mix-ups" class="block reveal">
+      <h2>Common mix-ups</h2>
+      <ul class="mixups">
+        <li><strong>Not:</strong> "Exponential means very fast." <strong>But:</strong> it means growing in proportion to size. Savings at 1% a year grow exponentially and are slow for a long time; the speed comes later.</li>
+        <li><strong>Not:</strong> "x² is exponential." <strong>But:</strong> in x² the changing number x is the base; that is a power. In 2ˣ it is the exponent; that is exponential, and it passes x² (and every power) in the end.</li>
+        <li><strong>Not:</strong> "Each doubling takes longer because there is more to double." <strong>But:</strong> there is more to double and it grows faster by the same factor, so every doubling takes the same time.</li>
+        <li><strong>Not:</strong> "Paying interest often enough can make you as rich as you like." <strong>But:</strong> the total settles on e^(r·t). At 100% for a year you never get past £2.71828 for each £1.</li>
+        <li><strong>Not:</strong> "The rule of 70 is exact." <strong>But:</strong> it is 69.3 rounded, and it assumes growth every instant. It is good for small rates: at 100% paid yearly, doubling takes 1 year, not 0.7.</li>
+      </ul>
+    </section>
+
+    <section id="read" data-label="Read more" class="block reveal">
+      <h2>Read more</h2>
+      <ul class="reading">
+        <li><a href="https://en.wikipedia.org/wiki/E_(mathematical_constant)" target="_blank" rel="noopener">e, the mathematical constant (Wikipedia)</a><span>The definitions of e, its history from Bernoulli to Euler, and where it turns up.</span></li>
+        <li><a href="https://www.3blue1brown.com/lessons/eulers-number" target="_blank" rel="noopener">3Blue1Brown: What's so special about Euler's number e?</a><span>A video on the slope of aˣ and why e is the base that makes it equal to the height.</span></li>
+        <li><a href="https://betterexplained.com/articles/an-intuitive-guide-to-exponential-functions-e/" target="_blank" rel="noopener">BetterExplained: An intuitive guide to exponential functions and e</a><span>e as the result of growing continuously, told with interest that earns interest.</span></li>
+        <li><a href="https://openstax.org/books/calculus-volume-1/pages/1-5-exponential-and-logarithmic-functions" target="_blank" rel="noopener">OpenStax Calculus Volume 1, 1.5 Exponential and logarithmic functions</a><span>A free textbook section with worked examples and exercises on aˣ, e and ln.</span></li>
+        <li><a href="https://mathshistory.st-andrews.ac.uk/HistTopics/e/" target="_blank" rel="noopener">MacTutor: The number e</a><span>The history: Napier's logarithms, Bernoulli's interest problem and Euler's notation.</span></li>
+      </ul>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../fig.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="../concepts.js"></script>
+</body>
+</html>
