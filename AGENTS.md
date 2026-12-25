@@ -77,5 +77,19 @@ Notes for anyone (person or AI agent) adding to or changing this site.
   Twitter tags (title, description, canonical URL, site name, a 1200×630 picture in `web/og/`) between
   `<!-- share -->` markers. `./build.sh` regenerates them from `web/concepts.js` with `tools/og.mjs` and
   `tests/share.test.mjs` fails the build if any are missing, so a new page gets them by being built.
+- **NCERT Class 10 (the person's brief, 2026-12-25):** a track of lessons from the Class 10 textbooks lives in
+  `web/ncert-10/`: a hub (`web/ncert-10/index.html`) and lessons at `web/ncert-10/<subject>/<chapter>/`, registered in
+  `web/concepts.js` with `kind: 'lesson'` and a slug that is the folder path (`ncert-10/science/electricity`). These
+  pages do NOT use the Play / Try this / Step by step sections. A lesson is: hero, a short **What it is** overview,
+  then four or five numbered parts (`<section id="seg1" data-label="…">`), each opening with something to move, and
+  an ending with questions from memory and the exit ticket. The shared pieces are in `web/ncert-10/kit.js` and
+  `kit.css` (Novice / Confident hints, low-stakes checks, pause and predict, worked → completion → independent
+  problems, cards into slots, labels on a picture, exit ticket, the recall questions that return after 1, 3 and 7
+  days); use them instead of writing new ones, and give each lesson a `bank.js` of recall questions. Rules for a
+  lesson: at most two or three new things per part and under 60 words beside an active picture; labels on the picture,
+  not in a legend; one colour means one quantity for the whole lesson; nothing decorative; checks never show a score
+  or a red "wrong"; a learner's answers and progress stay in `localStorage` and are `data-local`. Everything else in
+  this file still applies (plain words, phones, Together, link previews, no scroll-driven animation, facts checked
+  against the NCERT text).
 - **Checks:** `./build.sh` runs `cargo test` for the maths and `node --test tests/*.test.mjs` for Together; open every changed page in a browser at desktop and phone
   width before deploying. Deploy steps are in [docs/DEPLOY.md](docs/DEPLOY.md).

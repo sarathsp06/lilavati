@@ -1,0 +1,4 @@
+/* The NCERT Class 10 hub: chapter cards carry a line of the learner's own progress */
+.ccard .mine { font-size: .82rem; font-weight: 600; color: var(--accent); margin: 0; }
+#forget { width: auto; margin: .4rem 0 0; padding: .3rem .7rem; font-size: .82rem; }
+.hero .hook { font-family: var(--serif); font-size: 1.3rem; margin-bottom: .6rem; }

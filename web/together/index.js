@@ -56,7 +56,7 @@ const spot = $('.topbar a.gh') || $('.home-nav .navlinks a.gh');
 spot?.before(button);
 button.addEventListener('click', () => { panel.hidden = !panel.hidden; if (session) sessionStorage.setItem(KEY + '.collapsed', panel.hidden ? '1' : '0'); if (!panel.hidden) { unread = 0; render(); $('.tg-say input', panel)?.focus(); } else render(); });
 
-const root = new URL(slug ? '../' : './', location.href);
+const root = new URL(slug ? '../'.repeat(slug.split('/').length) : './', location.href);   // a slug can be folders deep (ncert-10/science/electricity)
 const linkFor = s => { const u = new URL(s ? `${s}/` : '', root); u.search = '?join=' + token; return u.href; };
 const inviteLink = () => { const u = new URL(location.href); u.search = '?join=' + token; u.hash = ''; return u.href; };
 

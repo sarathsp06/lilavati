@@ -30,7 +30,7 @@ export const LIMITS = { name: 24, text: 500, chat: 200 };
 
 export const cleanName = s => String(s ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, LIMITS.name);
 const cleanText = s => String(s ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, LIMITS.text);
-const cleanSlug = s => (typeof s === 'string' && /^[a-z0-9-]{1,40}$/.test(s) ? s : '');
+const cleanSlug = s => (typeof s === 'string' && s.length <= 64 && /^[a-z0-9-]+(\/[a-z0-9-]+){0,3}$/.test(s) ? s : '');
 const isId = s => typeof s === 'string' && s.length > 0 && s.length <= 40;
 
 // a random join token: 10 letters and digits (about 52 bits)

@@ -83,6 +83,7 @@ function tags(html, url, image, alt) {
 for (const c of all.filter(c => c.status === 'live')) {
   const f = join(web, c.slug, 'index.html'); if (!existsSync(f)) continue;
   const big = c.title || c.hook || c.name, small = c.title ? c.hook : c.tagline;
+  mkdirSync(join(web, 'og', c.slug, '..'), { recursive: true });   // a slug can be folders deep
   await card(join(web, 'og', `${c.slug}.png`), [c.slug], big, small, c.title ? '' : c.name, c.color);
   writeFileSync(f, tags(readFileSync(f, 'utf8'), `${SITE}/${c.slug}/`, `${SITE}/og/${c.slug}.png`, `${big}: ${small}`));
   console.log('og', c.slug);

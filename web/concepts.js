@@ -4,7 +4,9 @@
 const SERIES = { name: 'Linear algebra for AI', slugs: ['dot-product', 'linear-transformations', 'determinant', 'eigenvectors', 'svd', 'least-squares', 'gradient-descent', 'attention'] };
 const STATS = { name: 'Statistics', slugs: ['mean-median', 'standard-deviation', 'central-limit-theorem', 'sampling', 'hypothesis-testing', 'correlation', 'regression-to-the-mean', 'simpsons-paradox', 'bayes-theorem'] };
 const CALC = { name: 'Calculus', slugs: ['limits', 'derivatives', 'chain-rule', 'riemann-sums', 'fundamental-theorem', 'exponential-growth', 'taylor-series', 'differential-equations', 'brachistochrone'] };
-export const CHAPTERS = [SERIES, STATS, CALC];
+// a track outside maths: lessons from the NCERT Class 10 books, in web/ncert-10/ (docs: AGENTS.md, "NCERT Class 10")
+const NCERT = { name: 'NCERT Class 10', slugs: ['ncert-10/science/electricity', 'ncert-10/science/life-processes', 'ncert-10/social-studies/nationalism-in-india', 'ncert-10/social-studies/print-culture'] };
+export const CHAPTERS = [SERIES, STATS, CALC, NCERT];
 export const CONCEPTS = [
   { slug: 'fourier-series', kind: 'application', hook: 'How to draw anything with circles', tagline: 'Every shape you can trace is just circles spinning on circles.', name: 'Fourier series', status: 'live', topic: 'Waves and signals', level: 'Curious', color: '#2563eb',
     idea: 'Any closed shape is a sum of circles spinning at different speeds.',
@@ -160,6 +162,26 @@ export const CONCEPTS = [
     blurb: 'Turn a tesseract through the fourth direction, build it from a point by dragging copies, and see why its shadow is a cube inside a cube.', related: ['linear-transformations', 'topology'] },
   { slug: 'double-slit', kind: 'application', title: 'The double-slit experiment', hook: 'Why one electron goes through both slits', tagline: 'Fire them one at a time and the stripes still build up. Look which slit, and they vanish.', name: 'The double-slit experiment', status: 'live', topic: 'Quantum', level: 'Curious', color: '#be185d', previewFile: true,
     idea: 'Add the two paths\u2019 amplitudes before squaring; the cross term is the interference pattern.', related: ['superposition', 'fourier-series'] },
+  // NCERT Class 10: a hub page (hub: true, so it is not a card among the single pages) and four lessons
+  { slug: 'ncert-10', hub: true, kind: 'lesson', title: 'NCERT Class 10', hook: 'Four chapters you can poke at until they make sense', tagline: 'Play with the idea first, then scroll to see it worked out, then come back tomorrow and see what stuck.', name: 'NCERT Class 10', status: 'live', topic: 'NCERT', level: 'Class 10', color: '#0f766e', previewFile: true,
+    idea: 'Electricity, Life Processes, Nationalism in India and Print Culture as interactive lessons with quick recall questions that come back after 1, 3 and 7 days.',
+    related: ['ncert-10/science/electricity', 'ncert-10/science/life-processes', 'ncert-10/social-studies/nationalism-in-india', 'ncert-10/social-studies/print-culture'] },
+  { slug: 'ncert-10/science/electricity', kind: 'lesson', hook: 'Why one dead bulb does not black out your whole house', tagline: 'Push, flow and squeeze: three quantities, one rule, and every circuit in your home follows from it.', name: 'Electricity', status: 'live', topic: 'Science', level: 'Class 10', color: '#b45309', series: NCERT, previewFile: true,
+    idea: 'Voltage pushes, resistance squeezes, current is what flows: V = I·R, and from it series and parallel circuits, heating and the electricity bill.',
+    blurb: 'Turn up a pump and a battery side by side, plot your own V–I graph, build series and parallel circuits with live meters, then wire a three-room house, pick its fuse and read its bill.',
+    related: ['ncert-10', 'ncert-10/science/life-processes', 'derivatives'] },
+  { slug: 'ncert-10/science/life-processes', kind: 'lesson', hook: 'What your body is doing right now to keep you alive', tagline: 'Get fuel in, carry it round, burn it for energy, throw the waste out. Four jobs, one loop, in you and in a leaf.', name: 'Life Processes', status: 'live', topic: 'Science', level: 'Class 10', color: '#15803d', series: NCERT, previewFile: true,
+    idea: 'Nutrition, transportation, respiration and excretion are one loop: each hands its output to the next.',
+    blurb: 'Feed a leaf light and air, walk a bite of food down the gut choosing each enzyme, send glucose down three paths, steer one red blood cell round both loops of the heart and run a nephron by hand.',
+    related: ['ncert-10', 'ncert-10/science/electricity', 'exponential-growth'] },
+  { slug: 'ncert-10/social-studies/nationalism-in-india', kind: 'lesson', hook: 'Why a pinch of salt shook an empire', tagline: 'Peasants, plantation workers, students and mill owners all shouted Swaraj, and each meant something different by it.', name: 'Nationalism in India', status: 'live', topic: 'History', level: 'Class 10', color: '#c2410c', series: NCERT, previewFile: true,
+    idea: 'Between 1914 and 1934 very different groups joined one movement for their own reasons, and that is both its strength and its limits.',
+    blurb: 'Drag through the war years and watch the pressure build, live four lives through Non-Cooperation, Chauri Chaura, Dandi and the Gandhi–Irwin Pact, read the symbols that made a nation, and rebuild the chains of cause and effect.',
+    related: ['ncert-10', 'ncert-10/social-studies/print-culture', 'nash-equilibrium'] },
+  { slug: 'ncert-10/social-studies/print-culture', kind: 'lesson', hook: 'What happens when anyone can publish', tagline: 'A cheap new way to copy words: new readers, new arguments, and rulers reaching for the censor. It happened long before the internet.', name: 'Print Culture and the Modern World', status: 'live', topic: 'History', level: 'Class 10', color: '#6d28d9', series: NCERT, previewFile: true,
+    idea: 'Each jump in printing made words cheaper, gave new people a voice and frightened whoever had controlled the old words.',
+    blurb: 'Copy a line by hand, stamp a woodblock and set movable type while the cost of a book falls, track who gained a voice and who feared it across East Asia, Europe and India, then argue both sides of the 1878 Vernacular Press Act.',
+    related: ['ncert-10', 'ncert-10/social-studies/nationalism-in-india', 'sampling'] },
 ];
 export const bySlug = Object.fromEntries(CONCEPTS.map(c => [c.slug, c]));
 
@@ -168,12 +190,14 @@ const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersec
 for (const el of document.querySelectorAll('.reveal')) io.observe(el);
 
 const slug = document.body.dataset.concept, me = bySlug[slug];
+// the way back to the site's top folder: one "../" per part of the slug (ncert-10/science/electricity is three deep)
+const ROOT = slug ? '../'.repeat(slug.split('/').length) : '';
 if (me) {
   document.documentElement.style.setProperty('--accent', me.color);
   // the top bar
   const bar = document.createElement('div');
   bar.className = 'topbar';
-  bar.innerHTML = `<a class="brand" href="../"><span class="logo" aria-hidden="true"></span>Lilavati</a><nav class="toc" aria-label="On this page"></nav><a class="gh" href="https://github.com/sarathsp06/lilavati" target="_blank" rel="noopener" title="Source code on GitHub" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>`;
+  bar.innerHTML = `<a class="brand" href="${ROOT}"><span class="logo" aria-hidden="true"></span>Lilavati</a><nav class="toc" aria-label="On this page"></nav><a class="gh" href="https://github.com/sarathsp06/lilavati" target="_blank" rel="noopener" title="Source code on GitHub" aria-label="Source code on GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>`;
   document.body.prepend(bar);
   // chips under the name
   const h1 = document.querySelector('#hero h1');
@@ -195,7 +219,7 @@ if (me) {
   // a chapter page links back and forward along its chapter
   if (next && me.series) {
     const k = me.series.slugs.indexOf(slug), prev = bySlug[me.series.slugs[k - 1]], after = bySlug[me.series.slugs[k + 1]];
-    next.insertAdjacentHTML('beforebegin', `<nav class="series" aria-label="${me.series.name}">${prev ? `<a href="../${prev.slug}/">← ${k}. ${prev.name}</a>` : `<span class="muted">${me.series.name}: start</span>`}${after ? `<a href="../${after.slug}/">${k + 2}. ${after.name} →</a>` : `<span class="muted">End of ${me.series.name}</span>`}</nav>`);
+    next.insertAdjacentHTML('beforebegin', `<nav class="series" aria-label="${me.series.name}">${prev ? `<a href="${ROOT}${prev.slug}/">← ${k}. ${prev.name}</a>` : `<span class="muted">${me.series.name}: start</span>`}${after ? `<a href="${ROOT}${after.slug}/">${k + 2}. ${after.name} →</a>` : `<span class="muted">End of ${me.series.name}</span>`}</nav>`);
   }
   if (next) {
     next.innerHTML = `<h2>Next</h2><div class="cards small">${me.related.map(r => bySlug[r]).filter(Boolean).map(card).join('')}</div>`;
@@ -205,7 +229,7 @@ if (me) {
 // a concept as a card (home page and Next)
 export function card(c) {
   const live = c.status === 'live';
-  return `<${live ? 'a' : 'div'} class="ccard${live ? '' : ' soon'}" ${live ? `href="${slug ? '../' : ''}${c.slug}/"` : ''} style="--accent:${c.color}">
+  return `<${live ? 'a' : 'div'} class="ccard${live ? '' : ' soon'}" ${live ? `href="${ROOT}${c.slug}/"` : ''} style="--accent:${c.color}">
     ${live && !slug ? `<canvas class="preview" data-preview="${c.slug}" width="560" height="260" aria-hidden="true"></canvas>` : ''}
     <div class="body">${c.series ? `<span class="num">Part ${c.series.slugs.indexOf(c.slug) + 1}</span>` : ''}<p class="chips"><span class="chip">${c.topic}</span>${live ? '' : '<span class="chip">Coming soon</span>'}</p>
     <h3>${c.title || c.hook || c.name}</h3>${c.title ? `<p class="chook">${c.hook}</p>` : c.hook ? `<p class="cname">${c.name}</p>` : ''}<p>${c.tagline || c.idea}</p>${live && c.blurb ? `<p class="muted">${c.blurb}</p>` : ''}${live ? '<span class="go">Open →</span>' : ''}</div></${live ? 'a' : 'div'}>`;
