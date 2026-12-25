@@ -2,7 +2,7 @@
 // Each can be answered from memory in a few seconds, none repeats a check on the lesson page, and every option
 // says what is true. Facts follow the NCERT Class 10 Science chapter "Life Processes".
 export const BANK = {
-  id: 'life-processes', name: 'Life Processes', path: 'science/life-processes',
+  id: 'life-processes', name: 'Life Processes', slug: 'ncert-10/science/life-processes', path: 'science/life-processes',
   href: 'science/life-processes/', hub: '../../',
   subs: [
     { id: 'nutrition', name: 'Nutrition: the leaf and the gut' },

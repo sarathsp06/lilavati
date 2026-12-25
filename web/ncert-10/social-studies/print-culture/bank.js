@@ -2,7 +2,7 @@
 // World – II, chapter 5). The hub brings three of them back 1, 3 and 7 days after the exit ticket. Every option
 // carries its reason; every fact is the chapter's.
 export const BANK = {
-  id: 'print-culture', name: 'Print Culture and the Modern World', path: 'social-studies/print-culture',
+  id: 'print-culture', name: 'Print Culture and the Modern World', slug: 'ncert-10/social-studies/print-culture', path: 'social-studies/print-culture',
   href: 'social-studies/print-culture/', hub: '../../',
   subs: [
     { id: 'east-asia', name: 'The first printed books: China and Japan' },

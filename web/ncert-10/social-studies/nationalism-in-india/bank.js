@@ -3,7 +3,7 @@
 // Every fact here is from the chapter; every option says what is true, so a miss still teaches.
 // Retrieval with the reason given at once: Roediger & Butler (2011); spacing: Cepeda et al. (2006).
 export const BANK = {
-  id: 'nationalism-in-india', name: 'Nationalism in India', path: 'social-studies/nationalism-in-india',
+  id: 'nationalism-in-india', name: 'Nationalism in India', slug: 'ncert-10/social-studies/nationalism-in-india', path: 'social-studies/nationalism-in-india',
   href: 'social-studies/nationalism-in-india/', hub: '../../',
   subs: [
     { id: 'war', name: 'The war years, satyagraha and the Rowlatt Act' },

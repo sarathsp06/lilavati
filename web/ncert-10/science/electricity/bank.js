@@ -1,7 +1,7 @@
 // Electricity: the recall questions the NCERT Class 10 hub brings back 1, 3 and 7 days after the exit ticket.
 // Each is answerable from memory in a few seconds, and every option says what is true.
 export const BANK = {
-  id: 'electricity', name: 'Electricity', path: 'science/electricity',
+  id: 'electricity', name: 'Electricity', slug: 'ncert-10/science/electricity', path: 'science/electricity',
   href: 'science/electricity/',
   hub: '../../',
   subs: [

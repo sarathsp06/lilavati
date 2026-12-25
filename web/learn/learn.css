@@ -114,3 +114,6 @@ ol.try li > [hidden] { display: none; }
 .nk-mode label { min-height: 44px; display: inline-flex; align-items: center; }
 .nk-exit fieldset label { min-height: 44px; display: flex; align-items: center; margin: 0; }
 .nk-exit input[type=range] { min-height: 44px; }
+
+.nk-mode fieldset { width: auto; }
+.nk-slot { text-align: left; font-weight: 400; }
