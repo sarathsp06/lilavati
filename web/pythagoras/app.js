@@ -3,8 +3,10 @@
 // (pythagoras.rs). The step figures build the proof on screen: the square of side a + b cut in four, the
 // rectangles cut into triangles, the triangles slid into the corners with the hole's angles worked out, the two
 // leftovers compared, Bhāskara's algebra lit piece by piece, and the 12-knot rope pulled into 3-4-5.
-import init, { slide_pieces, bhaskara_pieces, triples } from '../pkg/lilavati.js';
+import init, { slide_pieces, bhaskara_pieces, triples, pyth_square, pyth_long_side, pyth_short_side, pyth_distance } from '../pkg/lilavati.js';
 import { share } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -489,6 +491,56 @@ idea(); goTo(0);
 for (const id in FIGS) FIGS[id](still ? 0 : 0.01);
 requestAnimationFrame(frame);
 new ResizeObserver(() => { idea(); readout(); }).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'The four triangles slide to new places inside the same square of side 7. The area they leave uncovered will…', options: [
+    { label: 'grow', why: 'The square is the same and the triangles are the same four, so what they leave cannot grow.' },
+    { label: 'shrink', why: 'The same four triangles cover the same 24 wherever they sit.' },
+    { label: 'stay the same', right: true, why: '49 less the same four triangles, both times. Only its shape changes: one square, then two.' }] },
+  { prompt: 'Short sides 5 and 12. The long side will be…', options: [
+    { label: '17', why: 'That adds the lengths. The squares add: 25 + 144.' },
+    { label: '13', right: true, why: '25 + 144 = 169, and 13 × 13 = 169.' },
+    { label: '169', why: 'That is c², the area of the square on the long side. The side is its square root.' }] },
+  { prompt: 'In Bhāskara’s picture the square in the middle has side b − a. Make a and b equal, and that square will…', options: [
+    { label: 'shrink to nothing', right: true, why: 'b − a is 0, so four triangles alone make the square on c.' },
+    { label: 'stay as it was', why: 'Its side is b − a, and that changes when a and b do.' },
+    { label: 'fill the whole picture', why: 'It is at its smallest when a and b are equal: b − a = 0.' }] },
+  { prompt: 'A thin triangle: a = 1 and b = 8. The long side c will be…', options: [
+    { label: '9', why: 'That adds the lengths. The squares add: 1 + 64 = 65.' },
+    { label: 'hardly longer than 8', right: true, why: 'c² = 1 + 64 = 65, only 1 more than 64, so c is just past 8.' },
+    { label: 'exactly 8', why: 'The square on a is tiny, but it is not nothing: c² is 65, not 64.' }] },
+  { prompt: 'With a = 2 and b = 3 the big square fills to 4 + 9 = 13. Its side c will be…', options: [
+    { label: 'a whole number', why: '3 × 3 = 9 is too little and 4 × 4 = 16 is too much.' },
+    { label: 'between 3 and 4', right: true, why: '13 lies between 3 × 3 = 9 and 4 × 4 = 16, so its square root lies between 3 and 4.' },
+    { label: '6.5', why: 'That is half of 13. The side of a square is the square root of its area.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from pythagoras.rs.
+{
+  const r2 = v => Math.round(v * 100) / 100;
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The long side, from short sides 8 and 15', steps: [
+      { text: 'The square on a: 8² = 8 × 8 =', answer: pyth_square(8), explain: 'A square with side 8 has area 64.' },
+      { text: 'The square on b: 15² = 15 × 15 =', answer: pyth_square(15), explain: 'A square with side 15 has area 225.' },
+      { text: 'Add the two squares: 64 + 225 =', answer: pyth_square(8) + pyth_square(15), explain: 'This is c², the area of the square on the long side.' },
+      { text: 'Take the square root: c = √289 =', answer: pyth_long_side(8, 15), explain: '17 × 17 = 289. The long side is 17, not 8 + 15 = 23: the squares add, the lengths do not.' }] },
+    { kind: 'completion', title: 'A short side, from long side 10 and short side 4', intro: 'This time c is known and b is missing, so the known small square is taken away from the big one. The first two moves are done. A calculator is fine.', steps: [
+      { text: 'The square on the long side: c² = 10² =', answer: pyth_square(10), given: true },
+      { text: 'The square on the known short side: a² = 4² =', answer: pyth_square(4), given: true },
+      { text: 'The square on the missing side: b² = c² − a² =', answer: pyth_square(10) - pyth_square(4), hint: 'a² + b² = c², so b² is what is left of 100 when 16 is taken away.', explain: 'The two small squares fill the big one, so the missing square is the big one less the known one.' },
+      { text: 'The missing side: b = √84 =', answer: r2(pyth_short_side(10, 4)), tol: 0.05, hint: 'Take the square root of the number you just found. It lies between 9 and 10, because 9 × 9 = 81 and 10 × 10 = 100.', explain: 'About 9.17: shorter than the long side 10, as a short side must be.' }] },
+    { kind: 'independent', title: 'The straight-line distance between the points (2, 1) and (7, 4)', intro: 'The point (2, 1) is 2 across and 1 up. Going from one point to the other, the distance across and the distance up are the two short sides of a right-angled triangle. The straight line between the points is its long side.', steps: [
+      { text: 'Distance across, from 2 to 7:', answer: pyth_distance(2, 1, 7, 1), hint: '7 − 2.', explain: 'This is one short side.' },
+      { text: 'Distance up, from 1 to 4:', answer: pyth_distance(7, 1, 7, 4), hint: '4 − 1.', explain: 'This is the other short side, at right angles to the first.' },
+      { text: 'across² + up² =', answer: pyth_square(pyth_distance(2, 1, 7, 1)) + pyth_square(pyth_distance(7, 1, 7, 4)), hint: '5 × 5, plus 3 × 3.', explain: '25 + 9: the area of the square on the straight line between the points.' },
+      { text: 'The straight-line distance:', answer: r2(pyth_distance(2, 1, 7, 4)), tol: 0.05, hint: 'The square root of 34. It is a little under 6, because 6 × 6 = 36.', explain: 'About 5.83: shorter than going 5 across and then 3 up, which is 8.' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the proof, a, b and the triangle above are controls; the stage lives here
 share(() => ({ k, ik }), s => {

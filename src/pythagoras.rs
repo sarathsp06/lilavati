@@ -72,6 +72,24 @@ pub fn polygon_area(pts: Vec<f64>) -> f64 {
 #[wasm_bindgen]
 pub fn third_side(a: f64, b: f64, gamma: f64) -> f64 { (a * a + b * b - 2.0 * a * b * gamma.cos()).max(0.0).sqrt() }
 
+/// The area of the square on a side of length s: s².
+#[wasm_bindgen]
+pub fn pyth_square(s: f64) -> f64 { s * s }
+
+/// The long side of a right-angled triangle with short sides a and b: c = √(a² + b²).
+#[wasm_bindgen]
+pub fn pyth_long_side(a: f64, b: f64) -> f64 { (a * a + b * b).sqrt() }
+
+/// The other short side of a right-angled triangle with long side c and one short side a: b = √(c² − a²)
+/// (0 if a is not shorter than c).
+#[wasm_bindgen]
+pub fn pyth_short_side(c: f64, a: f64) -> f64 { (c * c - a * a).max(0.0).sqrt() }
+
+/// The straight-line distance between the points (x1, y1) and (x2, y2): the long side of the right-angled
+/// triangle whose short sides are the distance across and the distance up.
+#[wasm_bindgen]
+pub fn pyth_distance(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 { pyth_long_side(x2 - x1, y2 - y1) }
+
 /// Whole-number right-angled triangles with no common factor and long side at most max_c, smallest first:
 /// a, b, c, a, b, c, … (Euclid's recipe: a = m² − n², b = 2·m·n, c = m² + n²).
 #[wasm_bindgen]
@@ -162,6 +180,19 @@ mod tests {
         // a wider angle makes the far side longer: at 120° c² = a² + b² + a·b
         assert!(close(third_side(3.0, 4.0, 2.0 * std::f64::consts::PI / 3.0).powi(2), 9.0 + 16.0 + 12.0));
         assert!(close(third_side(3.0, 3.0, std::f64::consts::PI / 3.0), 3.0));
+    }
+
+    #[test]
+    fn missing_sides_and_distances() {
+        assert!(close(pyth_square(8.0), 64.0));
+        assert!(close(pyth_long_side(8.0, 15.0), 17.0));
+        assert!(close(pyth_short_side(17.0, 8.0), 15.0));
+        assert!(close(pyth_short_side(10.0, 4.0).powi(2), 84.0));
+        assert!(close(pyth_short_side(3.0, 5.0), 0.0));
+        assert!(close(pyth_distance(2.0, 1.0, 7.0, 4.0).powi(2), 34.0));
+        assert!(close(pyth_distance(7.0, 4.0, 2.0, 1.0), pyth_distance(2.0, 1.0, 7.0, 4.0)));
+        // the long side found, then one short side taken back out of it
+        for (a, b) in [(3.0, 4.0), (1.0, 8.0), (2.5, 6.0)] { assert!(close(pyth_short_side(pyth_long_side(a, b), a), b)); }
     }
 
     #[test]

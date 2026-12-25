@@ -5,6 +5,8 @@
 import init, { average, target, winners, computer_guesses, level_guess, iterate_replies, switch_gains } from '../pkg/lilavati.js';
 import { createGame, P } from './game.js';
 import { share, room } from '../together/share.js';
+import { lowStakesCheck, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -499,6 +501,36 @@ function ideaAdopt(v) {
 // ---------- start ----------
 seat(); panel(); draw(); ideaShow(); requestAnimationFrame(frame);
 addEventListener('resize', () => { draw(); drawIdea(); });
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// Your turn: the idea used on cases the page has not shown. These are each reader's own, so nothing here goes
+// through the game or through Together. (The "Try this" list is left as it is: its buttons play rounds.)
+lowStakesCheck($('check1'), {
+  prompt: '<strong>1.</strong> Five people play the two-thirds game and guess 10, 20, 30, 40 and 50. Who wins?',
+  options: [
+    { label: 'The one who guessed 10', why: 'The lowest guess wins only when it is closest to the target, and the target here is 20.' },
+    { label: 'The one who guessed 20', right: true, why: 'The average is 30, and two-thirds of 30 is 20.' },
+    { label: 'The one who guessed 30', why: '30 is the average. The target is two-thirds of it: 20.' }],
+});
+lowStakesCheck($('check2'), {
+  prompt: '<strong>2.</strong> Two ice-cream carts share a straight beach 100 m long. Bathers are spread evenly along it and walk to the nearer cart. Each seller moves the cart whenever that brings more customers. Where do the carts end up?',
+  options: [
+    { label: 'At 25 m and 75 m', why: 'That gives every bather the shortest walk, but either seller gains by edging towards the middle, so it does not last.' },
+    { label: 'Both in the middle, side by side', right: true, why: 'There each has half the beach, and a cart that moves away on its own gets less than half.' },
+    { label: 'One at each end', why: 'Each seller would gain customers by moving inwards.' }],
+  justify: { prompt: 'And why is 25 m and 75 m not a Nash equilibrium, though it suits the bathers best?', options: [
+    { label: 'One seller can do better by moving alone', right: true, why: 'Move from 25 m to 30 m and you keep everyone on your side and take a slice of the middle. At an equilibrium no such move exists. It need not be the best outcome for the group.' },
+    { label: 'The sellers never agreed to it', why: 'An equilibrium needs no agreement. The test is one player at a time: can anyone gain by moving alone?' },
+    { label: 'Bathers would rather walk further', why: 'Bathers like the short walk. The carts move because of what the sellers gain.' }] },
+});
+lowStakesCheck($('check3'), {
+  prompt: '<strong>3.</strong> In a country where everybody drives on the left, is “everybody drives on the left” a Nash equilibrium?',
+  options: [
+    { label: 'Yes: nobody gains by changing sides alone', right: true, why: 'A lone driver on the right only meets trouble. “Everybody on the right” passes the same test: a game can have more than one equilibrium.' },
+    { label: 'No: an equilibrium must be the only stable choice', why: 'A game can have several. Here “all left” and “all right” both pass the test.' },
+    { label: 'No: it is only a habit', why: 'It passes the test: given what the others do, no single driver does better by switching.' }],
+});
+exitTicket($('ticket'), BANK);
+
 // Together (together/share.js): the rounds so far, for someone who joins; never a hidden guess
 share(() => ({ ...game.snapshot(), cpu: +$('cpu').value, idea: [ideaGame(), ideaCell] }), s => {
   if (s && 'idea' in s) ideaAdopt(s.idea);

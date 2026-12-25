@@ -1,8 +1,10 @@
 // Four-dimensional geometry: the shadow of a tesseract turned through the fourth direction, and step figures
 // that build it from a point, count its pieces, derive the shadow rule and slice it.
 // Maths: pkg/lilavati.js (tesseract.rs): corners, edges, turns in 4D, projections, slices.
-import init, { rot4_all, apply4, project_4d_to_3d, project_3d_to_2d, ncube_edges, ncube_edge_axes, ncube_extrude, ncube_vertices_centred, ncube_counts, dist4, slice } from '../pkg/lilavati.js';
+import init, { rot4_all, apply4, project_4d_to_3d, project_3d_to_2d, ncube_edges, ncube_edge_axes, ncube_extrude, ncube_vertices_centred, ncube_counts, dist4, slice, running_distance } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -306,6 +308,55 @@ for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('cli
 labels();
 requestAnimationFrame(frame);
 window.__tesseract = { S, get pull() { return pull; }, drawMain };
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Turn the tesseract half a turn in the xw plane. The small inner cube of the shadow will…', options: [
+    { label: 'stay inside, only turned round', why: 'That is what a turn in our own space does. This turn uses w, the direction the shadow’s sizes come from.' },
+    { label: 'grow and end up as the outer cube', right: true, why: 'The half turn swaps near and far in w, so the far cube becomes the near one.' },
+    { label: 'shrink to a point', why: 'It comes nearer to the eye in w, and near things look bigger.' }] },
+  { prompt: 'Now turn only in our own space, the xz plane. Will the inner cube come out?', options: [
+    { label: 'No: the shadow turns like any 3D object', right: true, why: 'A turn in xz changes only x and z. It never touches w, so inner stays inner.' },
+    { label: 'Yes: the two cubes swap', why: 'They swap only when a turn moves corners along w. A turn in xz leaves every w alone.' },
+    { label: 'The cubes change size a little', why: 'Their sizes come from w alone, and this turn does not change w.' }] },
+  { prompt: 'Move the eye far away in the fourth direction (d = 8). The two cubes of the shadow will look…', options: [
+    { label: 'almost the same size', right: true, why: 'From far away, the two cubes are at nearly the same distance from the eye.' },
+    { label: 'even more different', why: 'That happens close up, where one cube is much nearer the eye than the other.' },
+    { label: 'the same as before', why: 'The shadow divides by the distance to the eye, so moving the eye changes it.' }] },
+  { prompt: 'Keep it turning. While the edges of the shadow stretch and shrink, the real length of each of the 32 edges will…', options: [
+    { label: 'stay exactly 1', right: true, why: 'The tesseract is rigid. A turn changes how near each corner is, and only the shadow shows that as size.' },
+    { label: 'stretch and shrink too', why: 'A turn never changes a length. The shadow does, by dividing by the distance.' },
+    { label: 'change only for the edges along w', why: 'All 32 keep their length, whichever way they point.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own: counting by "the old shape, its copy, and the paths between"
+// on cases the page has not counted, then a distance. The numbers come from tesseract.rs.
+{
+  const r3 = v => Math.round(v * 1e3) / 1e3;
+  const c2 = ncube_counts(2), c3 = ncube_counts(3), c4 = ncube_counts(4), c5 = ncube_counts(5);   // [corners, edges, squares, cubes]
+  const diag = running_distance(Float64Array.of(1, 1, 1, 1));   // after x, after x and y, after x, y and z, after all four
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'How many square faces does a tesseract have?', intro: 'Step 2 counted corners and edges. Faces go the same way: the old faces, the copy’s faces, and one new square swept out by every old edge as it is dragged.', steps: [
+      { text: 'A square has 1 face and 4 edges. Drag it: a cube’s faces are 2·1 + 4 =', answer: 2 * c2[2] + c2[1], explain: 'The bottom, the top, and one wall for each edge of the square.' },
+      { text: 'Now drag the cube. Its faces and its copy’s faces: 2·6 =', answer: 2 * c3[2], explain: 'Six on the cube, six on the copy.' },
+      { text: 'One new square for each of the cube’s edges:', answer: c3[1], explain: 'An edge dragged at right angles to itself sweeps out a square, and a cube has 12 edges.' },
+      { text: 'A tesseract’s square faces: 12 + 12 =', answer: c4[2], explain: 'All 24 are the same size, though the shadow shows many of them squashed.' }] },
+    { kind: 'completion', title: 'Corners and edges of a five-dimensional cube', intro: 'Drag the tesseract (16 corners, 32 edges) in a fifth direction, at right angles to the other four. The first two moves are done.', steps: [
+      { text: 'Corners: twice the tesseract’s, 2·16 =', answer: 2 * c4[0], given: true },
+      { text: 'The tesseract’s edges and its copy’s: 2·32 =', answer: 2 * c4[1], given: true },
+      { text: 'New edges, traced by the corners as they are dragged:', answer: c4[0], hint: 'Every corner of the tesseract traces one new edge.', explain: 'One path for each of the tesseract’s 16 corners.' },
+      { text: 'Edges in all:', answer: c5[1], hint: '64, plus the new ones.', explain: 'The formula agrees: n · 2ⁿ⁻¹ with n = 5 is 5 · 16 = 80.' }] },
+    { kind: 'independent', title: 'The longest straight line inside a tesseract with edges 1 long', intro: 'From one corner to the opposite corner you go 1 along x, 1 along y, 1 along z and 1 along w, each at right angles to all the others. Pythagoras adds one more square under the root for each direction. A calculator is fine.', steps: [
+      { text: 'Across a square: √(1² + 1²) =', answer: r3(diag[1]), tol: 0.035, hint: 'The square root of 2.', explain: 'The diagonal of a square with side 1.' },
+      { text: 'Through a cube, one more square under the root: √(1² + 1² + 1²) =', answer: r3(diag[2]), tol: 0.035, hint: 'The square root of 3.', explain: 'The line from one corner of a cube to the opposite one.' },
+      { text: 'For the tesseract, the squares under the root add up to', answer: r3(diag[3] * diag[3]), hint: '1² four times: one for each of x, y, z and w.', explain: '1 + 1 + 1 + 1.' },
+      { text: 'So the longest line inside the tesseract is', answer: diag[3], hint: 'The square root of 4.', explain: 'Exactly twice the edge. Each corner is 1 from the middle, so opposite corners are 2 apart.' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): sliders, the checkbox and the selects are shared on their own; the pulled
 // copy in step 1 lives here

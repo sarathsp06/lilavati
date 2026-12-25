@@ -1,8 +1,10 @@
 // The topology page: a rubber sheet of squares (Rust/WebAssembly: src/topology.rs) made thick and drawn in 3D
 // (shape3d.js): it morphs (a doughnut into a mug), can be turned, pulled about, cut and punched, with V − E + F
 // counted from the sheet's faces, which are drawn on the front of the rubber; and the step-by-step figures.
-import init, { Sheet, count_mesh, running_euler, cube_faces, torus_faces, euler } from '../pkg/lilavati.js';
+import init, { Sheet, count_mesh, running_euler, cube_faces, torus_faces, euler, genus, pieces as mesh_pieces } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 import { DoughnutMug, ringUS, doughnutUV, buildMesh, inflate, outlineSegs, draw as draw3d, measure3d } from './shape3d.js';
 
 await init();
@@ -460,6 +462,67 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObs
   o.disconnect();
   if (!playing && t === 0 && sheet.shape() === 1) { playing = true; dir = 1; bounce = true; $('playMorph').textContent = 'Pause'; }
 }, { threshold: 0.5 }).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'As the doughnut is moulded into a mug, V − E + F (now 0) will…', options: [
+    { label: 'stay at 0', right: true, why: 'Moulding only moves dots. None appears or disappears, and there is still one hole.' },
+    { label: 'go up', why: 'The outline gets longer, but no dot, edge or square is added.' },
+    { label: 'go down', why: 'The area changes, but every dot, edge and square is still there.' }] },
+  { prompt: 'Pull the rubber hard in a few places. Which of these will change?', options: [
+    { label: 'The shapes of the squares', right: true, why: 'They get long and thin, and their angles change. Topology ignores all of that.' },
+    { label: 'The number of dots', why: 'Pulling moves dots. It does not make or remove any.' },
+    { label: 'V − E + F', why: 'No dot, edge or square appears or disappears, so the count cannot move.' }] },
+  { prompt: 'Cut through the mug’s handle. V − E + F, now 0, becomes…', options: [
+    { label: '0 still', why: 'A cut is not a stretch: it doubles the dots along it, and the hole opens up.' },
+    { label: '1', right: true, why: 'The hole is gone. One piece with no hole counts 1.' },
+    { label: '−1', why: 'That is what punching a new hole would do. A cut through the handle removes a hole.' }] },
+  { prompt: 'The pretzel’s sheet has three holes and V − E + F = −2. Punch one more hole and it becomes…', options: [
+    { label: '−1', why: 'A new hole takes 1 off the count; it does not add 1.' },
+    { label: '−3', right: true, why: 'Punching removes one square and nothing else, so the count drops by exactly 1.' },
+    { label: '−4', why: 'The sheet loses 1 per hole. Losing 2 is for the whole closed surface, front and back.' }] },
+  { prompt: 'The lump of clay has V − E + F = 1. Cut it right across into two pieces and the count becomes…', options: [
+    { label: '0', why: 'That would be a new hole. A cut right across makes a new piece.' },
+    { label: '1', why: 'A cut is not a stretch, so the count does move.' },
+    { label: '2', right: true, why: 'Two pieces with no holes: each piece counts +1.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own: V − E + F on three shapes the page has not counted. The shapes
+// are given to topology.rs as lists of faces, and every number below is counted there.
+{
+  const count = (faces, per) => { const f = Uint32Array.from(faces), [V, E, F] = count_mesh(f, per), chi = euler(V, E, F); return { V, E, F, chi, P: mesh_pieces(f, per), g: genus(chi) }; };
+  // a 3 × 3 sheet of squares without the middle one: dots numbered x + 4·y
+  const sheetFaces = []; for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) if (x !== 1 || y !== 1) sheetFaces.push(x + 4 * y, x + 1 + 4 * y, x + 1 + 4 * (y + 1), x + 4 * (y + 1));
+  // two square pyramids base to base: 0..3 round the middle, 4 on top, 5 underneath
+  const octaFaces = []; for (let i = 0; i < 4; i++) octaFaces.push(i, (i + 1) % 4, 4, i, (i + 1) % 4, 5);
+  // a square frame: front outer 0..3, front window 4..7, back outer 8..11, back window 12..15
+  const frameFaces = []; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; frameFaces.push(i, j, 4 + j, 4 + i, 8 + i, 8 + j, 12 + j, 12 + i, i, j, 8 + j, 8 + i, 4 + i, 4 + j, 12 + j, 12 + i); }
+  const A = count(sheetFaces, 4), B = count(octaFaces, 3), C = count(frameFaces, 4);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'A flat sheet: three squares by three, with the middle one missing', intro: 'Picture a noughts-and-crosses board made of nine squares, with the middle square cut out.', steps: [
+      { text: 'Dots: 4 rows of 4. V =', answer: A.V, explain: 'Taking out the middle square removes no dot: its four corners still belong to the squares round it.' },
+      { text: 'Edges: 12 lying across and 12 standing up. E =', answer: A.E, explain: 'The missing square’s four edges are still there too, each one the side of a neighbour.' },
+      { text: 'Squares: 9, less the missing one. F =', answer: A.F, explain: 'Only the face itself is gone.' },
+      { text: 'V − E + F = 16 − 24 + 8 =', answer: A.chi, explain: 'Dots, take away edges, add squares.' },
+      { text: 'Holes = pieces − (V − E + F) = 1 − 0 =', answer: A.P - A.chi, explain: 'One piece with one hole, like the rubber ring. The count found the hole without looking for it.' }] },
+    { kind: 'completion', title: 'A closed surface: two square pyramids glued base to base', intro: 'It looks like a cut diamond: one corner on top, one underneath, and four round the middle. Every face is a triangle. The dots are counted for you.', steps: [
+      { text: 'Dots: 1 on top, 4 round the middle, 1 underneath. V =', answer: B.V, given: true },
+      { text: 'Edges: E =', answer: B.E, hint: '4 round the middle, 4 going up to the top, 4 going down to the bottom.', explain: '4 + 4 + 4.' },
+      { text: 'Faces: F =', answer: B.F, hint: '4 triangles on the upper pyramid and 4 on the lower. The two square bases are glued together inside, so they are not faces.', explain: '4 + 4.' },
+      { text: 'V − E + F =', answer: B.chi, hint: '6 − 12 + 8.', explain: 'The same as the cube’s 8 − 12 + 6. Both can be blown up into a ball.' },
+      { text: 'Holes through it, g, from V − E + F = 2 − 2·g:', answer: B.g, hint: '2 − 2·g has to come to 2.', explain: 'Nothing goes right through it.' }] },
+    { kind: 'independent', title: 'A closed surface: a square picture frame', intro: 'A frame is a flat block with a square window right through it. Its front is four flat pieces, one along each side of the window, and so is its back. Four more faces go round the outside, and four line the inside of the window.', steps: [
+      { text: 'Dots: V =', answer: C.V, hint: '8 on the front (4 outer corners and 4 at the window), and the same on the back.', explain: '8 + 8.' },
+      { text: 'Edges: E =', answer: C.E, hint: 'On the front: 4 round the outside, 4 round the window, and 4 joining each window corner to the nearest outer corner. The same on the back. Then 8 running from front to back.', explain: '12 + 12 + 8.' },
+      { text: 'Faces: F =', answer: C.F, hint: '4 on the front, 4 on the back, 4 round the outside, 4 inside the window.', explain: '4 + 4 + 4 + 4.' },
+      { text: 'V − E + F =', answer: C.chi, hint: '16 − 32 + 16.', explain: 'Not 2: this surface cannot be blown up into a ball.' },
+      { text: 'Holes through it, g, from V − E + F = 2 − 2·g:', answer: C.g, hint: '2 − 2·g has to come to 0.', explain: 'One: the window. To a topologist the frame is a doughnut, and so is a mug.' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // ---------- together: the shape, the morph, the cut and punch, and the pulls (the view's turn is personal) ----------
 share(() => ({ s: sheet.shape(), t, cut: sheet.is_cut(), punch: sheet.is_punched(), offs: [...offs] }), st => {
