@@ -7,6 +7,8 @@
 // median stays, the middle two of an even count, US household incomes (a long tail), and the mode of shoe sizes.
 import init, { avg_summary, avg_sorted, avg_modes, avg_level, avg_add_shift, avg_grouped_below } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -631,6 +633,60 @@ requestAnimationFrame(frame);
 function fitStage() { const narrow = stage.clientWidth && stage.clientWidth < 600, want = narrow ? 600 : 900; if (stage.width !== want) { stage.width = want; stage.height = narrow ? 390 : 430; SR = want - 40; BEAM = narrow ? 212 : 262; } }
 new ResizeObserver(() => { fitStage(); drawAll(); }).observe($('stage'));
 fitStage();
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Nine people earn between €25k and €65k. A boss on €250k joins them. Which moves more, the mean or the median?', options: [
+    { label: 'The mean jumps, the median hardly moves', right: true, why: 'The boss’s huge pay is shared out among all ten in the mean. In the line-up the boss is just one more person at the end.' },
+    { label: 'Both rise by about the same', why: 'The mean uses how big the boss’s pay is. The median only sees one more person at the top of the line.' },
+    { label: 'The median jumps, the mean hardly moves', why: 'It is the other way round: the mean listens to every euro, the median only to the order.' },
+    { label: 'Neither moves much: it is 1 person in 10', why: 'One in ten is enough for the mean when that one earns several times what the others do.' }] },
+  { prompt: 'The boss’s pay goes up from €250k to €300k. What does the median do?', options: [
+    { label: 'It rises by €5k', why: 'That is how far the mean rises: €50k shared among 10. The median does not use amounts.' },
+    { label: 'It rises a little', why: 'The boss was already last in the line and still is, so the middle of the line is where it was.' },
+    { label: 'It does not move at all', right: true, why: 'The boss was already last in the line. Nobody changed places, so the middle is the same.' }] },
+  { prompt: 'Everyone gets the same pay, €40k. Where do the mean, the median and the mode sit?', options: [
+    { label: 'All three on €40k', right: true, why: 'Shared out equally it is €40k each, the middle person earns €40k, and €40k is the only stack.' },
+    { label: 'Mean and median on €40k, but there is no mode', why: 'There is one: €40k is the value that turns up most often, in fact every time.' },
+    { label: 'In three different places', why: 'They only come apart when the values are spread out unevenly. Here nothing is spread out.' }] },
+  { prompt: 'Two different values each turn up three times, more often than any other. How many modes does the list have?', options: [
+    { label: 'One: the larger of the two', why: 'The mode is about how often a value turns up, not how big it is. Both turn up equally often.' },
+    { label: 'Two', right: true, why: 'Both stacks are the tallest, so both values are modes.' },
+    { label: 'None', why: 'A list has no mode when every value is different. Here two values are tied for most common.' }] },
+  { prompt: 'Three interns on €5k join six people who earn €40k to €50k. Where does the mean land?', options: [
+    { label: 'Below the median', right: true, why: 'The three low values pull the mean down towards them. The middle person of the nine is still one of the well-paid six.' },
+    { label: 'Above the median', why: 'That happens with a tail of high values, like the boss. Here the tail is on the low side.' },
+    { label: 'On the median', why: 'They agree when the values are spread evenly on both sides. Three values far below the rest spoil that.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from averages.rs.
+{
+  const A = [3, 7, 4, 6, 30], B = [4, 36, 2, 8, 4, 6], C = [30, 55, 20, 40, 30], NEW = 245;
+  const a = avg_summary(new Float64Array(A)), b = avg_summary(new Float64Array(B)), c = avg_summary(new Float64Array(C));
+  const shift = avg_add_shift(c[2], C.length, NEW), c2 = avg_summary(new Float64Array([...C, NEW]));
+  const line = v => Array.from(avg_sorted(new Float64Array(v))).join(', ');
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'Five buses were 3, 7, 4, 6 and 30 minutes late', steps: [
+      { text: 'Add them up: 3 + 7 + 4 + 6 + 30 =', answer: a[1], explain: 'The total, in minutes.' },
+      { text: 'Share the total out equally among the 5 buses. The mean is 50 ÷ 5 =', answer: a[2], explain: 'If every bus had been equally late, each would have been 10 minutes late.' },
+      { text: `Line them up: ${line(A)}. The middle one, the median, is`, answer: a[3], explain: 'Two buses were less late than this and two were more late.' },
+      { text: 'How many of the 5 buses were less late than the mean?', answer: a[8], explain: 'All but one. The single bus that was 30 minutes late pulled the mean up; the median hardly noticed it.' }] },
+    { kind: 'completion', title: 'Six parcels weigh 4, 36, 2, 8, 4 and 6 kg', intro: 'The total and the mean are done. You find the median and count how many are below the mean.', steps: [
+      { text: 'Add them up: 4 + 36 + 2 + 8 + 4 + 6 =', answer: b[1], given: true },
+      { text: 'The mean is 60 ÷ 6 =', answer: b[2], given: true },
+      { text: `Line them up: ${line(B)}. With six values two are left in the middle. The median is`, answer: b[3], hint: `Cross off from both ends. The two left are ${b[4]} and ${b[5]}: take halfway between them.`, explain: `Halfway between ${b[4]} and ${b[5]}. No parcel weighs this, and that is fine.` },
+      { text: 'How many of the 6 parcels weigh less than the mean?', answer: b[8], hint: 'Compare each weight with the mean, 10 kg.', explain: 'Every parcel but the 36 kg one. The mean sits far above the median because of that one parcel.' }] },
+    { kind: 'independent', title: 'Five people earn 30, 55, 20, 40 and 30 thousand euros. Then someone on 245 joins.', intro: 'All four answers are yours, in thousands of euros.', steps: [
+      { text: 'The mean pay of the five:', answer: c[2], hint: 'Add the five and divide by 5.', explain: `The total is ${c[1]}, shared among 5.` },
+      { text: 'The median pay of the five:', answer: c[3], hint: 'Put them in order first, then take the middle one.', explain: `In order: ${line(C)}. The third of five is the middle.` },
+      { text: 'The newcomer on 245 joins. The mean of the six:', answer: c2[2], hint: 'Take the newcomer’s distance above the old mean, share it among all 6, and add that to the old mean. Or add all six and divide by 6.', explain: `The mean moves up by 210 ÷ 6 = ${shift}. It has doubled because of one person.` },
+      { text: 'The median of the six:', answer: c2[3], hint: 'Six values leave two in the middle: take halfway between them.', explain: `In order: ${line([...C, NEW])}. Halfway between ${c2[4]} and ${c2[5]}. The median moved by 5 while the mean moved by 35.` }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the buttons and the pocket-money boxes are shared as controls; the company's pay
 // (which lives here, changed by dragging) is handed over too. The demo swing and the animation clocks are each
