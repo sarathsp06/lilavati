@@ -6,6 +6,8 @@
 // SD), the 68–95–99.7 bands on real data, and (Going further) every sample of two divided by n and by n − 1.
 import init, { spread_stats, spread_devs, spread_shoot, spread_within, spread_samples, galton_bell } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -465,6 +467,59 @@ for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener(
 compute(); panel(); replay(); drawAll();
 requestAnimationFrame(frame);
 new ResizeObserver(() => drawAll()).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Asha’s arrows are close together, Bo’s are scattered. For each archer, average the distances to their own mean, + to the right and − to the left. What comes out?', options: [
+    { label: 'A bigger number for Bo', why: 'It would, without the signs. With them, his misses to the right cancel his misses to the left exactly.' },
+    { label: '0 for both', right: true, why: 'The mean is the balance point, so the distances to the right cancel those to the left, for any archer.' },
+    { label: 'A bigger number for Asha', why: 'Her arrows are the tighter ones, and with signs the distances to the mean cancel to 0 anyway.' }] },
+  { prompt: 'Bo’s far-left arrow moves from −8 cm out to −10 cm. Which changes more, his mean or his average square?', options: [
+    { label: 'The mean', why: 'The mean moves by 2 cm shared among 6 arrows, about 0.3 cm. The square of the biggest miss grows much more.' },
+    { label: 'The average square', right: true, why: 'The biggest miss was already the biggest square, and a square grows faster than its side.' },
+    { label: 'Both about the same', why: 'The mean shares the 2 cm among 6 arrows. The squares count a big miss extra.' }] },
+  { prompt: 'Slide all six of Asha’s arrows 4 cm to the right. Her standard deviation will…', options: [
+    { label: 'grow', why: 'Her arrows are further from the bullseye, but no further from each other or from their own mean.' },
+    { label: 'stay the same', right: true, why: 'Her mean moves 4 cm with the arrows, so every distance to the mean is what it was.' },
+    { label: 'shrink', why: 'Nothing got closer together: every distance to the mean is what it was.' }] },
+  { prompt: 'Make Asha’s arrows twice as far apart. Every square becomes 4 times as big. Her standard deviation will be…', options: [
+    { label: '4 times as big', why: 'That is the variance, the average square. The standard deviation is its side.' },
+    { label: 'twice as big', right: true, why: 'The average square is 4 times as big, and a square with 4 times the area has twice the side.' },
+    { label: 'the same', why: 'Every distance to the mean has doubled, so the typical distance has too.' }] },
+  { prompt: 'Put all six of Bo’s arrows on one spot, 2 cm right of the bullseye. His standard deviation is…', options: [
+    { label: '2 cm', why: 'That is his mean. Every arrow sits exactly on the mean, so every distance to it is 0.' },
+    { label: '0', right: true, why: 'Every arrow is on the mean: no distances, no squares, no spread.' },
+    { label: 'impossible to work out', why: 'It can be worked out: all the distances to the mean are 0, so it is 0.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from spread.rs.
+{
+  const r3 = v => Math.round(v * 1e3) / 1e3;
+  const work = xs => { const s = spread_stats(new Float64Array(xs)), d = Array.from(spread_devs(new Float64Array(xs))); return { mean: s[1], devs: d, sq: d.map(v => v * v), sum: r3(d.reduce((t, v) => t + v * v, 0)), vr: r3(s[4]), sd: r3(s[5]) }; };
+  const signed = v => (v < 0 ? '−' : v > 0 ? '+' : '') + Math.abs(v);
+  const A = work([2, 4, 5, 6, 8]), B = work([6, 7, 10, 13, 14]), C = work([4, 8, 10, 12, 16]);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'Five seedlings grew 2, 4, 5, 6 and 8 cm', steps: [
+      { text: 'The mean: (2 + 4 + 5 + 6 + 8) ÷ 5 =', answer: A.mean, unit: 'cm', explain: 'The total is 25, shared among 5.' },
+      { text: `Each distance to the mean is ${A.devs.map(signed).join(', ')}. Square each one: ${A.sq.join(', ')}. Add the squares:`, answer: A.sum, unit: 'cm²', explain: 'The signs are gone: (−3)² = 9 just like 3² = 9.' },
+      { text: 'Share that out among the 5 values. The variance is 20 ÷ 5 =', answer: A.vr, unit: 'cm²', explain: 'The average square. It is an area, in cm².' },
+      { text: 'The side of that average square, √4, is the standard deviation:', answer: A.sd, unit: 'cm', explain: 'Back in centimetres: a typical seedling is about 2 cm from the mean of 5 cm.' }] },
+    { kind: 'completion', title: 'Five parcels weigh 6, 7, 10, 13 and 14 kg', intro: 'The mean and the squares are done. You make the last two moves. A calculator is fine for the square root.', steps: [
+      { text: 'The mean: (6 + 7 + 10 + 13 + 14) ÷ 5 =', answer: B.mean, unit: 'kg', given: true },
+      { text: `The distances to the mean are ${B.devs.map(signed).join(', ')}. Their squares are ${B.sq.join(', ')}, which add up to`, answer: B.sum, unit: 'kg²', given: true },
+      { text: 'The variance:', answer: B.vr, unit: 'kg²', hint: 'Share the total of the squares out among the 5 values.', explain: '50 ÷ 5: the average square.' },
+      { text: 'The standard deviation:', answer: B.sd, unit: 'kg', tol: 0.02, hint: 'Take the square root of the variance.', explain: '√10. A typical parcel is about 3.2 kg from the mean of 10 kg.' }] },
+    { kind: 'independent', title: 'Five jumps measured 4, 8, 10, 12 and 16 cm', intro: 'All four moves are yours.', steps: [
+      { text: 'The mean:', answer: C.mean, unit: 'cm', hint: 'Add the five and divide by 5.', explain: 'The total is 50, shared among 5.' },
+      { text: 'The squares of the five distances to the mean, added up:', answer: C.sum, unit: 'cm²', hint: 'Take each value minus the mean, square it, then add the five squares.', explain: `The distances are ${C.devs.map(signed).join(', ')} and their squares ${C.sq.join(', ')}.` },
+      { text: 'The variance:', answer: C.vr, unit: 'cm²', hint: 'Share the total of the squares out among the 5 values.', explain: '80 ÷ 5.' },
+      { text: 'The standard deviation:', answer: C.sd, unit: 'cm', hint: 'The side of the average square: its square root.', explain: 'These values are exactly twice the seedlings’ 2, 4, 5, 6, 8. The variance is 4 times as big (16 against 4) and the standard deviation twice (4 against 2).' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the buttons, the checkbox and the pickers are shared as controls; the arrows live
 // here, so they are handed over too. The intro and the lit-arrow cycle are each person's own.

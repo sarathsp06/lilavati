@@ -7,6 +7,8 @@
 // the scatter's lines fitted, and which answer to trust for three causal pictures. Going further takes the gap apart.
 import init, { simpson_table, simpson_mix, simpson_split, simpson_pool, simpson_scatter, simpson_fit } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -581,6 +583,64 @@ for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener(
 read(); panel(); drawAll();
 requestAnimationFrame(frame);
 new ResizeObserver(() => drawAll()).observe($('stage'));
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Treatment A cures a bigger share than B with small stones, and a bigger share with large stones. For all patients together, A’s share is…', options: [
+    { label: 'bigger too', why: 'It would be if both treated the same mix of patients. A got mostly large stones, where any treatment does worse.' },
+    { label: 'smaller than B’s', right: true, why: 'A’s total is mostly hard cases and B’s mostly easy ones, so their overall rates are averages with very different weights.' },
+    { label: 'the same as B’s', why: 'The totals differ, and the other way round from the groups: B comes out ahead.' }] },
+  { prompt: 'Give both treatments the same mix: 175 small stones and 175 large ones each. Who wins overall?', options: [
+    { label: 'A', right: true, why: 'At the same mix nothing is left to hide A’s lead in both groups.' },
+    { label: 'B, as before', why: 'B only won through its easier mix of patients. With equal mixes that is gone.' },
+    { label: 'It is a tie', why: 'A is ahead in both groups, so with equal mixes it is ahead overall.' }] },
+  { prompt: 'Swap the patients, so that A now gets mostly small stones and B mostly large ones. A’s lead overall will be…', options: [
+    { label: 'about what it is inside each group, 4 to 6 points', why: 'That is what an equal mix gives. Now the mix helps A on top of that.' },
+    { label: 'far bigger than in either group', right: true, why: 'A is better in each group and also has the easier patients: both push the same way.' },
+    { label: 'gone: B wins', why: 'B won before because it had the easy cases. Now A has them.' }] },
+  { prompt: 'Keep the 1986 patients, but make large stones almost as easy to cure as small ones. Does B still win overall?', options: [
+    { label: 'Yes', why: 'B won because A’s many large stones went much worse. If they go nearly as well as small ones, that costs A almost nothing.' },
+    { label: 'No, A wins', right: true, why: 'When the two groups have nearly the same cure rate, who got which patients hardly matters.' },
+    { label: 'It is a tie', why: 'A stays ahead in both groups, and the mix now hardly counts, so A is ahead overall.' }] },
+  { prompt: 'Inside each course, students who practise more score higher. Pull the two courses far apart and fit one line through everyone. It will…', options: [
+    { label: 'go uphill, like both courses', why: 'The hard course sits low and to the right, and the single line is pulled from one cloud to the other.' },
+    { label: 'tip downhill', right: true, why: 'The hard course needs more practice and gets lower scores, so the line runs from the high-left cloud down to the low-right one.' },
+    { label: 'lie flat', why: 'Only at one particular gap. Past it the line tips downhill.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from simpson.rs.
+{
+  const pct = v => Math.round(v * 1e4) / 100;
+  const rate = (n, s) => pct(simpson_pool(new Float64Array(n), new Float64Array(s))[2]);
+  const mix = (small, large, w) => pct(simpson_mix(small, large, w));
+  // two delivery firms: [parcels in town, parcels in the hills], [on time in town, on time in the hills]
+  const A = { a: [rate([100], [90]), rate([400], [300]), rate([100, 400], [90, 300])], b: [rate([400], [340]), rate([100], [70]), rate([400, 100], [340, 70])] };
+  // two schools: pass rates with and without tutoring, and the share of pupils without
+  const B = { a: mix(0.8, 0.5, 0.8), b: mix(0.7, 0.4, 0.2), b2: mix(0.7, 0.4, 0.8) };
+  // two players: shots from close and from far
+  const C = { a: [rate([20], [18]), rate([80], [40]), rate([20, 80], [18, 40])], b: [rate([80], [64]), rate([20], [8]), rate([80, 20], [64, 8])] };
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'Two delivery firms. Which is on time more often?', intro: 'Firm A: 90 of its 100 town parcels were on time, and 300 of its 400 hill parcels. Firm B: 340 of its 400 town parcels, and 70 of its 100 hill parcels.', steps: [
+      { text: 'In town, A’s share on time is 90 ÷ 100 =', answer: A.a[0], unit: '%', explain: `B’s is 340 ÷ 400 = ${A.b[0]} %. A is ahead in town.` },
+      { text: 'In the hills, A’s share is 300 ÷ 400 =', answer: A.a[1], unit: '%', explain: `B’s is 70 ÷ 100 = ${A.b[1]} %. A is ahead in the hills too.` },
+      { text: 'All of A’s parcels together: (90 + 300) ÷ (100 + 400) =', answer: A.a[2], unit: '%', explain: 'Close to its hill rate, because 400 of its 500 parcels went to the hills.' },
+      { text: 'All of B’s parcels together: (340 + 70) ÷ (400 + 100) =', answer: A.b[2], unit: '%', explain: 'Close to its town rate, because 400 of its 500 parcels stayed in town. B is ahead overall, though A is ahead in both places.' }] },
+    { kind: 'completion', title: 'Two schools and one exam', intro: 'At school A 80 % of the pupils who had tutoring pass and 50 % of those who had none. At school B it is 70 % and 40 %, so A is ahead in both groups. But 8 in 10 of A’s pupils had no tutoring, and only 2 in 10 of B’s.', steps: [
+      { text: 'A’s overall pass rate is its two rates mixed by its own pupils: 0.2 × 80 + 0.8 × 50 =', answer: B.a, unit: '%', given: true },
+      { text: 'B’s overall pass rate:', answer: B.b, unit: '%', hint: 'B’s weights are the other way round: 0.8 for the tutored pupils (70 %) and 0.2 for the rest (40 %).', explain: '0.8 × 70 + 0.2 × 40 = 56 + 8. B is ahead overall, with the lower rate in both groups.' },
+      { text: 'Now give B the same mix as A, 8 in 10 without tutoring. B’s overall pass rate would be:', answer: B.b2, unit: '%', hint: '0.2 × 70 + 0.8 × 40.', explain: `14 + 32. At the same mix A wins, ${B.a} % against ${B.b2} %, by the same 10 points as in each group.` }] },
+    { kind: 'independent', title: 'Two basketball players. Who is the better shot?', intro: 'Player A scored 18 of 20 shots from close and 40 of 80 from far. Player B scored 64 of 80 from close and 8 of 20 from far. All five answers are yours, in per cent.', steps: [
+      { text: 'A’s share from close:', answer: C.a[0], unit: '%', hint: 'Shots scored ÷ shots taken, from close only.', explain: `18 ÷ 20. B’s is 64 ÷ 80 = ${C.b[0]} %, so A is ahead from close.` },
+      { text: 'A’s share from far:', answer: C.a[1], unit: '%', hint: '40 of 80.', explain: '40 ÷ 80.' },
+      { text: 'B’s share from far:', answer: C.b[1], unit: '%', hint: '8 of 20.', explain: '8 ÷ 20. A is ahead from far as well.' },
+      { text: 'A’s share of all shots:', answer: C.a[2], unit: '%', hint: 'Add the shots scored, add the shots taken, then divide.', explain: '(18 + 40) ÷ (20 + 80).' },
+      { text: 'B’s share of all shots:', answer: C.b[2], unit: '%', hint: 'Add the shots scored, add the shots taken, then divide.', explain: '(64 + 8) ÷ (80 + 20). B is ahead overall, because A took 80 of 100 shots from far, where everyone scores less. From any one spot, A is the better shot.' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the sliders, the view, the mix, the case and the buttons are shared as controls.
 // The tank step (step 3) is handed over too, so everyone sees the same stage of it.

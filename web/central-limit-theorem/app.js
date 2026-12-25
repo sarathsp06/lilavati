@@ -5,6 +5,8 @@
 // blurred into a bell by adding shifted copies. Going further draws the bell curve's formula over the exact pile.
 import init, { galton_pascal, galton_binomial, galton_paths, galton_drop, galton_add_nudges, galton_dice, galton_stats, galton_bell } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -464,6 +466,58 @@ for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener(
 read(); refill(300); panel(); drawAll();
 requestAnimationFrame(frame);
 new ResizeObserver(() => drawAll()).observe($('stage'));
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Every ball’s path is random. Drop 1000 balls, look at the pile, then do it again. The two piles will be…', options: [
+    { label: 'much the same hill both times', right: true, why: 'Single balls are unpredictable, but the share of paths that end in each bin is fixed, and 1000 balls come close to it.' },
+    { label: 'quite different shapes', why: 'A few balls would differ a lot. A thousand come close to the share of paths that lead to each bin, every time.' },
+    { label: 'flat, the same height in every bin', why: 'Far more paths lead to the middle bins than to the edges, so the middle fills higher.' }] },
+  { prompt: 'With 2 rows of pegs there are 3 bins. The balls will fill them in about the ratio…', options: [
+    { label: '1 : 1 : 1', why: 'The middle bin can be reached two ways, right then left or left then right. Each edge only one way.' },
+    { label: '1 : 2 : 1', right: true, why: 'Two paths lead to the middle and one to each edge, and all four paths are equally likely.' },
+    { label: '1 : 4 : 1', why: 'There are only 4 paths in all: one to each edge and two to the middle.' }] },
+  { prompt: '16 rows, and the pegs now send a ball right only 20 % of the time. Where does the middle of the pile go?', options: [
+    { label: 'It stays at bin 8', why: 'Bin 8 needs 8 rights out of 16. With a 20 % chance a ball gets far fewer.' },
+    { label: 'To about bin 3', right: true, why: 'A ball goes right at about 20 % of its 16 pegs: 16 × 20 % = 3.2.' },
+    { label: 'To bin 0', why: 'That needs 16 lefts in a row. Most balls still go right a few times.' }] },
+  { prompt: 'With 4 rows the spread of the pile is 1 bin. With 16 rows, four times as many, the spread is…', options: [
+    { label: '4 bins', why: 'That would need every nudge to push the same way. Rights and lefts partly cancel, so the pile widens more slowly.' },
+    { label: '2 bins', right: true, why: 'It is the squared spread that grows with the rows: 4 times the rows, 4 times the square, twice the spread.' },
+    { label: 'still 1 bin', why: 'More nudges do widen the pile, only slowly.' }] },
+  { prompt: 'Drop 5000 balls through 16 rows. About what share land within one spread of the average?', options: [
+    { label: 'About half', why: 'It is more: about two-thirds.' },
+    { label: 'About two-thirds', right: true, why: 'For a perfect bell curve it is 68 %, whatever the rows or the lean.' },
+    { label: 'Nearly all', why: 'About a third land further out. Nearly all are within three spreads.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from galton.rs.
+{
+  const r3 = v => Math.round(v * 1e3) / 1e3;
+  const pile = (rows, p) => { const s = galton_stats(galton_binomial(rows, p)); return { mean: r3(s[1]), sd: r3(s[2]), vr: r3(s[2] * s[2]), add: r3(s[2] * s[2] / rows) }; };
+  const A = pile(16, 0.5), B = pile(64, 0.5), C = pile(100, 0.1);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'A board with 16 rows of 50–50 pegs', steps: [
+      { text: 'A ball goes right at half of its 16 pegs on average. The average bin is 16 × ½ =', answer: A.mean, explain: 'The middle of the pile.' },
+      { text: 'Every row adds chance right × chance left to the squared spread: ½ × ½ =', answer: A.add, explain: 'A quarter per row for 50–50 pegs.' },
+      { text: 'Squared spreads add up. After 16 rows: 16 × ¼ =', answer: A.vr, explain: 'This is the squared spread of the whole pile.' },
+      { text: 'The spread is its square root, √4 =', answer: A.sd, unit: 'bins', explain: `About two-thirds of the balls land from bin ${A.mean - A.sd} to bin ${A.mean + A.sd}.` }] },
+    { kind: 'completion', title: 'A taller board: 64 rows of 50–50 pegs', intro: 'The first two moves are done. You make the last two.', steps: [
+      { text: 'The average bin: 64 × ½ =', answer: B.mean, given: true },
+      { text: 'Every row adds ½ × ½ =', answer: B.add, given: true },
+      { text: 'The squared spread after 64 rows:', answer: B.vr, hint: 'Each of the 64 rows adds ¼.', explain: '64 × ¼.' },
+      { text: 'The spread:', answer: B.sd, unit: 'bins', hint: 'Take the square root of the squared spread.', explain: `√16. Four times the rows of the first board, and only twice its spread: about two-thirds of the balls land from bin ${B.mean - B.sd} to bin ${B.mean + B.sd}, out of 65 bins.` }] },
+    { kind: 'independent', title: '100 rows of leaning pegs: a ball goes right 10 % of the time', intro: 'All four moves are yours. Write 10 % as 0.1.', steps: [
+      { text: 'The average bin:', answer: C.mean, hint: 'Rows × the chance of going right.', explain: '100 × 0.1: a ball goes right about 10 times.' },
+      { text: 'What every row adds to the squared spread:', answer: C.add, tol: 0.001, hint: 'Chance right × chance left. The chance of going left is 0.9.', explain: '0.1 × 0.9. Leaning pegs add less than the ¼ of 50–50 pegs.' },
+      { text: 'The squared spread after 100 rows:', answer: C.vr, tol: 0.05, hint: '100 rows, each adding what you just found.', explain: '100 × 0.09.' },
+      { text: 'The spread:', answer: C.sd, unit: 'bins', tol: 0.02, hint: 'The square root of the squared spread.', explain: `√9. About two-thirds of the balls land from bin ${r3(C.mean - C.sd)} to bin ${r3(C.mean + C.sd)}, a narrow hill near the left of a board with 101 bins.` }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the sliders and buttons are shared as controls; the pile in the bins is handed over
 // too, so everyone sees the same counts. Balls in flight and the animation clocks are each person's own.

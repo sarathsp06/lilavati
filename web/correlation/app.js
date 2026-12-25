@@ -5,6 +5,8 @@
 // factor (temperature behind ice cream and drownings), and r² as the share a line explains.
 import init, { corr_stats, corr_products, corr_line, corr_generate, corr_anscombe, corr_confounded, corr_r } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -539,6 +541,61 @@ if (still) generate(0.7); else generate(0.7);
 drawAll();
 requestAnimationFrame(frame);
 new ResizeObserver(() => drawAll()).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Slide r all the way to 1. How many of the dots will be pink, the colour for "disagree"?', options: [
+    { label: 'None', right: true, why: 'At r = 1 every dot is on one rising line: above average in x means above average in y, every time.' },
+    { label: 'About half', why: 'That is what r = 0 looks like. At r = 1 every dot agrees.' },
+    { label: 'A few', why: 'Even one disagreeing dot would pull r below 1. At exactly 1 every dot is on the line.' }] },
+  { prompt: 'Slide r to 0 and turn on the rectangles. What will you see?', options: [
+    { label: 'No rectangles at all', why: 'The dots are still away from the averages, so each still has a rectangle.' },
+    { label: 'Blue and pink rectangles that cancel', right: true, why: 'r = 0 does not mean nothing is there. It means agree and disagree add up to the same area.' },
+    { label: 'Only blue rectangles', why: 'All blue would give a clearly positive r. At 0 the pink area matches the blue.' }] },
+  { prompt: 'Slide r to −0.8. Most of the dots will be…', options: [
+    { label: 'blue', why: 'Blue dots agree and push r up. A negative r needs more pink area than blue.' },
+    { label: 'pink', right: true, why: 'When x is above its average, y tends to be below: those dots disagree.' },
+    { label: 'half blue, half pink', why: 'That is r near 0. At −0.8 the disagreeing dots clearly win.' }] },
+  { prompt: 'Start from r = 0.9 and drag a single dot into the top-left corner. What happens to r?', options: [
+    { label: 'Hardly anything: it is one dot among many', why: 'A dot counts by the area of its rectangle, and a dot in a corner has a huge one.' },
+    { label: 'It drops a long way', right: true, why: 'Top-left is far below average in x and far above in y: one huge pink rectangle.' },
+    { label: 'It rises', why: 'Top-left means low x and high y. That dot disagrees, so it pulls r down.' }] },
+  { prompt: 'Put the dots on a U shape, so that y follows x exactly along the curve. What is r?', options: [
+    { label: '1', why: 'r = 1 needs every dot on one rising straight line. A U falls and then rises.' },
+    { label: '0', right: true, why: 'The left arm falls (pink) and the right arm rises (blue), and they cancel. r only sees straight lines.' },
+    { label: '−1', why: 'That needs every dot on one falling straight line. Only half the U falls.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from correlation.rs.
+{
+  const r3 = v => Math.round(v * 1e3) / 1e3, signed = v => (v < 0 ? '−' : '') + Math.abs(v);
+  const dots = (xs, ys) => {
+    const xy = new Float64Array(xs.flatMap((x, i) => [x, ys[i]])), s = corr_stats(xy), pr = Array.from(corr_products(xy)).map(r3);
+    return { pts: xs.map((x, i) => `(${x}, ${ys[i]})`).join(', '), mx: r3(s[1]), my: r3(s[2]), sx: r3(s[3]), sy: r3(s[4]), ss: r3(s[3] * s[4]), cov: r3(s[5]), r: r3(s[6]), sum: r3(pr.reduce((t, v) => t + v, 0)), pr: pr.map(signed).join(', ') };
+  };
+  const X = [1, 2, 3, 4, 5], A = dots(X, [2, 1, 3, 5, 4]), B = dots(X, [5, 2, 3, 4, 1]), C = dots(X, [4, 2, 6, 10, 8]);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: `Five dots: ${A.pts}`, intro: `The averages are <span class="ov">x</span> = ${A.mx} and ȳ = ${A.my}.`, steps: [
+      { text: `Each dot’s rectangle, (x − <span class="ov">x</span>) · (y − ȳ): the first is (1 − 3) · (2 − 3) = (−2) · (−1) = 2. All five: ${A.pr}. Add them:`, answer: A.sum, explain: 'Every rectangle is plus or zero: each dot is on the same side of both averages.' },
+      { text: 'Divide by the 5 dots. The covariance, the average rectangle, is 8 ÷ 5 =', answer: A.cov, explain: 'Positive: the cloud leans up.' },
+      { text: `The spreads are s<sub>x</sub> = ${A.sx} and s<sub>y</sub> = ${A.sy} (both are √2). Multiply them:`, answer: A.ss, explain: 'The covariance can never be bigger than this.' },
+      { text: 'r = covariance ÷ (s<sub>x</sub> · s<sub>y</sub>) = 1.6 ÷ 2 =', answer: A.r, explain: 'Close to 1: the dots lie fairly near a rising line.' }] },
+    { kind: 'completion', title: `Five dots: ${B.pts}`, intro: `The x’s are the same and the y’s are the same five numbers in another order, so <span class="ov">x</span> = ${B.mx}, ȳ = ${B.my} and s<sub>x</sub> · s<sub>y</sub> = ${B.ss} as before. The rectangles are done. Type a minus sign where one is needed.`, steps: [
+      { text: `The five rectangles are ${B.pr}. Added up:`, answer: B.sum, given: true },
+      { text: 'The covariance:', answer: B.cov, hint: 'Divide the sum of the rectangles by the 5 dots. Keep the minus sign.', explain: '−6 ÷ 5. Negative: more disagreeing than agreeing area, so the cloud leans down.' },
+      { text: 'r:', answer: B.r, hint: 'Divide the covariance by s<sub>x</sub> · s<sub>y</sub> = 2.', explain: '−1.2 ÷ 2. The same numbers as before, paired differently, and the link has turned round.' }] },
+    { kind: 'independent', title: `Five dots: ${C.pts}`, intro: `<span class="ov">x</span> = ${C.mx} as before, and s<sub>x</sub> = ${C.sx}. The rest is yours. Round to two decimal places where you need to.`, steps: [
+      { text: 'The average of the y’s, ȳ:', answer: C.my, hint: 'Add the five y’s and divide by 5.', explain: '30 ÷ 5.' },
+      { text: 'The five rectangles (x − <span class="ov">x</span>) · (y − ȳ), added up:', answer: C.sum, hint: 'The first is (1 − 3) · (4 − 6) = (−2) · (−2) = 4. Do the same for the other four dots and add.', explain: `The rectangles are ${C.pr}.` },
+      { text: 'The covariance:', answer: C.cov, hint: 'Divide the sum by the 5 dots.', explain: '16 ÷ 5.' },
+      { text: 's<sub>x</sub> · s<sub>y</sub>:', answer: C.ss, tol: 0.03, hint: `For s<sub>y</sub>: square each y’s distance to ȳ, average the squares, take the square root. Then multiply by s<sub>x</sub> = ${C.sx}.`, explain: `The squares are 4, 16, 0, 16, 4, their average is 8, so s<sub>y</sub> = √8 = ${C.sy}. And √2 · √8 = 4.` },
+      { text: 'r:', answer: C.r, tol: 0.01, hint: 'The covariance divided by s<sub>x</sub> · s<sub>y</sub>.', explain: `3.2 ÷ 4. These y’s are exactly twice the y’s of the first example. The covariance doubled, the spread of y doubled, and r stayed ${A.r}: it does not care about units.` }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the slider and the Rectangles box are shared as controls; the dots themselves are
 // handed over here, so a dragged dot moves for everyone. The sweep is each person's own (data-local).
