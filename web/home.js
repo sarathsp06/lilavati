@@ -20,21 +20,15 @@ chapterCards(CHAPTERS[2], 'calc');
 chapterCards(CHAPTERS[3], 'ncert');
 { const soon = CONCEPTS.filter(c => c.status !== 'live'); document.getElementById('soon').innerHTML = soon.map(card).join(''); document.getElementById('coming-next').hidden = !soon.length; }
 
-// The index: one link per section, and a "Copy link" beside each section heading, so a section can be shared.
+// The index: one link per section, and each section heading is itself a link to its section, so a section can be shared.
 // Addresses used before the sections were renamed still work.
 {
   const OLD = { 'chapter-la': 'linear-algebra', 'chapter-stats': 'statistics', 'chapter-calc': 'calculus', 'chapter-ncert': 'ncert-class-10' };
   const secs = [...document.querySelectorAll('section[data-index]')].filter(s => !s.hidden);
   document.getElementById('home-index').innerHTML = secs.map(s => { const n = s.querySelectorAll('.pagelist li').length || s.querySelectorAll(':scope > .cards > .ccard').length; return `<a href="#${s.id}">${esc(s.dataset.index)}${n ? ` <span>${n}</span>` : ''}</a>`; }).join('');
   for (const s of secs) {
-    const h = s.querySelector('h2'), b = document.createElement('button');
-    b.type = 'button'; b.className = 'seclink'; b.textContent = 'Copy link'; b.setAttribute('aria-label', `Copy a link to ${s.dataset.index}`);
-    b.addEventListener('click', async () => {
-      const url = `${location.origin}${location.pathname}#${s.id}`;
-      history.replaceState(null, '', `#${s.id}`);
-      try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); } catch { prompt('Copy this link:', url); }
-    });
-    h.append(' ', b);
+    const h = s.querySelector('h2'), a = document.createElement('a');
+    a.href = `#${s.id}`; a.className = 'seclink'; a.title = 'Link to this section'; a.append(...h.childNodes); h.append(a);
   }
   const go = () => { const id = OLD[location.hash.slice(1)] || location.hash.slice(1); const el = id && document.getElementById(id); if (el) el.scrollIntoView(); };
   if (location.hash) go();
