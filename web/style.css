@@ -168,6 +168,26 @@ ul.reading li { list-style: none; margin: 0; padding: .8rem 1rem; background: #f
 ul.reading li span { display: block; font-size: .88rem; color: var(--ink-2); }
 .chapter { margin-top: 3rem; }
 .chapter > p.lead { margin-bottom: 1rem; }
+/* home page index: a row of section links that stays at the top of the list, a plain list of each chapter's pages,
+   and a "Copy link" beside each heading (the person's request, 2026-12-25) */
+.home-index { position: sticky; top: 0; z-index: 5; display: flex; gap: .5rem; overflow-x: auto; white-space: nowrap; padding: .6rem 0; margin: 1rem 0 0; justify-content: flex-start; background: var(--paper); border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.home-index::-webkit-scrollbar { display: none; }
+.home-index a { flex: none; padding: .35rem .8rem; border: 1px solid var(--line); border-radius: 99px; background: #fff; color: var(--ink-1); text-decoration: none; font-size: .9rem; min-height: 36px; display: inline-flex; align-items: center; gap: .4rem; }
+.home-index a:hover { border-color: var(--accent); color: var(--accent); }
+.home-index a span { font-size: .75rem; color: var(--ink-2); }
+#concepts .chapter, #story { scroll-margin-top: 4.5rem; }
+.seclink { all: unset; cursor: pointer; margin-left: .6rem; padding: .2rem .6rem; font: 500 .8rem/1.4 system-ui, sans-serif; letter-spacing: 0; color: var(--ink-2); border: 1px solid var(--line); border-radius: 99px; vertical-align: middle; white-space: nowrap; }
+.seclink:hover, .seclink:focus-visible { color: var(--accent); border-color: var(--accent); }
+.seclink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ol.pagelist { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: .5rem .9rem; counter-reset: pg; }
+ol.pagelist li { list-style: none; margin: 0; counter-increment: pg; display: grid; grid-template-columns: 1.6rem 1fr; column-gap: .5rem; padding: .6rem .8rem; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; }
+ol.pagelist li::before { content: counter(pg); grid-row: 1 / span 2; font-weight: 700; color: var(--accent); }
+ol.pagelist li a { font-weight: 600; text-decoration: none; color: var(--ink-1); }
+ol.pagelist li a:hover { color: var(--accent); text-decoration: underline; }
+ol.pagelist li span { grid-column: 2; font-size: .88rem; color: var(--ink-2); }
+details.pictures > summary { cursor: pointer; color: var(--ink-2); font-size: .92rem; margin-bottom: 1rem; }
+details.pictures[open] > summary { margin-bottom: 1rem; }
+.soonlist h2 { font-size: 1.1rem; color: var(--ink-2); }
 .ccard .num { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 
 /* home: the story behind the name */

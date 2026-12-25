@@ -55,32 +55,41 @@
       <h2>Concepts</h2>
       <p class="lead">Open one, play with it, then scroll.</p>
       <div id="recall" hidden></div>
-      <div class="cards" id="cards"></div>
-      <section class="chapter" id="chapter-la">
+      <nav class="home-index" id="home-index" aria-label="Sections of this page"></nav>
+      <section class="chapter" id="ideas" data-index="Single ideas">
+        <h2>Single ideas</h2>
+        <p class="lead">Pages that stand on their own. Start with any of them.</p>
+        <div class="cards" id="cards"></div>
+      </section>
+      <section class="chapter" id="linear-algebra" data-index="Linear algebra">
         <h2>Linear algebra for AI</h2>
-        <p class="lead">Eight pages, in order: the matrix maths every neural network is made of. From an arrow of numbers to taking any matrix apart, fitting the best line to data, learning it step by step downhill, and the attention at the heart of every chatbot.</p>
-        <div class="cards" id="cards-la"></div>
+        <p class="lead">Eight pages, in order: the matrix maths every neural network is made of.</p>
+        <ol class="pagelist" id="list-la"></ol>
+        <details class="pictures"><summary>Show these as cards with pictures</summary><div class="cards" id="cards-la"></div></details>
       </section>
-      <section class="chapter" id="chapter-stats">
+      <section class="chapter" id="statistics" data-index="Statistics">
         <h2>Statistics</h2>
-        <p class="lead">Nine pages, in order: how to read a pile of numbers. Where its middle is and how spread out it is, why the bell curve turns up everywhere, how a poll of 1,000 people can speak for millions, when a result is more than luck, and the traps: correlation, regression to the mean, Simpson's paradox and a positive test that is probably wrong.</p>
-        <div class="cards" id="cards-stats"></div>
+        <p class="lead">Nine pages, in order: how to read a pile of numbers, and the traps in it.</p>
+        <ol class="pagelist" id="list-stats"></ol>
+        <details class="pictures"><summary>Show these as cards with pictures</summary><div class="cards" id="cards-stats"></div></details>
       </section>
-      <section class="chapter" id="chapter-calc">
+      <section class="chapter" id="calculus" data-index="Calculus">
         <h2>Calculus</h2>
-        <p class="lead">Nine pages, in order: the maths of change. What it means to close in on a value, how fast something is changing right now, how rates multiply through a chain, how thin rectangles add up to an area, why slopes and areas undo each other, where the number e comes from, how a few powers of x rebuild a curve, how a rule for the rate gives the whole future, and the fastest slide between two points.</p>
-        <div class="cards" id="cards-calc"></div>
+        <p class="lead">Nine pages, in order: the maths of change.</p>
+        <ol class="pagelist" id="list-calc"></ol>
+        <details class="pictures"><summary>Show these as cards with pictures</summary><div class="cards" id="cards-calc"></div></details>
       </section>
-      <section class="chapter" id="chapter-ncert">
+      <section class="chapter" id="ncert-class-10" data-index="NCERT Class 10">
         <h2>NCERT Class 10</h2>
-        <p class="lead">Four chapters from the Class 10 books, two from Science and two from History, as lessons you play with first and read second. Each ends with a few questions from memory, and the <a href="ncert-10/">NCERT Class 10 page</a> brings three of them back after 1, 3 and 7 days.</p>
-        <div class="cards" id="cards-ncert"></div>
+        <p class="lead">Four chapters from the Class 10 books, two from Science and two from History, as lessons you play with first and read second. The <a href="ncert-10/">NCERT Class 10 page</a> brings questions back after 1, 3 and 7 days.</p>
+        <ol class="pagelist" id="list-ncert"></ol>
+        <details class="pictures"><summary>Show these as cards with pictures</summary><div class="cards" id="cards-ncert"></div></details>
       </section>
-      <div class="soonlist"><h3>Coming next</h3><div class="cards" id="soon"></div></div>
+      <section class="chapter soonlist" id="coming-next" data-index="Coming next" hidden><h2>Coming next</h2><div class="cards" id="soon"></div></section>
     </section>
 
 
-    <section class="block story" id="story">
+    <section class="block story" id="story" data-index="Why “Lilavati”">
       <h2>Why “Lilavati”</h2>
       <div class="story-grid">
         <div class="prose">

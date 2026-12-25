@@ -6,13 +6,40 @@ import { CONCEPTS, CHAPTERS, card } from './concepts.js';
 import { Plane, COL, I2, apply, rot, mul } from './la.js';
 
 document.getElementById('cards').innerHTML = CONCEPTS.filter(c => c.status === 'live' && !c.series && !c.hub).map(card).join('');
-// one card grid per chapter, in the chapter's own order
-const chapterCards = (ch, id) => { document.getElementById(id).innerHTML = ch.slugs.map(s => CONCEPTS.find(c => c.slug === s)).filter(c => c && c.status === 'live').map(card).join(''); };
-chapterCards(CHAPTERS[0], 'cards-la');
-chapterCards(CHAPTERS[1], 'cards-stats');
-chapterCards(CHAPTERS[2], 'cards-calc');
-chapterCards(CHAPTERS[3], 'cards-ncert');
-document.getElementById('soon').innerHTML = CONCEPTS.filter(c => c.status !== 'live').map(card).join('');
+// A chapter is first a plain numbered list of its pages (the index: everything readable at a glance), and the
+// same pages as cards with pictures inside a closed <details>, drawn only when someone opens it.
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const chapterCards = (ch, key) => {
+  const live = ch.slugs.map(s => CONCEPTS.find(c => c.slug === s)).filter(c => c && c.status === 'live');
+  document.getElementById(`cards-${key}`).innerHTML = live.map(card).join('');
+  document.getElementById(`list-${key}`).innerHTML = live.map(c => `<li style="--accent:${c.color}"><a href="${c.slug}/">${esc(c.name)}</a><span>${esc(c.hook || c.tagline || c.idea)}</span></li>`).join('');
+};
+chapterCards(CHAPTERS[0], 'la');
+chapterCards(CHAPTERS[1], 'stats');
+chapterCards(CHAPTERS[2], 'calc');
+chapterCards(CHAPTERS[3], 'ncert');
+{ const soon = CONCEPTS.filter(c => c.status !== 'live'); document.getElementById('soon').innerHTML = soon.map(card).join(''); document.getElementById('coming-next').hidden = !soon.length; }
+
+// The index: one link per section, and a "Copy link" beside each section heading, so a section can be shared.
+// Addresses used before the sections were renamed still work.
+{
+  const OLD = { 'chapter-la': 'linear-algebra', 'chapter-stats': 'statistics', 'chapter-calc': 'calculus', 'chapter-ncert': 'ncert-class-10' };
+  const secs = [...document.querySelectorAll('section[data-index]')].filter(s => !s.hidden);
+  document.getElementById('home-index').innerHTML = secs.map(s => { const n = s.querySelectorAll('.pagelist li').length || s.querySelectorAll(':scope > .cards > .ccard').length; return `<a href="#${s.id}">${esc(s.dataset.index)}${n ? ` <span>${n}</span>` : ''}</a>`; }).join('');
+  for (const s of secs) {
+    const h = s.querySelector('h2'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'seclink'; b.textContent = 'Copy link'; b.setAttribute('aria-label', `Copy a link to ${s.dataset.index}`);
+    b.addEventListener('click', async () => {
+      const url = `${location.origin}${location.pathname}#${s.id}`;
+      history.replaceState(null, '', `#${s.id}`);
+      try { await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Copy link'; }, 1800); } catch { prompt('Copy this link:', url); }
+    });
+    h.append(' ', b);
+  }
+  const go = () => { const id = OLD[location.hash.slice(1)] || location.hash.slice(1); const el = id && document.getElementById(id); if (el) el.scrollIntoView(); };
+  if (location.hash) go();
+  addEventListener('hashchange', go);
+}
 await init();
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
