@@ -6,6 +6,8 @@
 // heights, and praise versus scolding for cadets. Going further: expected = mean + r × (x − mean) on the scatter.
 import init, { rtm_players, rtm_scores, rtm_rank, rtm_mean, rtm_corr, rtm_line, rtm_expect, rtm_galton } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -445,6 +447,58 @@ for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener(
 read(); panel(); drawAll();
 requestAnimationFrame(frame);
 new ResizeObserver(() => drawAll()).observe($('stage'));
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'The ten best players of season 1 play season 2 with exactly the same skill. Their average score will…', options: [
+    { label: 'stay where it was', why: 'Their skill stays, but part of their season 1 score was good luck, and luck is handed out afresh.' },
+    { label: 'slide down towards 50', right: true, why: 'They were picked for a score that was skill plus good luck. The skill stays; the new luck averages out near 0.' },
+    { label: 'go up further', why: 'Nothing adds to their skill, and the good luck that helped put them on top does not repeat.' }] },
+  { prompt: 'Set luck to 0 %, so a score is pure skill. In season 2 the top 10 will…', options: [
+    { label: 'still fall back a little', why: 'They fall back by losing their good luck. With no luck in the score there is nothing to lose.' },
+    { label: 'score exactly what they scored before', right: true, why: 'Skill does not change from season to season, and here the score is nothing else.' },
+    { label: 'fall all the way to 50', why: 'That happens when the score is all luck. Here it is all skill.' }] },
+  { prompt: 'Set luck to 100 %, so skill plays no part. Where does the top 10’s season 2 average land?', options: [
+    { label: 'Near 50, the average of everyone', right: true, why: 'Their great season was luck and nothing else, and new luck does not know who was lucky before.' },
+    { label: 'About halfway back to 50', why: 'Halfway would mean half their lead was skill. Here none of it was.' },
+    { label: 'Still at the top', why: 'Nothing lasting put them there, so nothing keeps them there.' }] },
+  { prompt: 'Play season after season. The top 10 fall back every time. Does the whole crowd bunch up closer and closer to 50?', options: [
+    { label: 'Yes, a little more each season', why: 'The fallers are replaced: each season other players get lucky and take the top places.' },
+    { label: 'No, the crowd stays just as spread out', right: true, why: 'Each season has the same skill and the same amount of fresh luck, so the same spread. Only who is at the top changes.' },
+    { label: 'No, it spreads out more', why: 'The amount of skill and of luck is the same every season, so the spread is too.' }] },
+  { prompt: 'Turn on the hidden skill. Where is the top 10’s skill, compared with their season 1 scores?', options: [
+    { label: 'Mostly below their scores', right: true, why: 'To get into the top 10 you usually need good luck on top of your skill, so the score overstates the skill.' },
+    { label: 'Mostly above their scores', why: 'That is the bottom 10: bad luck pushed their scores below their skill.' },
+    { label: 'Level with their scores', why: 'Only with no luck at all. Otherwise the top 10 are the ones whose luck was good.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from regression.rs.
+{
+  const r2 = v => Math.round(v * 100) / 100;
+  // someone scored x where the average is `mean` and the correlation between the two goes is r
+  const next = (mean, r, x) => ({ d: Math.abs(x - mean), keep: r2(Math.abs(rtm_expect(0, r, x - mean))), exp: r2(rtm_expect(mean, r, x)), back: r2(Math.abs(x - rtm_expect(mean, r, x))) });
+  const A = next(50, 0.5, 80), B = next(50, 0.5, 20), C = next(170, 2 / 3, 185);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'A player scores 80 in season 1. The average is 50 and the correlation between seasons is r = 0.5.', steps: [
+      { text: 'How far above the average was the score? 80 − 50 =', answer: A.d, explain: 'This lead is part skill, part luck.' },
+      { text: 'On average a player keeps the share r of the lead: 0.5 × 30 =', answer: A.keep, explain: 'r is about the share of the score’s spread that comes from skill.' },
+      { text: 'Add it back to the average. The expected season 2 score is 50 + 15 =', answer: A.exp, explain: 'Still well above average, but not 80.' },
+      { text: 'So the expected fall is 80 − 65 =', answer: A.back, explain: 'Nothing pulled the player back. The luck in the 80 was simply not handed out again.' }] },
+    { kind: 'completion', title: 'A player scores 20 in season 1. Same league: average 50, r = 0.5.', intro: 'The first step is done. You make the other two.', steps: [
+      { text: 'How far below the average was the score? 50 − 20 =', answer: B.d, given: true },
+      { text: 'How far below the average do you expect the player next season?', answer: B.keep, hint: 'The player keeps the share r = 0.5 of the distance, below the average just as above.', explain: '0.5 × 30.' },
+      { text: 'The expected season 2 score:', answer: B.exp, hint: 'This player is below the average, so take the distance kept away from 50.', explain: `50 − 15. The worst rise by ${B.back} for the same reason the best fall: their bad luck does not repeat. They rise towards their skill, not above the average.` }] },
+    { kind: 'independent', title: 'Parents’ heights average 185 cm. The average for everyone is 170 cm, and children come out about two-thirds as far from the average as their parents (r = ⅔).', intro: 'All four answers are yours.', steps: [
+      { text: 'How far above the average are the parents, in cm?', answer: C.d, unit: 'cm', hint: 'Their height minus the average.', explain: '185 − 170.' },
+      { text: 'How far above the average do you expect their grown-up children to be?', answer: C.keep, unit: 'cm', tol: 0.1, hint: 'Two-thirds of the parents’ distance.', explain: '⅔ × 15.' },
+      { text: 'The children’s expected height:', answer: C.exp, unit: 'cm', tol: 0.1, hint: 'The average plus the distance kept.', explain: '170 + 10: tall, but not as tall as their parents.' },
+      { text: 'How far back towards the average is that, compared with the parents?', answer: C.back, unit: 'cm', tol: 0.1, hint: 'The parents’ height minus the children’s expected height.', explain: 'Height is part inherited and part the luck of the draw, and the luck is drawn again for each child.' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the luck slider, the skill box and the buttons are shared as controls. Which seasons
 // are being played (the luck handed out) and the step 3 stage are handed over too, so everyone sees the same players.
