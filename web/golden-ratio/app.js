@@ -7,6 +7,8 @@
 import init, { phi as phiOf, golden_angle, fibs, fib_ratios, fib_squares, sunflower, evenness, spiral_counts,
   continued_fraction, convergents, directions, direction_gaps, fib_text, fib_matrix_steps } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -592,6 +594,56 @@ readout();
 for (const id in FIGS) FIGS[id](still ? 1e3 : 0);
 requestAnimationFrame(frame);
 new ResizeObserver(() => { readout(); refigs(); }).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Each new seed turns 137.5° from the last. The rule says nothing else. After a few hundred seeds you will see…', options: [
+    { label: 'spirals, appearing on their own', right: true, why: 'Seeds a fixed number apart end up side by side, and the eye joins them into spirals.' },
+    { label: 'straight arms, like the spokes of a wheel', why: 'Spokes come from a turn that is a simple fraction of a full turn. 137.5° is not one.' },
+    { label: 'an even scatter with no pattern', why: 'The packing is even, but neighbours line up into clear curved rows.' }] },
+  { prompt: 'Set the turn to 144°, exactly two-fifths of a full turn. The seeds will form…', options: [
+    { label: '5 straight arms with empty wedges between', right: true, why: 'Five turns of 144° make exactly two full turns, so every fifth seed points the same way.' },
+    { label: '2 straight arms', why: 'The 2 counts the full turns that five seeds make. The 5 counts the directions used.' },
+    { label: 'the same even packing as before', why: 'A fraction of a turn repeats its directions, and most of the head is left empty.' }] },
+  { prompt: 'Now 137.3°, only 0.2° away from the golden angle. The packing will…', options: [
+    { label: 'get clearly worse: curved arms with gaps', right: true, why: 'Even 0.2° off, the seeds bunch into arms. Packed falls from about 89% to about 70%.' },
+    { label: 'hardly change', why: 'It is surprisingly touchy: a fifth of a degree is enough to open gaps.' },
+    { label: 'collapse into 5 straight arms', why: 'Straight arms need a simple fraction such as 2/5 of a turn. This close to golden, the arms are many and curved.' }] },
+  { prompt: 'At the golden angle, 600 seeds show 34 and 55 spirals. With 1,000 seeds you will count…', options: [
+    { label: '55 and 89', right: true, why: 'Always two neighbouring Fibonacci numbers, and bigger ones further out.' },
+    { label: '34 and 55 again', why: 'Further out the seeds sit differently, and the next Fibonacci number takes over.' },
+    { label: 'about 57 and 92', why: 'The counts do not grow in step with the seeds. They jump from one Fibonacci pair to the next.' }] },
+  { prompt: 'On the photo of a real sunflower, will the model’s lines sit on every seed?', options: [
+    { label: 'No: close, but real heads are not perfect', right: true, why: 'The plant follows the same rule only roughly, so the rows wander a little.' },
+    { label: 'Yes, exactly', why: 'A real head grows with small errors. The model is the ideal version.' },
+    { label: 'No: real sunflowers have no spirals', why: 'They do, and you can follow them by eye. They are just not as exact as the model.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from golden.rs (fibs, fib_ratios, phi).
+{
+  const r4 = v => Math.round(v * 1e4) / 1e4, F12 = Array.from(fibs(12)), RAT = Array.from(fib_ratios(11)), P = r4(phiOf()).toFixed(4);
+  // after F(k) and F(k + 1): the next number, its ratio to F(k + 1), and how far that is from φ
+  const of = k => ({ a: F12[k - 1], b: F12[k], c: F12[k + 1], x: r4(RAT[k]), gap: r4(Math.abs(RAT[k] - phiOf())) });
+  const w = of(5), c = of(7), o = of(8);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: `After ${w.a} and ${w.b}`, steps: [
+      { text: `The next Fibonacci number: ${w.a} + ${w.b} =`, answer: w.c, explain: 'Each one is the two before it added up.' },
+      { text: `Its ratio to the one before: ${w.c} ÷ ${w.b} =`, answer: w.x, explain: 'A little over φ.' },
+      { text: `How far that is from φ = ${P}: ${w.x} − ${P} =`, answer: w.gap, explain: 'Less than a hundredth away already.' }] },
+    { kind: 'completion', title: `After ${c.a} and ${c.b}`, intro: 'The first move is done. You make the last two. A calculator is fine; keep four decimal places.', steps: [
+      { text: `The next Fibonacci number: ${c.a} + ${c.b} =`, answer: c.c, given: true },
+      { text: `Its ratio to the one before, ${c.c} ÷ ${c.b}:`, answer: c.x, tol: 0.0006, hint: `Divide the new number by ${c.b}, not by ${c.a}.`, explain: 'Over φ again, but much closer than 1.625 was.' },
+      { text: `How far that is from φ = ${P}:`, answer: c.gap, tol: 0.00015, hint: `Take ${P} away from the ratio you just found.`, explain: 'About a thousandth: seven times closer than two steps earlier.' }] },
+    { kind: 'independent', title: `After ${o.a} and ${o.b}`, intro: 'All three moves are yours.', steps: [
+      { text: 'The next Fibonacci number:', answer: o.c, tol: 0.1, hint: 'Add the two numbers.', explain: 'This is the 55 of the sunflower’s 34 and 55 spirals.' },
+      { text: 'Its ratio to the one before:', answer: o.x, tol: 0.0006, hint: `Divide the new number by ${o.b}.`, explain: 'This time a little under φ: the ratios step from one side of φ to the other.' },
+      { text: `How far that is from φ = ${P} (a positive number):`, answer: o.gap, tol: 0.00015, hint: `The ratio is the smaller one this time, so take it away from ${P}.`, explain: 'The gaps went 0.007, then 0.001, then 0.0004: every step lands closer, on the other side of φ.' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the sliders and buttons are shared as controls; the turn (which the golden
 // button sets exactly), the number of seeds, the view, the spiral lines and the growing live here

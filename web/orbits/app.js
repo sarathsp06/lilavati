@@ -3,6 +3,8 @@
 // top. Positions are metres from the Earth's centre, y up; the Earth spins anticlockwise once a day.
 import init, { Craft, predict, elements, gravity, felt_gravity, circular_speed, escape_speed, synchronous_radius, earth_radius, earth_spin } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -270,6 +272,51 @@ for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('cli
 reset();
 requestAnimationFrame(frame);
 window.__orbits = { readouts, get craft() { return craft; }, get ghostOut() { return ghostOut; }, get tower() { return tower; }, reset, launch };
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'The space station fires its engine forwards three times at one spot. Where will the new high point of its orbit be?', options: [
+    { label: 'On the opposite side of the Earth', right: true, why: 'Now too fast for a circle, it swings outwards and is highest half a lap later. Where it burned stays the low point.' },
+    { label: 'Right where it fired', why: 'That spot becomes the lowest point: the path still passes through it, and climbs from there.' },
+    { label: 'Everywhere: a bigger circle', why: 'The path still passes through the spot where it fired, so it cannot be a bigger circle. It stretches into an ellipse.' }] },
+  { prompt: 'Launch at 142% of circle speed. The path will…', options: [
+    { label: 'never close: the satellite leaves for good', right: true, why: 'Escape velocity is √2, about 141.4%, of circle speed. 142% is just over it.' },
+    { label: 'be a very long ellipse that comes back', why: 'That is what 141% does. 142% is just past escape velocity, 141.4%.' },
+    { label: 'be a bigger circle', why: 'Only exactly 100% gives a circle. More speed stretches the path, and here it opens.' }] },
+  { prompt: 'Launch at 80% of circle speed, 400 km up. The satellite will…', options: [
+    { label: 'fall in an ellipse that cuts into the ground', right: true, why: 'Too little sideways speed to miss the Earth: the far side of its ellipse lies below the ground.' },
+    { label: 'drop straight down', why: 'It still has most of its sideways speed, so it curves a long way round as it falls.' },
+    { label: 'settle into a smaller circle lower down', why: 'A slower launch makes an ellipse that dips on the far side. From 400 km up, that dip reaches the ground.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The speeds come from orbit.rs (circular_speed, escape_speed);
+// distances in km, with the Earth's radius the page's text uses, 6,371 km.
+{
+  const r2 = v => Math.round(v * 100) / 100, n = v => v.toLocaleString('en');
+  const of = up => { const r = 6371 + up, v = circular_speed(r * 1000) / 1000; return { r, q: r2(v * v), v: r2(v), e: r2(escape_speed(r * 1000) / 1000) }; };
+  const s = of(400), g = of(20200), o = of(35786);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The space station, 400 km up', intro: 'You need: G · M is about 398,600 km³/s², and the Earth’s radius is about 6,371 km.', steps: [
+      { text: 'Distance from the Earth’s centre: r = 6,371 + 400 =', answer: s.r, unit: 'km', explain: 'r is measured from the centre, not from the ground.' },
+      { text: `G · M ÷ r = 398,600 ÷ ${n(s.r)} =`, answer: s.q, explain: 'This is the circle speed squared.' },
+      { text: `Circle speed: √${s.q} =`, answer: s.v, unit: 'km/s', explain: 'The 7.7 km/s the page gives for the space station.' },
+      { text: `Escape speed: 1.414 × ${s.v} =`, answer: s.e, unit: 'km/s', explain: '√2 times circle speed at the same height. Past this the path no longer closes.' }] },
+    { kind: 'completion', title: 'A GPS satellite, 20,200 km up', intro: 'The first two moves are done. You make the last two. A calculator is fine.', steps: [
+      { text: 'Distance from the Earth’s centre: r = 6,371 + 20,200 =', answer: g.r, unit: 'km', given: true },
+      { text: `G · M ÷ r = 398,600 ÷ ${n(g.r)} =`, answer: g.q, given: true },
+      { text: 'Circle speed:', answer: g.v, unit: 'km/s', tol: 0.02, hint: 'The square root of the number just above.', explain: 'About half the space station’s speed: higher up gravity is weaker, so a circle needs less speed.' },
+      { text: 'Escape speed at that height:', answer: g.e, unit: 'km/s', tol: 0.03, hint: '1.414 times the circle speed you just found.', explain: 'Less than at the space station too: from higher up there is less of the well left to climb.' }] },
+    { kind: 'independent', title: 'A TV satellite in geostationary orbit, 35,786 km up', intro: 'All four moves are yours. G · M is about 398,600 km³/s², the Earth’s radius about 6,371 km.', steps: [
+      { text: 'Distance from the Earth’s centre, r:', answer: o.r, unit: 'km', tol: 1, hint: 'Add the Earth’s radius to the height: r is measured from the centre.', explain: 'Most of this distance is the height: the satellite is more than six Earth radii from the centre.' },
+      { text: 'G · M ÷ r =', answer: o.q, tol: 0.05, hint: '398,600 divided by the r you found.', explain: 'This is the circle speed squared.' },
+      { text: 'Circle speed:', answer: o.v, unit: 'km/s', tol: 0.02, hint: 'The square root of G · M ÷ r.', explain: 'At this speed and height one lap takes a day, so the satellite stays over the same spot.' },
+      { text: 'Escape speed at that height:', answer: o.e, unit: 'km/s', tol: 0.03, hint: '√2, about 1.414, times circle speed.', explain: 'Set the launch height above to about 35,800 km and read "Circle speed here" and "Escape speed here" to check.' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): where the satellite is and how it moves, and the clock
 share(() => ({ c: Array.from(craft.state()), t: simT }), s => {

@@ -7,6 +7,8 @@ import init, {
   single_slit_envelope, sub_source_phases, fringe_spacing, envelope_half_width, fraunhofer,
 } from '../pkg/lilavati.js';
 import { share } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -389,6 +391,57 @@ for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('cli
 // start alive: a screen that already has some dots on it, filling up
 labels(); fire(400); land(n - 1); flights = []; setRun(true);
 requestAnimationFrame(frame);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Fire one particle at the two slits. On the screen you will see…', options: [
+    { label: 'one dot, in one spot', right: true, why: 'Each particle lands whole, in a single place.' },
+    { label: 'a faint set of stripes', why: 'Stripes only show up as many dots pile up. One particle makes one dot.' },
+    { label: 'two dots, one behind each slit', why: 'A particle is never found in two places. It lands as one dot.' }] },
+  { prompt: 'Thousands of particles, fired one at a time. The dots will pile up into…', options: [
+    { label: 'stripes, with gaps that no dot reaches', right: true, why: 'Each particle’s two arrows add in some places and cancel in others, even though it travels alone.' },
+    { label: 'two bands, one behind each slit', why: 'That is what bullets would do. Here the arrows from both slits add, and in places they cancel.' },
+    { label: 'an even spread', why: 'Where the two arrows cancel, the chance of a hit is zero, so gaps appear.' }] },
+  { prompt: 'Switch on a detector that records which slit each particle used, and run again. The pattern will be…', options: [
+    { label: 'one smooth bump, with no gaps', right: true, why: 'Once the slit is known, the two chances add but the arrows no longer do, so nothing cancels.' },
+    { label: 'the same stripes as before', why: 'The stripes need the two arrows to add. Marking each particle with its slit stops that.' },
+    { label: 'sharper stripes', why: 'Knowing the slit removes the cross term that makes the stripes. They go, they do not sharpen.' }] },
+  { prompt: 'Halve the distance d between the slits. The stripes will…', options: [
+    { label: 'spread twice as far apart', right: true, why: 'The spacing is λ·L / d. Half the d, twice the spacing.' },
+    { label: 'squeeze to half the spacing', why: 'It goes the other way: d is underneath in λ·L / d, so a smaller d gives wider stripes.' },
+    { label: 'stay where they are', why: 'The slit separation sets the path difference, and with it where the stripes fall.' }] },
+  { prompt: 'Go from red light (700 nm) to violet (400 nm), a shorter wavelength. The stripes will…', options: [
+    { label: 'squeeze together', right: true, why: 'The spacing is λ·L / d: a shorter wave makes finer stripes.' },
+    { label: 'spread apart', why: 'That is what a longer wavelength does. Violet is shorter than red.' },
+    { label: 'stay put and only change colour', why: 'The wavelength is in the spacing, λ·L / d, so the stripes move as well.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The spacings come from slits.rs (fringe_spacing = λ·L / d), with
+// every length in millimetres.
+{
+  const r4 = v => Math.round(v * 1e4) / 1e4, L = 1000;
+  const of = (lam, d) => ({ p: r4(fringe_spacing(lam, L, 1)), s: r4(fringe_spacing(lam, L, d)), dark: r4(fringe_spacing(lam, L, 2 * d)) });
+  const w = of(0.00055, 0.1), c = of(0.0007, 0.05), o = of(0.0004, 0.2);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The page’s first setting: λ = 550 nm, d = 100 µm, L = 1 m', intro: 'Put every length in millimetres first: λ = 0.00055 mm, d = 0.1 mm, L = 1,000 mm.', steps: [
+      { text: 'λ·L = 0.00055 × 1,000 =', answer: w.p, explain: 'The wavelength times the distance to the screen.' },
+      { text: `Divide by d: ${w.p} ÷ 0.1 =`, answer: w.s, unit: 'mm', explain: 'Neighbouring bright stripes are this far apart.' },
+      { text: `The 3rd bright stripe from the middle: 3 × ${w.s} =`, answer: r4(3 * w.s), unit: 'mm', explain: 'That is m = 3 in y = m·λ·L / d. It is still on the screen, which reaches 20 mm each side of the middle.' }] },
+    { kind: 'completion', title: 'Red light, slits closer together: λ = 700 nm, d = 50 µm, L = 1 m', intro: 'In millimetres: λ = 0.0007 mm, d = 0.05 mm, L = 1,000 mm. The first move is done.', steps: [
+      { text: 'λ·L = 0.0007 × 1,000 =', answer: c.p, given: true },
+      { text: 'The distance between neighbouring bright stripes:', answer: c.s, unit: 'mm', tol: 0.1, hint: 'Divide λ·L by d. Dividing by 0.05 is the same as multiplying by 20.', explain: 'A longer wave and closer slits both spread the stripes.' },
+      { text: 'The first dark stripe is half a spacing from the middle. Its height y:', answer: c.dark, unit: 'mm', tol: 0.05, hint: 'Half of the spacing you just found.', explain: 'There the two paths differ by half a wavelength, so the two arrows point opposite ways and cancel.' }] },
+    { kind: 'independent', title: 'Violet light, slits further apart: λ = 400 nm, d = 200 µm, L = 1 m', intro: 'All four moves are yours. Put the three lengths in millimetres first (1 nm is a millionth of a millimetre, 1 µm a thousandth).', steps: [
+      { text: 'λ·L, in millimetres times millimetres:', answer: o.p, tol: 0.004, hint: '400 nm = 0.0004 mm, and L = 1,000 mm.', explain: '0.0004 × 1,000.' },
+      { text: 'The distance between neighbouring bright stripes:', answer: o.s, unit: 'mm', tol: 0.02, hint: 'Divide λ·L by d = 0.2 mm.', explain: 'A shorter wave and wider-set slits both squeeze the stripes.' },
+      { text: 'The height of the 5th bright stripe from the middle:', answer: r4(5 * o.s), unit: 'mm', tol: 0.1, hint: 'y = m·λ·L / d with m = 5: five spacings.', explain: 'Its path difference is 5 whole wavelengths.' },
+      { text: 'The height of the first dark stripe:', answer: o.dark, unit: 'mm', tol: 0.02, hint: 'Half a spacing from the middle.', explain: 'Set d and λ to these values above and look for the first gap next to the middle stripe.' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the sliders and buttons are shared by themselves; the dots are
 // (seed, how many), since hit i depends only on the seed, i and the settings
