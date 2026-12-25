@@ -1,0 +1,120 @@
+/* Print Culture and the Modern World. One colour, one meaning, for the whole lesson (contrast against white):
+   --tech   the technology of copying            #1d4ed8  6.7:1
+   --voice  who gained a voice                   #15803d  5.0:1
+   --fear   who feared it, and what they did     #be185d  6.0:1
+   --cost   effort per copy (part 2 only)        #92400e  7.1:1
+   --reach  copies made (part 2 only)            #0f766e  5.5:1 */
+:root { --tech: #1d4ed8; --voice: #15803d; --fear: #be185d; --cost: #92400e; --reach: #0f766e; }
+/* The site's style.css already has a .hint (a caption laid over a canvas: absolute, centred, grey). The kit's hints
+   are ordinary lines of text, so undo that here; Confident mode still hides them. */
+main .hint { position: static; inset: auto; display: block; place-items: normal; text-align: left; pointer-events: auto; color: var(--ink-2); margin: 0 0 .4rem; }
+main span.hint { display: inline; margin: 0; }
+body[data-mode="confident"] main .hint { display: none; }
+.k { font-weight: 700; }
+.k.tech, .tech > b { color: var(--tech); } .k.voice, .voice > b { color: var(--voice); } .k.fear, .fear > b { color: var(--fear); }
+
+.pc-panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: .7rem; }
+.pc-pic svg { display: block; width: 100%; height: auto; }
+.pc-pic text { font-family: var(--pico-font-family); }
+.pc-h3 { margin-top: 2.2rem; }
+
+/* choices: which age, which moment, which way of copying */
+.pc-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .45rem; }
+.pc-tabs button { flex: 1 1 auto; width: auto; margin: 0; min-height: 44px; padding: .3rem .7rem; font-size: .88rem; background: #fff; color: var(--ink-1); border: 1.5px solid var(--ink-2); border-radius: 10px; }
+.pc-tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pc-tabs.small button { font-size: .82rem; }
+.pc-tabs button:focus-visible, .pc-matrix button:focus-visible, .pc-act button:focus-visible, .pc-card button:focus-visible, .pc-real-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* part 1: the three answers, attached under the picture */
+.pc-three { display: grid; gap: .4rem; margin-top: .4rem; }
+.pc-box { margin: 0; padding: .4rem .6rem; border-left: 5px solid; border-radius: 0 8px 8px 0; font-size: .88rem; line-height: 1.35; background: var(--paper); }
+.pc-box b { display: block; font-size: .78rem; letter-spacing: .03em; }
+.pc-box.tech { border-color: var(--tech); } .pc-box.voice { border-color: var(--voice); } .pc-box.fear { border-color: var(--fear); }
+
+/* part 2: the bench, its buttons, and the bars driven by the learner's clicks */
+.pc-act { display: flex; gap: .4rem; margin: .5rem 0 .3rem; }
+.pc-act button { margin: 0; min-height: 44px; padding: .35rem .8rem; font-size: .92rem; width: auto; }
+.pc-act #act { flex: 1; }
+.pc-say { margin: 0 0 .4rem; font-size: .88rem; min-height: 2.5em; color: var(--ink-1); }
+.pc-chart { display: grid; gap: .3rem; }
+.pc-row { display: grid; grid-template-columns: 6.2rem 1fr 1fr; gap: .4rem; align-items: center; font-size: .8rem; padding: .15rem .3rem; border-radius: 8px; }
+.pc-row.on { background: var(--paper); }
+.pc-bar { position: relative; display: block; height: 1.7rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; overflow: hidden; }
+.pc-bar i { position: absolute; inset: 0 auto 0 0; opacity: .22; }
+.pc-bar em { position: relative; display: block; padding: 0 .35rem; line-height: 1.7rem; font-style: normal; font-weight: 600; white-space: nowrap; }
+.pc-bar.cost i { background: var(--cost); } .pc-bar.cost em { color: var(--cost); }
+.pc-bar.reach i { background: var(--reach); } .pc-bar.reach em { color: var(--reach); }
+.pc-bar.cost { border-left: 4px solid var(--cost); } .pc-bar.reach { border-left: 4px solid var(--reach); }
+.pc-note { margin: .3rem 0; font-size: .78rem; color: var(--ink-2); }
+.pc-real-btn { margin: 0; min-height: 44px; padding: .3rem .8rem; font-size: .85rem; width: auto; }
+.pc-real { margin-top: .5rem; font-size: .88rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; }
+.pc-real p { margin: 0 0 .3rem; }
+.pc-realrow { display: grid; grid-template-columns: 6.2rem 1fr; gap: .1rem .4rem; align-items: center; margin-bottom: .3rem; }
+.pc-realrow i { display: block; height: .8rem; background: var(--reach); border-radius: 3px; min-width: 4px; }
+.pc-realrow em { grid-column: 2; font-style: normal; font-weight: 600; color: var(--reach); }
+
+/* part 3: three rows, three regions */
+.pc-matrix { margin: 0; table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: .3rem; font-size: .82rem; }
+.pc-matrix th, .pc-matrix td { padding: 0; border: 0; background: transparent; vertical-align: stretch; }
+.pc-matrix thead th { text-align: center; font-weight: 700; padding-bottom: .1rem; }
+.pc-matrix thead td { width: 4.6rem; }
+.pc-matrix tbody th { font-size: .76rem; font-weight: 700; line-height: 1.2; }
+.pc-matrix tr.tech th { color: var(--tech); } .pc-matrix tr.voice th { color: var(--voice); } .pc-matrix tr.fear th { color: var(--fear); }
+.pc-matrix button { width: 100%; height: 100%; min-height: 76px; margin: 0; padding: .3rem; font-size: .8rem; line-height: 1.25; background: #fff; border: 2px solid; border-radius: 10px; overflow-wrap: break-word; }
+.pc-matrix tr.tech button { color: var(--tech); border-color: var(--tech); } .pc-matrix tr.voice button { color: var(--voice); border-color: var(--voice); } .pc-matrix tr.fear button { color: var(--fear); border-color: var(--fear); }
+.pc-matrix tr.tech button[aria-pressed="true"] { background: var(--tech); color: #fff; }
+.pc-matrix tr.voice button[aria-pressed="true"] { background: var(--voice); color: #fff; }
+.pc-matrix tr.fear button[aria-pressed="true"] { background: var(--fear); color: #fff; }
+.pc-detail { margin-top: .4rem; padding: .5rem .7rem; border-left: 5px solid; border-radius: 0 8px 8px 0; background: var(--paper); font-size: .88rem; line-height: 1.4; min-height: 8.5em; }
+.pc-detail b { display: block; margin-bottom: .15rem; }
+.pc-detail.tech { border-color: var(--tech); } .pc-detail.voice { border-color: var(--voice); } .pc-detail.fear { border-color: var(--fear); }
+
+/* part 4 */
+.pc-slider { display: block; margin: .5rem 0 .2rem; font-size: .88rem; }
+.pc-slider input { margin: .3rem 0 0; min-height: 44px; }
+.pc-case:not(:empty) { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; padding: .8rem 1rem; margin: .8rem 0; font-size: .92rem; }
+.pc-case p, .pc-case ol { margin-bottom: .3rem; }
+.pc-done { font-weight: 600; }
+.pc-after { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem; margin-top: 2rem; }
+.pc-after h3 { font-size: 1.15rem; }
+.pc-after p:last-child { margin-bottom: 0; }
+#boardA .nk-card, #boardB .nk-card, #sort3 .nk-card { text-align: left; }
+/* Pico paints role=button white-on-accent; the kit's slots have a white background, so give their names ink */
+main .nk-slot { color: var(--ink-1); }
+
+/* part 5: write, then turn */
+#deck { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; margin: 1rem 0; }
+.pc-card { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem; }
+.pc-card h3 { font-size: 1.05rem; margin-bottom: .6rem; }
+.pc-card label { font-size: .82rem; font-weight: 600; color: var(--ink-2); margin-bottom: .2rem; }
+.pc-card textarea { margin: 0 0 .5rem; font-size: .95rem; }
+.pc-card button { width: auto; margin: 0; min-height: 44px; padding: .4rem .9rem; font-size: .9rem; }
+.pc-nudge { margin: .4rem 0 0; font-size: .88rem; color: #92400e; }
+.pc-nudge:empty, .pc-rated:empty { display: none; }
+.pc-back { margin-top: .6rem; padding-top: .7rem; border-top: 1px dashed var(--line); }
+.pc-answer { background: color-mix(in srgb, var(--accent) 7%, white); border-left: 4px solid var(--accent); padding: .5rem .7rem; border-radius: 0 8px 8px 0; font-size: .92rem; }
+.pc-how { margin: 0 0 .3rem; font-size: .88rem; font-weight: 600; }
+.pc-rate { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.pc-rate button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pc-rated { font-size: .88rem; margin: 0 0 .5rem; }
+.pc-saved { grid-column: 1 / -1; margin: 0; font-size: .88rem; color: var(--ink-2); }
+
+@media (max-width: 800px) {
+  .pc-panel { padding: .5rem; }
+  .seg-grid > .seg-pic { padding-bottom: .3rem; }
+  .pc-row { grid-template-columns: 4.6rem 1fr 1fr; font-size: .7rem; gap: .25rem; padding: .1rem; }
+  .pc-bar { height: 1.5rem; } .pc-bar em { line-height: 1.5rem; padding: 0 .2rem; }
+  .pc-say { font-size: .8rem; min-height: 3.2em; }
+  .pc-box { font-size: .78rem; padding: .3rem .5rem; }
+  .pc-matrix { font-size: .72rem; border-spacing: .2rem; }
+  .pc-matrix thead td { width: 4.3rem; }
+  .pc-matrix tbody th { font-size: .66rem; }
+  .pc-matrix button { font-size: .7rem; min-height: 64px; padding: .15rem; }
+  .pc-detail { font-size: .8rem; min-height: 9.5em; }
+  .pc-tabs button { padding: .2rem .4rem; font-size: .8rem; }
+  #bench svg { max-height: 150px; }
+  #eraPic svg { max-height: 104px; }
+  .pc-three { gap: .25rem; } .pc-box { line-height: 1.25; }
+  .pc-note { margin: .15rem 0 0; font-size: .7rem; }
+  .pc-act { margin: .3rem 0 .2rem; }
+}
