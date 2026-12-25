@@ -6,6 +6,8 @@
 // free number in the family's formula.
 import init, { ode_rate, ode_exact, ode_curve, ode_euler, ode_gap, ode_equilibria, ode_stable, ode_constant } from '../pkg/lilavati.js';
 import { share } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -521,6 +523,59 @@ ready = true;
 readout();
 requestAnimationFrame(frame);
 new ResizeObserver(() => drawStage()).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+{
+  const GUESS = [
+    { prompt: 'Start the coffee at exactly 20 °C, the temperature of the room. Its curve will…', options: [
+      { label: 'be a flat line', right: true, why: 'At 20 °C the rule gives a rate of 0, so nothing ever changes.' },
+      { label: 'fall, more slowly than a hot cup', why: 'The rule cools the coffee by its gap to the room, and here the gap is 0.' },
+      { label: 'rise a little, then come back', why: 'To rise it would need a positive rate. At 20 °C the rate is exactly 0, and it stays 0.' }] },
+    { prompt: 'With steps of 10 minutes, Euler’s line strays up to 8.3 °C from the true curve. With steps of 1 minute, the biggest gap will be…', options: [
+      { label: 'about the same', why: 'Shorter steps give the rate less time to change behind your back, so the gap shrinks.' },
+      { label: 'under 1 °C', right: true, why: 'About ten times shorter steps give about ten times less gap: under 0.7 °C.' },
+      { label: 'exactly 0', why: 'Each step is still straight while the true curve bends. Small steps shrink the gap but never remove it.' }] },
+    { prompt: 'k = 0.06, steps of 20 minutes, coffee at 90 °C in a 20 °C room. Where does Euler’s first step put the coffee?', options: [
+      { label: 'Around 41 °C', why: 'The true curve is near there. Euler keeps the starting rate, −4.2 °C a minute, for the whole 20 minutes.' },
+      { label: 'At 20 °C exactly', why: 'It overshoots: −4.2 °C a minute for 20 minutes takes off 84 °C.' },
+      { label: 'Below the room, at 6 °C', right: true, why: '90 − 4.2 × 20 = 6. The rule is fine; the step is too long for it.' }] },
+    { prompt: 'Start with 0 bacteria. After 8 hours there will be…', options: [
+      { label: 'still 0', right: true, why: 'The rate is k·y, and with y = 0 that is 0. There is nothing to multiply.' },
+      { label: 'a few', why: 'The rule only multiplies what is there. It cannot make the first one.' },
+      { label: 'thousands, a little later than usual', why: 'Any start above 0 does take off. Exactly 0 stays 0 for ever.' }] },
+    { prompt: 'The pond can feed 1,000 fish. Put in 1,400. The count will…', options: [
+      { label: 'stay at 1,400', why: 'Above 1,000 the factor (1 − y ÷ 1000) is negative, so the rate is negative and the count drops.' },
+      { label: 'fall to 1,000 and level off', right: true, why: 'Above the ceiling the rate is negative. It shrinks to 0 as the count nears 1,000.' },
+      { label: 'fall to 0', why: 'The fall slows as the count nears 1,000, where the rate is 0. It never gets below that.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. The numbers come from diffeq.rs.
+  const r4 = v => Math.round(v * 1e4) / 1e4, r1 = v => Math.round(v * 10) / 10;
+  const ec = Array.from(ode_euler(0, 90, 0.05, 10, 2)), eb = Array.from(ode_euler(1, 1, 0.5, 1, 2)), ef = Array.from(ode_euler(2, 200, 0.5, 1, 2));
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'Two Euler steps for the coffee: y′ = −0.05·(y − 20), from 90 °C, with steps of h = 10 minutes', steps: [
+      { text: 'The rate at the start: −0.05·(90 − 20) =', answer: r4(ode_rate(0, ec[0], 0.05)), unit: '°C per minute', explain: 'The coffee is 70 °C above the room.' },
+      { text: 'Pretend that rate holds for 10 minutes. New y = 90 + (−3.5)·10 =', answer: r4(ec[1]), unit: '°C', explain: 'new y = y + rate · h.' },
+      { text: 'Ask the rule again, at the new temperature: −0.05·(55 − 20) =', answer: r4(ode_rate(0, ec[1], 0.05)), unit: '°C per minute', explain: 'Half the gap to the room, so half the rate.' },
+      { text: 'Second step. New y = 55 + (−1.75)·10 =', answer: r4(ec[2]), unit: '°C', explain: 'Euler’s value after 20 minutes.' },
+      { text: `The true curve is at ${r1(ode_exact(0, 90, 0.05, 20))} °C after 20 minutes. Euler is ${r1(ode_exact(0, 90, 0.05, 20) - ec[2])} °C too cold.`, explain: 'Each step kept the fast starting rate for the whole 10 minutes, while the real coffee was already cooling more slowly.' }] },
+    { kind: 'completion', title: 'Two Euler steps for the bacteria: y′ = 0.5·y, from 1 thousand, with steps of h = 1 hour', intro: 'The first step is done. You take the second: ask the rule for the rate, then step.', steps: [
+      { text: 'The rate at the start: 0.5·1 =', answer: r4(ode_rate(1, eb[0], 0.5)), unit: 'thousand per hour', given: true },
+      { text: 'First step. New y = 1 + 0.5·1 =', answer: r4(eb[1]), unit: 'thousand', given: true },
+      { text: 'The rate at the new value: 0.5·1.5 =', answer: r4(ode_rate(1, eb[1], 0.5)), unit: 'thousand per hour', hint: 'Put the new y, 1.5, into the rule 0.5·y.', explain: 'More bacteria, so a bigger rate than in the first step.' },
+      { text: 'Second step. New y =', answer: r4(eb[2]), unit: 'thousand', hint: 'new y = y + rate · h, with y = 1.5, the rate you just found and h = 1.', explain: '1.5 + 0.75·1.' },
+      { text: `The true curve is at ${r4(ode_exact(1, 1, 0.5, 2))} thousand after 2 hours (it is e, because k·t = 0.5 × 2 = 1). Euler is ${r4(ode_exact(1, 1, 0.5, 2) - eb[2])} thousand short.`, explain: 'During each hour the real rate kept growing, and Euler held it still.' }] },
+    { kind: 'independent', title: 'Two Euler steps for the fish: y′ = 0.5·y·(1 − y ÷ 1000), from 200 fish, with steps of h = 1 year', intro: 'The same two moves, twice: the rate from the rule, then the step. All four numbers are yours.', steps: [
+      { text: 'The rate at the start, 0.5·200·(1 − 200 ÷ 1000) =', answer: r4(ode_rate(2, ef[0], 0.5)), unit: 'fish per year', hint: '1 − 200 ÷ 1000 = 0.8. Then 0.5 · 200 · 0.8.', explain: '100 a year if there were no ceiling, slowed to 0.8 of that.' },
+      { text: 'First step. New y =', answer: r4(ef[1]), unit: 'fish', hint: 'new y = y + rate · h, with y = 200 and h = 1.', explain: '200 + 80·1.' },
+      { text: 'The rate at the new value:', answer: r4(ode_rate(2, ef[1], 0.5)), unit: 'fish per year', tol: 0.5, hint: 'Put y = 280 into the rule: 0.5 · 280 · (1 − 280 ÷ 1000).', explain: '0.5 · 280 · 0.72.' },
+      { text: 'Second step. New y =', answer: r4(ef[2]), unit: 'fish', tol: 0.5, hint: 'Add the rate you just found, times 1, to 280.', explain: `280 + 100.8·1. The true curve is at ${r1(ode_exact(2, 200, 0.5, 2))} fish after 2 years, so Euler is ${r1(ode_exact(2, 200, 0.5, 2) - ef[2])} short. A shorter step would close most of that gap.` }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the rule, k, the step and the start are controls, but the start can also be dragged
 // on the picture, and changing the rule resets the others, so the whole set-up is handed over and checked here

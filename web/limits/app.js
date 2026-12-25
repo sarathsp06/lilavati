@@ -5,6 +5,8 @@
 // a jump and a wobble that fail every band, and a line through two points turning into the slope at one.
 import init, { limits_f, limits_info, limits_parts, limits_window, limits_zeno, limits_zeno_steps, limits_wobble_peak, limits_base, limits_secant, limits_tangent } from '../pkg/lilavati.js';
 import { share } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -484,6 +486,58 @@ Zc = zoomFor(kind, epsI);
 readout();
 for (const k of ['ex1', 'ex2', 'ex3', 'ex4', 'ex5', 'ex6']) ({ ex1, ex2, ex3, ex4, ex5, ex6 })[k](0);
 requestAnimationFrame(frame);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+{
+  const GUESS = [
+    { prompt: 'The limit of this curve at 1 is 2. You demand ε = 1, then 0.5, then 0.2, all the way down to 0.001. Will the page find a window every time?', options: [
+      { label: 'Yes, every time', right: true, why: 'That is what "the limit is 2" means: however thin the band, some window keeps the curve inside it.' },
+      { label: 'Only down to about 0.2', why: 'No ε is too small. The curve keeps closing in on 2, so a narrower window always fits.' },
+      { label: 'No, the gap at x = 1 stops it', why: 'The limit never asks about x = 1 itself, only about the x near it.' }] },
+    { prompt: 'Aim at L = 2.5 instead of 2. With ε = 1 a window still fits. Tighten to ε = 0.2. Will a window fit now?', options: [
+      { label: 'Yes, a narrower one', why: 'Near x = 1 the curve is near 2, which is 0.5 away from 2.5. No window, however narrow, brings it within 0.2.' },
+      { label: 'No, none fits', right: true, why: 'Near x = 1 the curve is near 2, more than 0.2 away from 2.5.' },
+      { label: 'Yes, the same one', why: 'The band is now only 0.2 each way around 2.5, and the curve near x = 1 sits near 2, outside it.' }] },
+    { prompt: 'At x = 0, sin(x) ÷ x is 0 ÷ 0. As you drag x towards 0, the values will close in on…', options: [
+      { label: '0', why: 'The top does shrink to 0, but so does the bottom, at the same pace. Their ratio settles on 1.' },
+      { label: '1', right: true, why: 'Near 0, sin(x) is almost the same size as x, so the ratio settles on 1.' },
+      { label: 'Nothing: they grow without end', why: 'Dividing by a tiny number can give huge values, but here the top is just as tiny.' }] },
+    { prompt: 'Just left of 2 the values are near 1. Just right of 2 they are near 2. Can a band with ε = 0.2 hold both sides if you pick L well?', options: [
+      { label: 'Yes, with L = 1.5, halfway', why: 'A band around 1.5 reaches from 1.3 to 1.7. It misses both sides.' },
+      { label: 'Yes, with L = 2', why: 'That holds the right side, but the values just left of 2 are near 1, a whole 1 away.' },
+      { label: 'No, wherever L is', right: true, why: 'The two sides are 1 apart and the band is only 0.4 tall.' }] },
+    { prompt: 'sin(1 ÷ x) swings between −1 and 1 ever faster near 0, so it has no limit there. Multiply it by x. Near 0, x·sin(1 ÷ x) will…', options: [
+      { label: 'still have no limit', why: 'It still wobbles, but its swings can be no bigger than x itself, and x is shrinking to 0.' },
+      { label: 'close in on 0', right: true, why: 'The swings are pinned between −x and x, and both of those go to 0.' },
+      { label: 'close in on 1', why: 'That was sin(x) ÷ x. Here the swings are pinned between −x and x, which both go to 0.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. The numbers come from limits.rs.
+  const r4 = v => Math.round(v * 1e4) / 1e4;
+  const gap = limits_info(0), sinc = limits_info(1), jump = limits_info(2);   // [a, L, from the left, from the right, …]
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The limit of (x·x − 1) ÷ (x − 1) at x = 1', steps: [
+      { text: 'At x = 1 it is 0 ÷ 0, so try nearby. x = 0.9: (0.81 − 1) ÷ (0.9 − 1) =', answer: r4(limits_f(0, 0.9)), explain: '−0.19 ÷ −0.1. Both are small, and their ratio is not.' },
+      { text: 'Ten times closer, x = 0.99: (0.9801 − 1) ÷ (0.99 − 1) =', answer: r4(limits_f(0, 0.99)), explain: 'From the left the values climb: 1.9, 1.99, …' },
+      { text: 'Now from the other side, x = 1.01: (1.0201 − 1) ÷ (1.01 − 1) =', answer: r4(limits_f(0, 1.01)), explain: 'From the right they come down: 2.1, 2.01, …' },
+      { text: 'Both sides settle on the same number. The limit is', answer: gap[1], explain: 'Read from the neighbours of 1. The curve never has a value at 1 itself.' }] },
+    { kind: 'completion', title: 'The limit of sin(x) ÷ x at x = 0', intro: 'The first two values are done. You work out one from the other side, then say what they settle on. Use a calculator in radians.', steps: [
+      { text: 'x = 0.5: sin(0.5) ÷ 0.5 =', answer: r4(limits_f(1, 0.5)), given: true },
+      { text: 'Closer, x = 0.1: sin(0.1) ÷ 0.1 =', answer: r4(limits_f(1, 0.1)), given: true },
+      { text: 'From the left, x = −0.1: sin(−0.1) ÷ (−0.1) =', answer: r4(limits_f(1, -0.1)), tol: 0.002, hint: 'sin(−0.1) = −0.0998. A minus divided by a minus is a plus.', explain: 'The same value as at x = 0.1: this curve is the same on both sides of 0.' },
+      { text: 'Both sides settle on the same number. The limit is', answer: sinc[1], tol: 0.0005, hint: 'The values go 0.9589, 0.9983, and at x = 0.01 it is 0.99998. Which whole number are they closing in on?', explain: 'No x gives exactly 1, and x = 0 gives nothing at all. The limit is still exactly 1.' }] },
+    { kind: 'independent', title: 'f(x) = x ÷ 2 before x = 2, and x ÷ 2 + 1 from x = 2 on. Is there a limit at 2?', intro: 'The same moves, on a curve that jumps. All four numbers are yours.', steps: [
+      { text: 'From the left, x = 1.99: 1.99 ÷ 2 =', answer: r4(limits_f(2, 1.99)), tol: 0.0005, hint: 'Left of 2 the rule is x ÷ 2.', explain: 'At x = 1.9 it was 0.95. The values are climbing.' },
+      { text: 'The values from the left settle on', answer: jump[2], tol: 0.001, hint: '0.95, 0.995, 0.9995, … Which number are they closing in on?', explain: 'This is the limit from the left.' },
+      { text: 'From the right, x = 2.01: 2.01 ÷ 2 + 1 =', answer: r4(limits_f(2, 2.01)), tol: 0.0005, hint: 'From 2 on the rule is x ÷ 2 + 1.', explain: 'At x = 2.1 it was 2.05. The values are coming down.' },
+      { text: 'The values from the right settle on', answer: jump[3], tol: 0.001, hint: '2.05, 2.005, 2.0005, … Which number are they closing in on?', explain: 'This is the limit from the right.' },
+      { text: 'The two sides settle on different numbers, 1 and 2. No single number is close to both, so this function has no limit at 2.', explain: 'Its value at 2 is 2 ÷ 2 + 1 = 2, but the value at the point never decides a limit. Pick "A jump" in the picture above to see it.' }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the curve, ε and the target are controls; where x sits and whether the band is
 // shrinking by itself live here

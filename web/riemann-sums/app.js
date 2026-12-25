@@ -4,6 +4,8 @@
 // rectangle's top tilted onto the curve, the totals closing in, and a gauge for signed areas.
 import init, { curve, exact, domain, tops, riemann, misses, spreads, signed_parts, sums_doubling } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -478,6 +480,57 @@ for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener(
 useKind(0); setAuto(auto); if (!auto) setN(8);
 readout();
 requestAnimationFrame(frame);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+{
+  const GUESS = [
+    { prompt: 'Heights come from the left edge. With just 1 rectangle, stretching from the start of the sprint to the finish, the total will be…', options: [
+      { label: '0 m', right: true, why: 'The one rectangle takes its height at the start, where the sprinter is standing still: speed 0.' },
+      { label: 'about 50 m', why: 'That would need a height of about half the top speed. The left edge is the start, where the speed is 0.' },
+      { label: 'about 100 m', why: 'That is the exact area. One rectangle as tall as the speed at the start, which is 0, has no area at all.' }] },
+    { prompt: 'Now each rectangle takes its height from its right edge. The sprinter’s speed never drops. With 4 rectangles the total will be…', options: [
+      { label: 'under 100 m, as before', why: 'On a rising curve the right edge is the highest point of each strip, so every rectangle sticks out above the curve.' },
+      { label: 'over 100 m', right: true, why: 'Each rectangle is as tall as the fastest moment of its strip, so it counts distance that was never run.' },
+      { label: 'exactly 100 m', why: 'No finite number of rectangles is exact here. Right edges on a rising curve overshoot.' }] },
+    { prompt: 'The exact area under the parabola from 0 to 1 is 1/3 = 0.333. With only 4 rectangles, heights from the middle, how close will the total be?', options: [
+      { label: 'Within 0.01', right: true, why: 'It comes to 0.328. In each strip the part that sticks out nearly cancels the part left out.' },
+      { label: 'Off by about 0.1', why: 'That is how far left-edge heights miss with 4 rectangles (they give 0.219). The middle does far better.' },
+      { label: 'Exactly 0.333', why: 'Very close, but any finite number of rectangles still misses a little.' }] },
+    { prompt: 'From 0 to 2π the wave has one hump above the line and one of the same size below it. The total will be…', options: [
+      { label: 'the area of one hump', why: 'The second hump is not ignored. Its rectangles have negative heights and take away.' },
+      { label: 'the area of two humps', why: 'That would count the lower hump as positive. Below the line, heights are negative numbers.' },
+      { label: '0', right: true, why: 'The rectangles under the line count as negative and cancel the ones above.' }] },
+    { prompt: 'The half circle has radius 1. Fill it with 128 rectangles and double the total. You get about…', options: [
+      { label: '2', why: 'That is the width of the half circle. A whole circle of radius 1 has area π·1·1.' },
+      { label: '3.14', right: true, why: 'A whole circle of radius 1 has area π, so the half circle has π/2, and twice that is π.' },
+      { label: '6.28', why: 'That is 2π, the distance round the circle. Its area is π.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. The numbers come from riemann.rs.
+  const r4 = v => Math.round(v * 1e4) / 1e4, add = (k, xs) => r4(xs.reduce((s, x) => s + curve(k, x), 0));
+  const w1 = riemann(1, 0, 2, 4, 0), w2 = riemann(4, 1, 3, 4, 0), w3 = riemann(1, 1, 3, 4, 1);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The area under y = x·x from 0 to 2: 4 rectangles, heights from the left edge', steps: [
+      { text: 'Width of each strip: Δx = (2 − 0) ÷ 4 =', answer: (2 - 0) / 4, explain: 'The strips run 0 to 0.5, 0.5 to 1, 1 to 1.5 and 1.5 to 2.' },
+      { text: 'Heights of the curve at the left edges 0, 0.5, 1 and 1.5: 0, 0.25, 1 and 2.25. Added up:', answer: add(1, [0, 0.5, 1, 1.5]), explain: 'The first rectangle has height 0: the curve starts on the line.' },
+      { text: 'Every width is the same, so multiply once: 3.5 × 0.5 =', answer: r4(w1), explain: 'That is the Riemann sum.' },
+      { text: 'The exact area is 2.6667. The sum falls short by', answer: r4(exact(1, 0, 2) - w1), explain: 'The curve rises, so the left edge is the lowest point of every strip and each rectangle leaves some area out.' }] },
+    { kind: 'completion', title: 'The area under y = 1/x from 1 to 3: 4 rectangles, heights from the left edge', intro: 'The width and the heights are done. You finish the sum and find how far it is off.', steps: [
+      { text: 'Width of each strip: Δx = (3 − 1) ÷ 4 =', answer: (3 - 1) / 4, given: true },
+      { text: 'Heights at the left edges 1, 1.5, 2 and 2.5: 1, 0.6667, 0.5 and 0.4. Added up:', answer: add(4, [1, 1.5, 2, 2.5]), given: true },
+      { text: 'The Riemann sum, heights added up × width:', answer: r4(w2), tol: 0.01, hint: '2.5667 × 0.5.', explain: 'Four multiplications and an addition, done as one.' },
+      { text: 'The exact area is 1.0986. The sum is too big by', answer: r4(w2 - exact(4, 1, 3)), tol: 0.01, hint: 'Take 1.0986 away from your sum.', explain: 'This curve falls, so the left edge is the highest point of every strip and each rectangle sticks out above it.' }] },
+    { kind: 'independent', title: 'The area under y = x·x from 1 to 3: 4 rectangles, heights from the right edge', intro: 'Right edges this time. All four numbers are yours.', steps: [
+      { text: 'Width of each strip, Δx:', answer: (3 - 1) / 4, hint: '(b − a) ÷ n, with a = 1, b = 3 and n = 4.', explain: 'The strips run 1 to 1.5, 1.5 to 2, 2 to 2.5 and 2.5 to 3.' },
+      { text: 'The heights at the four right edges, added up:', answer: add(1, [1.5, 2, 2.5, 3]), tol: 0.05, hint: 'The right edges are 1.5, 2, 2.5 and 3. Square each one and add.', explain: '2.25 + 4 + 6.25 + 9.' },
+      { text: 'The Riemann sum:', answer: r4(w3), tol: 0.05, hint: 'Heights added up × width.', explain: '21.5 × 0.5.' },
+      { text: 'The exact area is 8.6667. The sum is too big by', answer: r4(w3 - exact(1, 1, 3)), tol: 0.02, hint: 'Take 8.6667 away from your sum.', explain: 'A rising curve and right edges: every rectangle sticks out. The exact area lies between this sum and the left-edge one.' }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the curve, rule and number of rectangles are controls; the ends of the
 // area and whether the rectangles are thinning by themselves live here

@@ -1,7 +1,9 @@
 // The derivatives and integrals page, shown with motion: one motion as three linked graphs (position, velocity, acceleration) over 10 s.
 // You draw on one; Rust (pkg/lilavati.js, motion module) works out the other two by slopes and areas.
-import init, { Motion, smooth } from '../pkg/lilavati.js';
+import init, { Motion, smooth, square_secant_slope } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -269,6 +271,52 @@ const TRY = {
 };
 for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', () => { TRY[b.dataset.try]?.(); document.getElementById('play').scrollIntoView({ behavior: 'smooth' }); });
 window.__motion = { get cur() { return cur; }, setSource, compute };
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+{
+  const GUESS = [
+    { prompt: 'For its first 5 seconds the car’s acceleration is a flat line: 4 m/s², the same at every moment. Over those seconds its speed graph will be…', options: [
+      { label: 'a flat line too', why: 'A flat speed graph would mean no acceleration at all. Here the speed gains 4 m/s every second.' },
+      { label: 'a straight line sloping up', right: true, why: 'The speed gains the same 4 m/s every second, and a steady gain is a straight slope.' },
+      { label: 'a curve bending upwards', why: 'That is the position graph: its slope, the speed, keeps growing.' }] },
+    { prompt: 'At the very top of its throw the ball’s speed is zero. Its acceleration at that moment is…', options: [
+      { label: 'zero as well', why: 'If it were, the ball would hang there. Its speed is passing through zero, still changing by 9.81 m/s every second.' },
+      { label: '−9.81 m/s², as in the rest of the flight', right: true, why: 'Gravity pulls just as hard at the top. The speed graph is a straight line that crosses zero without flattening.' },
+      { label: 'switching from + to −', why: 'The speed switches sign there. The acceleration, the slope of the speed graph, is −9.81 all the way.' }] },
+    { prompt: 'A bump on the speed graph means going faster for a while. Where the bump is, the position graph will…', options: [
+      { label: 'have a bump too, up and back down', why: 'Position only comes back down if you go backwards. Extra speed adds distance, and that distance stays.' },
+      { label: 'get steeper', right: true, why: 'Speed is the slope of position, so more speed is a steeper position graph.' },
+      { label: 'not change', why: 'Position is the area under the speed graph, so a bump in speed adds to it.' }] },
+    { prompt: 'A hand-drawn position line has tiny wobbles. With smoothing off, which graph shows them biggest?', options: [
+      { label: 'Position', why: 'On the position graph they are as tiny as you drew them. Taking slopes is what blows them up.' },
+      { label: 'Velocity', why: 'Bigger than in position, yes. But acceleration takes the slope once more and magnifies them again.' },
+      { label: 'Acceleration', right: true, why: 'Each slope magnifies a wobble, and acceleration is two slopes away from position.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. The numbers come from motion.rs (the curve y = x·x of "The idea").
+  const r4 = v => Math.round(v * 1e4) / 1e4, sl = (x, h) => r4(square_secant_slope(x, h));
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The slope of y = x·x at x = 2', steps: [
+      { text: 'Take a step h = 1 to the right. The curve rises from 2·2 = 4 to 3·3 = 9. Rise ÷ run = (9 − 4) ÷ 1 =', answer: sl(2, 1), explain: 'This is the slope of the straight line through the two points: an average over the step.' },
+      { text: 'A shorter step, h = 0.5: (2.5·2.5 − 4) ÷ 0.5 = (6.25 − 4) ÷ 0.5 =', answer: sl(2, 0.5), explain: 'Half the step, and the slope moved from 5 to 4.5.' },
+      { text: 'Shorter still, h = 0.1: (2.1·2.1 − 4) ÷ 0.1 = (4.41 − 4) ÷ 0.1 =', answer: sl(2, 0.1), explain: 'Each slope is 4 plus the step: 5, 4.5, 4.1.' },
+      { text: 'As h shrinks the slopes settle on', answer: sl(2, 0), explain: 'That is the derivative of x·x at x = 2. If y were a position and x the time, it would be the speed at that instant.' }] },
+    { kind: 'completion', title: 'The slope of y = x·x at x = 3', intro: 'The first two steps are done. You take the shortest one and say what the slopes settle on.', steps: [
+      { text: 'h = 1: (4·4 − 3·3) ÷ 1 = (16 − 9) ÷ 1 =', answer: sl(3, 1), given: true },
+      { text: 'h = 0.5: (3.5·3.5 − 9) ÷ 0.5 = (12.25 − 9) ÷ 0.5 =', answer: sl(3, 0.5), given: true },
+      { text: 'h = 0.1: (3.1·3.1 − 9) ÷ 0.1 =', answer: sl(3, 0.1), tol: 0.02, hint: '3.1·3.1 = 9.61. Take away 9, then divide by 0.1.', explain: '0.61 ÷ 0.1. The slopes so far: 7, 6.5, 6.1.' },
+      { text: 'As h shrinks the slopes settle on', answer: sl(3, 0), tol: 0.05, hint: '7, 6.5, 6.1: each is a whole number plus the step h. What is left when h is gone?', explain: 'Twice the x you stand at: the curve is steeper here than at x = 2.' }] },
+    { kind: 'independent', title: 'The slope of y = x·x at x = −1', intro: 'Left of 0 the curve runs downhill, so expect minus signs. All four numbers are yours.', steps: [
+      { text: 'h = 1: the curve goes from (−1)·(−1) = 1 to 0·0 = 0. Rise ÷ run =', answer: sl(-1, 1), hint: 'The rise is 0 − 1 = −1 and the run is 1.', explain: 'A fall counts as a negative rise.' },
+      { text: 'h = 0.5: the curve goes from 1 to (−0.5)·(−0.5). Rise ÷ run =', answer: sl(-1, 0.5), hint: '(−0.5)·(−0.5) = 0.25, so the rise is 0.25 − 1 = −0.75. Divide by 0.5.', explain: 'Steeper downhill than over the longer step.' },
+      { text: 'h = 0.1: the curve goes from 1 to (−0.9)·(−0.9). Rise ÷ run =', answer: sl(-1, 0.1), tol: 0.02, hint: '(−0.9)·(−0.9) = 0.81, so the rise is −0.19. Divide by 0.1.', explain: 'The slopes so far: −1, −1.5, −1.9.' },
+      { text: 'As h shrinks the slopes settle on', answer: sl(-1, 0), tol: 0.05, hint: 'Each slope is the same whole number plus the step h.', explain: 'Twice x again: 2·(−1). A negative slope means the curve is going down there.' }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): which graph is drawn on and what is drawn there
 share(() => ({ src, data: Array.from(data), v0 }), s => {
