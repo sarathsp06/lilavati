@@ -4,6 +4,8 @@
 // equations crossing, the best fit as a shadow, and the pseudoinverse's weights adding up to the slope.
 import init, { ls_fit, ls_misses, ls_sse, ls_sums, ls_bowl, ls_pinv, ls_project } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -476,6 +478,62 @@ drawStage(); ideaFig();
 for (const id in FIGS) FIGS[id](still ? 1e3 : 0);
 requestAnimationFrame(frame);
 new ResizeObserver(() => { drawStage(); ideaFig(); refigs(); }).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+{
+  // A guess before each "Try this": the result stays hidden until the reader has committed to one.
+  const GUESS = [
+    { prompt: 'You draw a line of your own and may drag it anywhere. Can its squares add up to less than the best line’s?', options: [
+      { label: 'Yes, with some patience', why: 'The best line is the one with the least total there is. Any other line has more; at best you end up copying it.' },
+      { label: 'No, never', right: true, why: 'The best line has the least total of all lines. Get close to that total and you will find you have copied it.' },
+      { label: 'Only if it passes through more of the points', why: 'Passing through points is not the aim. The total of all the squares is, and no line gets below the best line’s.' }] },
+    { prompt: 'One point is dragged far away from the others. The best line will…', options: [
+      { label: 'hardly move: it is one point among many', why: 'A miss twice as big costs four times as much, so one far point counts heavily and the line tilts towards it.' },
+      { label: 'tilt towards that point', right: true, why: 'A big miss is very costly once it is squared, so the line gives way to make it smaller.' },
+      { label: 'pass exactly through that point', why: 'That would make the other points’ squares large. The line tilts towards it, but only part of the way.' }] },
+    { prompt: 'Every point is put exactly on one straight line. For the best line, the squares add up to…', options: [
+      { label: '0', right: true, why: 'A line passes through all of them, so every miss is 0, and least squares finds exactly that line.' },
+      { label: 'something small, but not 0', why: 'When one line passes through every point, every miss is exactly 0, and so is the total.' },
+      { label: 'It cannot be worked out', why: 'It can: the best line is the line the points lie on, and its total is 0.' }] },
+    { prompt: 'The points now follow a U-shaped curve, and you fit a straight line. The misses will be…', options: [
+      { label: 'above and below the line with no pattern', why: 'A straight line cannot follow the bend, so the misses follow it instead: above at both ends, below in the middle.' },
+      { label: 'above the line at both ends, below it in the middle', right: true, why: 'The line cuts straight through the U, so the ends stick up above it and the middle hangs below.' },
+      { label: 'all 0', why: 'No straight line passes through points on a curve. The misses are above at the ends and below in the middle.' }] },
+    { prompt: 'Every point is lifted by exactly 1. The best line will…', options: [
+      { label: 'lift by 1 and keep its slope', right: true, why: 'Lifting the line by 1 as well leaves every miss as it was, so the total is still the least.' },
+      { label: 'lift by 1 and get steeper', why: 'Nothing has changed from left to right, so the slope stays. The line just lifts by 1.' },
+      { label: 'stay where it is', why: 'Then every miss would grow by 1. Lifting the line by 1 keeps every miss as it was.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. Every number comes from lstsq.rs.
+  const r4 = v => Math.round(v * 1e4) / 1e4, n = v => String(r4(v)).replace('-', '−'), NF = v => new Float64Array(v);
+  const of = (xs, ys) => { const X = NF(xs), Y = NF(ys), c = ls_fit(X, Y, 1), s = ls_sums(X, Y), r = Array.from(ls_misses(X, Y, c)); return { sx: s[1], sxx: s[2], sy: s[3], sxy: s[4], b: r4(c[0]), m: r4(c[1]), r, sum: r4(r.reduce((p, q) => p + q, 0)), sse: r4(ls_sse(X, Y, c)) }; };
+  const list = r => r.map(n).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const p1 = of([1, 2, 3], [1, 3, 2]), p2 = of([0, 1, 2], [0, 3, 3]), p3 = of([0, 1, 2, 3], [5, 3, 4, 0]);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The best line through (1, 1), (2, 3) and (3, 2)', intro: `The line is y = b + m·x. The normal equations are n·b + (Σ x)·m = Σ y and (Σ x)·b + (Σ x·x)·m = Σ x·y. Here n = 3 points, Σ x = ${n(p1.sx)} and Σ y = ${n(p1.sy)}.`, steps: [
+      { text: 'Σ x·x = 1×1 + 2×2 + 3×3 =', answer: p1.sxx, explain: 'Each x times itself, added up.' },
+      { text: 'Σ x·y = 1×1 + 2×3 + 3×2 =', answer: p1.sxy, explain: 'Each x times its y, added up. The two equations are now 3·b + 6·m = 6 and 6·b + 14·m = 13.' },
+      { text: 'Take twice the first equation from the second: 2·m = 13 − 12, so m =', answer: p1.m, explain: 'Twice the first is 6·b + 12·m = 12, so the b’s cancel.' },
+      { text: 'Put m into the first equation: 3·b + 3 = 6, so b =', answer: p1.b, explain: `The best line is y = ${n(p1.b)} + ${n(p1.m)}·x.` },
+      { text: `Its misses are ${list(p1.r)}. Their squares add to 0.25 + 1 + 0.25 =`, answer: p1.sse, explain: 'No other line gets below this total. And the misses themselves add to 0, as step 3 above said they must.' }] },
+    { kind: 'completion', title: 'The best line through (0, 0), (1, 3) and (2, 3)', intro: `Again n = 3. Here Σ x = ${n(p2.sx)} and Σ y = ${n(p2.sy)}. The two sums are done. You solve the equations.`, steps: [
+      { text: 'Σ x·x = 0×0 + 1×1 + 2×2 =', answer: p2.sxx, given: true },
+      { text: 'Σ x·y = 0×0 + 1×3 + 2×3 =', answer: p2.sxy, given: true, explain: 'The two equations: 3·b + 3·m = 6 and 3·b + 5·m = 9.' },
+      { text: 'The slope m:', answer: p2.m, hint: 'Take the first equation from the second. The b’s cancel and 2·m = 9 − 6.', explain: '2·m = 3.' },
+      { text: 'The height b:', answer: p2.b, hint: 'Put your m into 3·b + 3·m = 6.', explain: `3·b = 6 − 4.5. The best line is y = ${n(p2.b)} + ${n(p2.m)}·x.` },
+      { text: 'At x = 0, 1 and 2 this line is at height 0.5, 2 and 3.5. The total of its squared misses:', answer: p2.sse, hint: 'The misses are 0 − 0.5, 3 − 2 and 3 − 3.5. Square each one and add.', explain: `The misses are ${list(p2.r)}: 0.25 + 1 + 0.25.` }] },
+    { kind: 'independent', title: 'The best line through (0, 5), (1, 3), (2, 4) and (3, 0)', intro: `Four points now, so n = 4. Σ x = ${n(p3.sx)} and Σ y = ${n(p3.sy)}. All five moves are yours.`, steps: [
+      { text: 'Σ x·x:', answer: p3.sxx, hint: '0×0 + 1×1 + 2×2 + 3×3.', explain: 'Each x times itself, added up.' },
+      { text: 'Σ x·y:', answer: p3.sxy, hint: '0×5 + 1×3 + 2×4 + 3×0.', explain: 'The two equations: 4·b + 6·m = 12 and 6·b + 14·m = 11.' },
+      { text: 'The slope m:', answer: p3.m, hint: 'Multiply the first equation by 1.5 so that both start with 6·b, then take it from the second: 5·m = 11 − 18.', explain: '5·m = −7. Negative: the line falls from left to right.' },
+      { text: 'The height b:', answer: p3.b, hint: 'Put your m into 4·b + 6·m = 12. Mind the sign.', explain: `4·b = 12 + 8.4. The best line is y = ${n(p3.b)} − ${n(-p3.m)}·x.` },
+      { text: `The misses of this line are ${list(p3.r)}. What do they add up to?`, answer: p3.sum, tol: 0.005, hint: 'Add them, signs and all.', explain: 'Always 0 for the best line: the misses above and the misses below balance. Put these four points in the picture at the top to see the line.' }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the fit buttons and checkboxes are shared as controls; the points, your
 // line's two ends and the fit's degree live here

@@ -1,9 +1,11 @@
 // The singular value decomposition: any matrix = turn (Vᵀ), stretch (Σ), turn (U). Slide through
 // the three moves; compress a picture with the SVD; find principal components of a data cloud.
 // Maths: pkg/lilavati.js (linalg); drawing: ../la.js.
-import init, { svd2, pca2, Svd } from '../pkg/lilavati.js';
+import init, { svd2, pca2, Svd, apply2, det2, norm } from '../pkg/lilavati.js';
 import { Plane, COL, I2, apply, rot, mul, fmt, matrixToy, basis, figPlane, clearFig } from '../la.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -140,6 +142,57 @@ for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('cli
 st.update();
 // play the three moves once, so the turn, stretch and turn are seen before anything is touched
 setTimeout(() => { if (stage === 3) $('playMove').click(); }, 700);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+{
+  // A guess before each "Try this": the result stays hidden until the reader has committed to one.
+  const GUESS = [
+    { prompt: 'The matrix is played as three moves: a turn, a stretch along the axes, a turn. During which move does the circle stop being a circle?', options: [
+      { label: 'The first turn', why: 'Turning a circle leaves a circle. Only the stretch changes its shape.' },
+      { label: 'The stretch along the axes', right: true, why: 'A turn keeps every length, so only the stretch can make the circle into an ellipse.' },
+      { label: 'The last turn', why: 'By then it is already an ellipse. The last turn only swings it into place; the stretch made it.' }] },
+    { prompt: 'This matrix is a pure turn by 30°. Its two stretches σ₁ and σ₂ are…', options: [
+      { label: '1 and 1', right: true, why: 'A turn makes nothing longer or shorter, so the circle stays a circle of radius 1.' },
+      { label: '30 and 30', why: 'σ₁ and σ₂ are stretch factors, not angles. A turn stretches nothing: 1 and 1.' },
+      { label: '1 and 0', why: 'A 0 would squash the circle flat. A turn keeps every length: 1 and 1.' }] },
+    { prompt: 'You keep only the biggest stretch and set the other to 0. The ellipse will…', options: [
+      { label: 'collapse onto its long axis', right: true, why: 'With σ₂ set to 0 nothing is left across the ellipse, only the long radius σ₁.' },
+      { label: 'collapse onto its short axis', why: 'The short axis is the one that is dropped. What stays is the long axis, the biggest stretch.' },
+      { label: 'shrink into a smaller ellipse', why: 'One of its two radii becomes exactly 0, so it has no width at all: it collapses onto its long axis.' }] },
+    { prompt: 'A mirror flips space over, left for right. Its two stretches σ₁ and σ₂ are…', options: [
+      { label: '1 and −1', why: 'A stretch is never negative. The flip is put into one of the turns, and both stretches are 1.' },
+      { label: '1 and 1', right: true, why: 'Nothing gets longer or shorter. The flip is put into one of the turns, so both stretches stay positive.' },
+      { label: '1 and 0', why: 'Nothing is squashed: the circle stays a circle. Both stretches are 1.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. Every number comes from linalg.rs.
+  const r4 = x => Math.round(x * 1e4) / 1e4, n = x => String(r4(x)).replace('-', '−');
+  const of = m => { const s = svd2(...m), v = [r4(Math.cos(s[0])), r4(Math.sin(s[0]))], av = apply2(...m, ...v); return { v, av, s1: s[1], s2: s[2], det: det2(...m), len: norm(new Float64Array(av)) }; };
+  const k1 = of([3, 0, 4, 5]), k2 = of([1, 1, 0, 1]), k3 = of([1, 2, 2, 1]);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The two stretches of the matrix with rows 3, 0 and 4, 5', intro: `The arrow on the circle that lands on the ellipse’s longest radius is v₁ ≈ (${n(k1.v[0])}, ${n(k1.v[1])}). The page’s maths found it for you.`, steps: [
+      { text: `A v₁, first number: 3×${n(k1.v[0])} + 0×${n(k1.v[1])} ≈`, answer: r4(k1.av[0]), explain: 'The top row times v₁.' },
+      { text: `A v₁, second number: 4×${n(k1.v[0])} + 5×${n(k1.v[1])} ≈`, answer: r4(k1.av[1]), explain: 'The bottom row times v₁.' },
+      { text: `σ₁ is the length of that arrow: √(${n(k1.av[0])}² + ${n(k1.av[1])}²) ≈`, answer: r4(k1.len), explain: 'v₁ had length 1, so the length it lands with is the stretch: the ellipse’s longest radius.' },
+      { text: 'The determinant: 3×5 − 0×4 =', answer: k1.det, explain: 'The area factor (part 3 of the chapter). The circle of area π becomes an ellipse of area π·σ₁·σ₂, so σ₁·σ₂ = 15.' },
+      { text: `σ₂ = 15 ÷ ${n(k1.len)} ≈`, answer: r4(k1.s2), explain: 'The ellipse’s shortest radius. Every arrow on the circle is stretched by something between these two.' }] },
+    { kind: 'completion', title: 'The shear: rows 1, 1 and 0, 1', intro: `Here v₁ ≈ (${n(k2.v[0])}, ${n(k2.v[1])}). The first two moves are done. You make the last three, with a calculator.`, steps: [
+      { text: `A v₁, first number: 1×${n(k2.v[0])} + 1×${n(k2.v[1])} ≈`, answer: r4(k2.av[0]), given: true },
+      { text: `A v₁, second number: 0×${n(k2.v[0])} + 1×${n(k2.v[1])} ≈`, answer: r4(k2.av[1]), given: true },
+      { text: `σ₁, the length of (${n(k2.av[0])}, ${n(k2.av[1])}):`, answer: r4(k2.s1), tol: 0.01, hint: `Pythagoras: √(${n(k2.av[0])}² + ${n(k2.av[1])}²).`, explain: 'The longest radius of the ellipse a shear makes out of the circle.' },
+      { text: 'The determinant of the shear:', answer: k2.det, hint: 'a·d − b·c = 1×1 − 1×0.', explain: 'A shear keeps every area.' },
+      { text: 'σ₂:', answer: r4(k2.s2), tol: 0.005, hint: 'σ₁·σ₂ equals the determinant, so divide the determinant by σ₁.', explain: `1 ÷ ${n(k2.s1)}. Stretched one way and squeezed the other, and the area stays 1.` }] },
+    { kind: 'independent', title: 'The matrix with rows 1, 2 and 2, 1', intro: `Here v₁ ≈ (${n(k3.v[0])}, ${n(k3.v[1])}). All five moves are yours.`, steps: [
+      { text: 'A v₁, first number:', answer: r4(k3.av[0]), tol: 0.01, hint: `The top row times v₁: 1×${n(k3.v[0])} + 2×${n(k3.v[1])}.`, explain: 'Three times 0.7071.' },
+      { text: 'A v₁, second number:', answer: r4(k3.av[1]), tol: 0.01, hint: `The bottom row times v₁: 2×${n(k3.v[0])} + 1×${n(k3.v[1])}.`, explain: 'The same again.' },
+      { text: 'σ₁:', answer: r4(k3.s1), tol: 0.01, hint: 'The length of the arrow you just found, by Pythagoras.', explain: `√(${n(k3.av[0])}² + ${n(k3.av[1])}²) ≈ 3.` },
+      { text: 'The determinant:', answer: k3.det, hint: 'a·d − b·c = 1×1 − 2×2.', explain: 'Negative: this matrix flips space over.' },
+      { text: 'σ₂ (a stretch is never negative):', answer: r4(k3.s2), tol: 0.005, hint: 'Take the size of the determinant, 3, and divide by σ₁.', explain: '3 ÷ 3. The flip is put into one of the turns, so σ₂ is 1, not −1. The eigenvalues of this matrix are 3 and −1: not the same thing as its singular values.' }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the matrix and which stage of the move is shown
 const m4 = v => (nums(v, 4)?.length === 4 ? [...v] : null), t01 = t => (Number.isFinite(t) ? Math.max(0, Math.min(1, t)) : 1);

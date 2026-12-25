@@ -32,6 +32,7 @@
   <!-- /share -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../learn/learn.css">
 </head>
 <body data-concept="svd">
   <main class="container">
@@ -110,6 +111,13 @@
       </div>
     </section>
 
+    <section id="practice" data-label="Your turn" class="block">
+      <h2>Your turn</h2>
+      <p class="lead">Seeing the circle become an ellipse is one thing; finding its two radii with numbers is another. Here it is three times: done for you, half done, then yours. Nothing is scored.</p>
+      <div id="mode"></div>
+      <div id="faded"></div>
+    </section>
+
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
       <p class="lead">Reading the symbols: <strong>A</strong> is any matrix. <strong>U</strong> and <strong>V</strong> are turns, <strong>Σ</strong> (capital sigma, here a matrix, not a sum) is the stretch, and <strong>Vᵀ</strong> is the turn that undoes V. <strong>σ₁, σ₂, …</strong> ("sigma one") are the stretch factors, biggest first. <strong>vᵢ</strong> are the arrows on the circle and <strong>uᵢ</strong> the directions they land in, and <strong>σ₁·u₁·v₁ᵀ</strong> is one layer: a size times a column times a row.</p>
@@ -161,6 +169,12 @@
         <li><a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">Hu et al. (2021): LoRA, Low-Rank Adaptation of Large Language Models</a><span>Fine-tuning huge models with low-rank matrices.</span></li>
         <li><a href="https://cs229.stanford.edu/section/cs229-linalg.pdf" target="_blank" rel="noopener">Stanford CS229: Linear Algebra Review</a><span>A compact review written for a machine learning course.</span></li>
       </ul>
+    </section>
+
+    <section id="exit" data-label="Before you go" class="block">
+      <h2>Before you go</h2>
+      <p class="lead">Two questions about you, not about the maths. Your answers stay in this browser.</p>
+      <div id="ticket"></div>
     </section>
 
     <section id="next" data-label="Next" class="block"></section>

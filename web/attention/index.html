@@ -32,6 +32,7 @@
   <!-- /share -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../learn/learn.css">
   <link rel="stylesheet" href="page.css">
 </head>
 <body data-concept="attention">
@@ -159,6 +160,13 @@
       </div>
     </section>
 
+    <section id="practice" data-label="Your turn" class="block">
+      <h2>Your turn</h2>
+      <p class="lead">Softmax is easy to watch and easy to get muddled in. Here are scores turned into weights three times: done for you, half done, then yours. Nothing is scored.</p>
+      <div id="mode"></div>
+      <div id="faded"></div>
+    </section>
+
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
       <p class="lead">Reading the symbols: xᵢ is word i's vector (i counts the words 1, 2, 3, …); qᵢ, kᵢ and vᵢ are its query, key and value; W_Q, W_K and W_V are the matrices that make them; d is how many numbers each query and key has; wᵢⱼ is how much word i attends to word j; Σⱼ adds over every word j.</p>
@@ -212,6 +220,12 @@
         <li><a href="https://arxiv.org/abs/1409.0473" target="_blank" rel="noopener">Neural Machine Translation by Jointly Learning to Align and Translate</a><span>Bahdanau, Cho and Bengio, 2014: where attention began, with pictures of which words looked at which.</span></li>
         <li><a href="https://arxiv.org/abs/1902.10186" target="_blank" rel="noopener">Attention is not Explanation</a><span>Jain and Wallace, 2019: why the weights are not a reliable account of a model's reasons.</span></li>
       </ul>
+    </section>
+
+    <section id="exit" data-label="Before you go" class="block">
+      <h2>Before you go</h2>
+      <p class="lead">Two questions about you, not about the maths. Your answers stay in this browser.</p>
+      <div id="ticket"></div>
     </section>
 
     <section id="next" data-label="Next" class="block"></section>

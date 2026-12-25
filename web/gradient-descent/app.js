@@ -5,6 +5,8 @@
 // bottom, and a line fitted to points by walking down its error.
 import init, { gd_height, gd_grad, gd_window, gd_path, gd_bottom, gd_curv, gd_1d, gd_line_loss, gd_line_grad, gd_line_path, gd_line_grid } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -576,6 +578,59 @@ drawStage(); ideaFig();
 for (const id in FIGS) FIGS[id](still ? 1e3 : 0);
 requestAnimationFrame(frame);
 new ResizeObserver(() => { drawStage(); ideaFig(); refigs(); }).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+{
+  // A guess before each "Try this": the result stays hidden until the reader has committed to one.
+  const GUESS = [
+    { prompt: 'η stays the same all the way. As the ball nears the bottom of the bowl, its steps will…', options: [
+      { label: 'stay the same length', why: 'A step is η times the slope, and the slope shrinks as the ground flattens. So the steps get shorter.' },
+      { label: 'get shorter', right: true, why: 'A step is η times the slope. Near the bottom the ground flattens, so the same η gives a smaller step.' },
+      { label: 'get longer', why: 'The ground flattens towards the bottom, and a step is η times the slope: the steps get shorter.' }] },
+    { prompt: 'On the bowl, the slope at distance d from the bottom is d. With η = 2.1 one step moves the ball 2.1 × d towards the bottom. It lands…', options: [
+      { label: 'at the bottom', why: 'That takes a step of exactly d, which is η = 1. A step of 2.1 × d overshoots to 1.1 × d on the other side.' },
+      { label: 'on the other side, further away than it started', right: true, why: '2.1 × d carries it past the bottom to 1.1 × d on the other side. Every step puts it 1.1 times further out.' },
+      { label: 'on the other side, but closer than it started', why: 'That is what an η between 1 and 2 does. At 2.1 it lands 1.1 × d away, further than the d it started with.' }] },
+    { prompt: 'In a long narrow valley the ground is steep across and gentle along. The ball’s path to the bottom will…', options: [
+      { label: 'run straight down the valley floor', why: 'The gradient points the steepest way, which is mostly across the valley. So the ball zig-zags from wall to wall.' },
+      { label: 'zig-zag from wall to wall while it creeps along', right: true, why: 'The steepest way down is mostly across the valley, so each step overshoots the floor and only edges along it.' },
+      { label: 'go in a straight line to the lowest point', why: 'The gradient does not point at the bottom. It points across the contour lines, here mostly across the valley: a zig-zag.' }] },
+    { prompt: 'The ball starts in a corner of the hills, next to a shallow pit. A deeper pit is not far away. The ball ends up…', options: [
+      { label: 'in the deepest pit', why: 'It only feels the ground under its feet, and that slopes into the shallow pit beside it.' },
+      { label: 'in the shallow pit near it', right: true, why: 'Gradient descent only knows the ground under its feet: it finds a bottom, not the lowest one.' },
+      { label: 'between the two pits', why: 'Between two pits is a ridge, and the ground slopes away from it on both sides. The ball settles in the shallow pit near it.' }] },
+    { prompt: 'A downhill arrow is drawn at every spot. Where an arrow meets a contour line (a line of equal height), it will…', options: [
+      { label: 'run along the line', why: 'Along a contour line the height does not change, so that way is neither up nor down. The arrows cross at a right angle.' },
+      { label: 'cross it at a right angle', right: true, why: 'Along the line the height stays the same, so the steepest way down has no part along it.' },
+      { label: 'cross it at any angle', why: 'Any slant along the line would be wasted, since the height does not change that way. The arrows cross at a right angle.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. Every number comes from descent.rs.
+  const r4 = v => Math.round(v * 1e4) / 1e4, n = v => String(r4(v)).replace('-', '−'), NF = v => new Float64Array(v);
+  const g1 = gd_grad(0, -2.4, 1.8), s1 = gd_path(0, -2.4, 1.8, 0.3, 1), h0 = gd_height(0, -2.4, 1.8), h1 = gd_height(0, s1[2], s1[3]);
+  const X = NF([1, 2]), Y = NF([2, 4]), g2 = gd_line_grad(X, Y, 0, 0), s2 = gd_line_path(X, Y, 0, 0, 0.1, 1), e0 = gd_line_loss(X, Y, 0, 0), e1 = gd_line_loss(X, Y, s2[2], s2[3]);
+  const s3 = gd_path(0, 2, -1, 2.5, 1), k0 = gd_height(0, 2, -1), k1 = gd_height(0, s3[2], s3[3]);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'One step on the bowl, from (−2.4, 1.8) with η = 0.3', intro: `The bowl is f(x, y) = (x·x + y·y) ÷ 2. Its slope in the x direction is x, and its slope in the y direction is y. The height at the start is ${n(h0)}.`, steps: [
+      { text: '∂f/∂x at x = −2.4:', answer: r4(g1[0]), explain: 'Negative: walking east from here, the ground falls.' },
+      { text: '∂f/∂y at y = 1.8:', answer: r4(g1[1]), explain: 'So the gradient is (−2.4, 1.8). It points uphill, straight away from the bottom at (0, 0).' },
+      { text: 'New x = x − η × ∂f/∂x = −2.4 − 0.3×(−2.4) =', answer: r4(s1[2]), explain: 'Minus a negative: x moves east, which is downhill.' },
+      { text: 'New y = y − η × ∂f/∂y = 1.8 − 0.3×1.8 =', answer: r4(s1[3]), explain: 'Both numbers are now 0.7 of what they were: 1 − η.' },
+      { text: 'The height at the new spot, (1.68² + 1.26²) ÷ 2 =', answer: r4(h1), explain: `Down from ${n(h0)}. Press "Show me" on the first Try this above to watch this very step.` }] },
+    { kind: 'completion', title: 'One step of learning: the line y = m·x + b and the points (1, 2) and (2, 4)', intro: `Start from m = 0 and b = 0, with η = 0.1. The line lies flat at height 0, so the misses r are 2 and 4, and the error E (the average squared miss) is ${n(e0)}. The slopes are ∂E/∂m = −(2/n)·Σ x·r and ∂E/∂b = −(2/n)·Σ r, with n = 2 points.`, steps: [
+      { text: '∂E/∂m = −(2/2) × (1×2 + 2×4) =', answer: r4(g2[0]), given: true, explain: 'Each miss times its x, added up, with the minus sign in front.' },
+      { text: '∂E/∂b = −(2/2) × (2 + 4) =', answer: r4(g2[1]), hint: 'Add the two misses, then put the minus sign in front.', explain: 'Both slopes are negative: raising m or raising b lowers the error.' },
+      { text: 'New m = m − η × ∂E/∂m:', answer: r4(s2[2]), hint: '0 − 0.1 × (−10). Minus a negative is a plus.', explain: 'The line tilts upwards.' },
+      { text: 'New b = b − η × ∂E/∂b:', answer: r4(s2[3]), hint: '0 − 0.1 × (−6).', explain: `The line is now y = ${n(s2[2])}·x + ${n(s2[3])}. Its misses are 0.4 and 1.4, and the error has dropped from ${n(e0)} to ${n(e1)} in one step.` }] },
+    { kind: 'independent', title: 'A giant step on the bowl: from (2, −1) with η = 2.5', intro: `The same bowl, with slopes x and y. The height at the start is ${n(k0)}.`, steps: [
+      { text: 'New x:', answer: r4(s3[2]), hint: 'x − η × ∂f/∂x, and ∂f/∂x is just x: 2 − 2.5×2.', explain: 'Past the bottom, and out the other side.' },
+      { text: 'New y:', answer: r4(s3[3]), hint: '−1 − 2.5×(−1).', explain: `The ball has jumped across the bottom to (${n(s3[2])}, ${n(s3[3])}).` },
+      { text: 'The height at the new spot:', answer: r4(k1), tol: 0.01, hint: '(x·x + y·y) ÷ 2, with the new x and y.', explain: `(9 + 2.25) ÷ 2. Higher than the ${n(k0)} it started at: on this bowl, with η above 2, every step lands further out than the one before.` }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the landscape buttons, the slider and the checkbox are shared as controls;
 // where the ball was dropped, the learning rate and the line figure's rate live here

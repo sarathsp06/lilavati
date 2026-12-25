@@ -1,8 +1,10 @@
 // Linear transformations: drag î and ĵ and the grid, a flag and a vector v all follow.
 // Maths: pkg/lilavati.js (linalg); drawing: ../la.js.
-import init, { det2, inv2, mul2 } from '../pkg/lilavati.js';
+import init, { det2, inv2, mul2, apply2 } from '../pkg/lilavati.js';
 import { Plane, COL, FLAG, I2, apply, mul, rot, lerpM, fmt, vec, matrixToy, basis, figPlane, clearFig, panels } from '../la.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -107,6 +109,54 @@ let last = 0, ph4 = 0, ph6 = 0;
 const TRY = [() => st.set([0, -1, 1, 0], 1), () => { st.set([1, 1, 0, 1], 5); st.play(); }, () => { st.set([1, 2, 0.5, 1], 8); setTimeout(() => $('undo').click(), 900); }, () => { v = [2, 1]; draw(st); }];
 for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', () => { TRY[+b.dataset.try](); $('play').scrollIntoView({ behavior: 'smooth' }); });
 st.t = 0; st.update(); st.play();   // play the move once on arrival
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+{
+  // A guess before each "Try this": the result stays hidden until the reader has committed to one.
+  const GUESS = [
+    { prompt: 'A quarter turn anticlockwise. î = (1, 0) starts out pointing right. Where does it land?', options: [
+      { label: '(0, 1), where ĵ was', right: true, why: 'A quarter turn anticlockwise takes "right" to "up". ĵ in turn lands on (−1, 0), pointing left.' },
+      { label: '(−1, 0)', why: 'That is where ĵ lands. î only goes a quarter of the way round, to (0, 1).' },
+      { label: '(0, −1)', why: 'That would be a quarter turn clockwise. Anticlockwise, î lands on (0, 1).' }] },
+    { prompt: 'The shear has columns (1, 0) and (1, 1): î stays, ĵ leans over. What happens to a point on the x-axis, such as (3, 0)?', options: [
+      { label: 'It stays where it is', right: true, why: '(3, 0) is 3 steps of î and none of ĵ, and î has not moved. Only points with some ĵ in them slide.' },
+      { label: 'It slides sideways', why: 'Only steps of ĵ slide. (3, 0) has none, so it stays where it is.' },
+      { label: 'It moves up', why: 'î still lies along the x-axis, so 3 steps of it stay on the x-axis, exactly where they were.' }] },
+    { prompt: 'This matrix sends the whole plane onto one line. Then you press "Undo it". What can the page do?', options: [
+      { label: 'Spread the line back out into the plane', why: 'Many different points landed on the same spot, and nothing can tell them apart again. The move cannot be undone.' },
+      { label: 'Nothing: this move cannot be undone', right: true, why: 'Many points landed on the same spot, so no move can send each one back to where it came from.' },
+      { label: 'Undo it for some of the points', why: 'Every landing spot is shared by a whole line of starting points, so not one of them can be sent back.' }] },
+    { prompt: 'v = (2, 1), and î and ĵ have been moved by the matrix. Where does Av land?', options: [
+      { label: 'At 2 steps of the moved î plus 1 step of the moved ĵ', right: true, why: 'A linear move keeps the recipe: v was 2 of î plus 1 of ĵ, and Av is 2 of the new î plus 1 of the new ĵ.' },
+      { label: 'At 2 steps of the old î plus 1 step of the old ĵ', why: 'That is v itself, before the move. Av uses the same recipe with the moved arrows.' },
+      { label: 'It cannot be told from the two arrows alone', why: 'It can: the two landing spots fix the whole move. Av is 2 of the new î plus 1 of the new ĵ.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. Every number comes from linalg.rs.
+  const SH = [1, 1, 0, 1], QT = [0, -1, 1, 0], SQ = [1, 2, 0.5, 1], p = [2, 1], w = [0, 2];
+  const n = x => String(Math.round(x * 1e4) / 1e4).replace('-', '−'), pt = q => `(${n(q[0])}, ${n(q[1])})`;
+  const av = apply2(...SH, ...p), bav = apply2(...QT, ...av), bv = apply2(...QT, ...p), abv = apply2(...SH, ...bv), sv = apply2(...SQ, ...p), sw = apply2(...SQ, ...w);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'Where a shear, and then a quarter turn, send v = (2, 1)', intro: 'The shear A has columns (1, 0) and (1, 1). The quarter turn B has columns (0, 1) and (−1, 0).', steps: [
+      { text: 'A·v is 2 steps of A’s first column plus 1 step of its second. First number: 2×1 + 1×1 =', answer: av[0], explain: 'The first numbers of the two columns are 1 and 1.' },
+      { text: 'Second number: 2×0 + 1×1 =', answer: av[1], explain: `So the shear sends (2, 1) to ${pt(av)}.` },
+      { text: `Now B moves ${pt(av)}: 3 steps of (0, 1) plus 1 step of (−1, 0). First number: 3×0 + 1×(−1) =`, answer: bav[0], explain: 'The first numbers of B’s columns are 0 and −1.' },
+      { text: 'Second number: 3×1 + 1×0 =', answer: bav[1], explain: `Shear, then turn: (2, 1) ends at ${pt(bav)}. Done in one go, that is the single matrix BA.` }] },
+    { kind: 'completion', title: 'The same two moves in the other order: turn first, then shear', intro: 'The same v = (2, 1). The turn is done for you. You do the shear.', steps: [
+      { text: 'B·v, first number: 2×0 + 1×(−1) =', answer: bv[0], given: true },
+      { text: 'B·v, second number: 2×1 + 1×0 =', answer: bv[1], given: true, explain: `The turn sends (2, 1) to ${pt(bv)}.` },
+      { text: `Now the shear A, with columns (1, 0) and (1, 1), moves ${pt(bv)}. First number:`, answer: abv[0], hint: '−1 step of (1, 0) plus 2 steps of (1, 1). Add up the first numbers: −1×1 + 2×1.', explain: '−1 + 2.' },
+      { text: 'Second number:', answer: abv[1], hint: '−1×0 + 2×1.', explain: `Turn, then shear, ends at ${pt(abv)}. Shear, then turn, ended at ${pt(bav)}. The order matters, so AB and BA are different matrices.` }] },
+    { kind: 'independent', title: 'A squash: where do v = (2, 1) and w = (0, 2) land?', intro: 'The matrix has columns (1, 0.5) and (2, 1). All four numbers are yours.', steps: [
+      { text: 'First number of A·v:', answer: sv[0], hint: '2 steps of (1, 0.5) plus 1 step of (2, 1). First numbers: 2×1 + 1×2.', explain: '2 + 2.' },
+      { text: 'Second number of A·v:', answer: sv[1], hint: '2×0.5 + 1×1.', explain: `So v lands at ${pt(sv)}.` },
+      { text: 'First number of A·w:', answer: sw[0], hint: 'w = (0, 2) takes no step of the first column: 0×1 + 2×2.', explain: 'Two steps of the second column only.' },
+      { text: 'Second number of A·w:', answer: sw[1], hint: '0×0.5 + 2×1.', explain: `Two different points, one landing spot: ${pt(sw)}. No move can send it back to both, which is why this matrix has no inverse.` }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the matrix, how far the move has gone, and the arrow v
 const m4 = v => (nums(v, 4)?.length === 4 ? [...v] : null), t01 = t => (Number.isFinite(t) ? Math.max(0, Math.min(1, t)) : 1);
