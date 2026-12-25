@@ -1,7 +1,9 @@
 // Superposition of waves: up to three waves, their sum, and the sound of it. Maths: pkg/lilavati.js
 // (waves module); the step figures derive each result on screen (stacked heights, spinning arrows).
-import init, { wave, superpose, combined_amplitude, beat_frequency } from '../pkg/lilavati.js';
+import init, { wave, superpose, combined_amplitude, beat_frequency, heights_at } from '../pkg/lilavati.js';
 import { share } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -229,6 +231,52 @@ for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('cli
 
 usePreset(1);
 requestAnimationFrame(frame);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Two identical waves, one shifted by half a cycle. Their sum will be…', options: [
+    { label: 'a flat line', right: true, why: 'Every peak of one meets an equal dip of the other, at every moment.' },
+    { label: 'a wave twice as tall', why: 'That is what two waves in step give. Half a cycle apart, peaks meet dips.' },
+    { label: 'the same wave, unchanged', why: 'The second wave always adds its own height, and here that height is exactly the opposite.' }] },
+  { prompt: '220 Hz and 224 Hz played together. What will you hear?', options: [
+    { label: 'One note that throbs 4 times a second', right: true, why: 'The faster wave gains 4 full cycles on the other each second, so they line up and cancel 4 times.' },
+    { label: 'Two separate notes', why: 'They are too close to tell apart. You hear one note whose loudness swells and fades.' },
+    { label: 'One steady note, twice as loud', why: 'That needs the same frequency, in step. These two keep drifting in and out of step.' }] },
+  { prompt: 'Wave A stays at 220 Hz. As wave B goes from 224 Hz up to 230 Hz, the throbbing will…', options: [
+    { label: 'speed up', right: true, why: 'The beats come as often as the frequencies differ: 230 − 220 = 10 a second.' },
+    { label: 'slow down', why: 'It slows when the two notes get closer. Here they move apart.' },
+    { label: 'stay at 4 a second', why: '4 was 224 − 220. The difference is growing.' }] },
+  { prompt: 'Three smooth waves at 1, 3 and 5 times a frequency, sized 1, ⅓ and ⅕. Their sum will have…', options: [
+    { label: 'flatter tops and steeper sides', right: true, why: 'Each smaller, faster wave pushes the tops down and the sides up, towards a square wave.' },
+    { label: 'the same smooth shape, only taller', why: 'That needs waves of the same frequency. Different frequencies change the shape.' },
+    { label: 'no repeating shape at all', why: 'Waves at whole-number multiples repeat together, so their sum repeats too.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The heights come from waves.rs (heights_at): A is sin(360°·t)
+// as in "The idea", B goes `fast` times as fast, t in laps of A.
+{
+  const r4 = v => Math.round(v * 1e4) / 1e4 + 0;
+  const at = (fast, t) => Array.from(heights_at(F([1, fast]), F([1, 1]), F([0, 0]), t)).map(r4);
+  const w = at(2, 0.25), c = at(3, 0.25), o = at(2, 0.125);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'B twice as fast as A, at the moment t = 0.25 laps', steps: [
+      { text: 'A has turned 360° × 0.25 = 90°. Its height, sin(90°) =', answer: w[0], explain: 'A quarter turn: A is at its crest.' },
+      { text: 'B goes twice as fast, so it has turned 2 × 90° = 180°. Its height, sin(180°) =', answer: w[1], explain: 'Half way round, B is back on the middle line.' },
+      { text: 'Add the heights: 1 + 0 =', answer: w[2], explain: 'At this moment the sum is as high as A’s crest.' }] },
+    { kind: 'completion', title: 'B three times as fast as A, at t = 0.25 laps', intro: 'A is done. You find B’s height and add.', steps: [
+      { text: 'A has turned 90°. Its height, sin(90°) =', answer: c[0], given: true },
+      { text: 'B goes three times as fast, so it has turned 3 × 90° = 270°. Its height, sin(270°) =', answer: c[1], tol: 0.01, hint: '270° is three quarters of the way round the circle: the lowest point. A height below the line is negative.', explain: 'B is at the bottom of its dip.' },
+      { text: 'Add the two heights:', answer: c[2], tol: 0.01, hint: 'A’s height plus B’s height. A dip counts as negative.', explain: 'A crest on an equal dip: at this moment the sum is on the middle line. A moment later it is not, because B moves three times as fast.' }] },
+    { kind: 'independent', title: 'B twice as fast as A, at t = 0.125 laps', intro: 'All three moves are yours. A calculator is fine (in degrees).', steps: [
+      { text: 'A has turned 360° × 0.125 = 45°. Its height:', answer: o[0], tol: 0.01, hint: 'The height is sin(45°), about 0.71.', explain: 'A is on its way up to the crest.' },
+      { text: 'B’s height at the same moment:', answer: o[1], tol: 0.01, hint: 'B goes twice as fast, so it has turned 2 × 45° = 90°.', explain: 'B has turned 90°: it is at its crest already.' },
+      { text: 'The height of the sum:', answer: o[2], tol: 0.01, hint: 'Add the two heights.', explain: 'Both are above the line here, so the sum is taller than either wave ever gets alone.' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): everything here is in the controls
 share();

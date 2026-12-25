@@ -3,6 +3,8 @@
 // setup, switch on a twin a millionth off; the step-by-step figures are made from the same setup.
 import init, { System, preset, pulls, run, run_fixed, kepler, kepler_paths } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, lowStakesCheck, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -493,6 +495,51 @@ for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('cli
 load('eight');
 requestAnimationFrame(frame);
 window.__threebody = { get sys() { return sys; }, get data() { return data; }, load, get setup() { return setup; } };
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'The figure eight, with a twin that starts a millionth away. For a long time the twin will…', options: [
+    { label: 'stay on top of the original', right: true, why: 'This orbit is stable: small errors grow only slowly.' },
+    { label: 'drift off within a lap or two', why: 'That happens in a chaotic setup. The figure eight is one of the rare stable ones.' },
+    { label: 'trace the figure eight the other way round', why: 'The twin starts almost exactly as the original does, so it moves the same way.' }] },
+  { prompt: 'Masses 3, 4 and 5 let go at rest on a triangle, with the twin on. How will it end?', options: [
+    { label: 'One body is thrown out for good', right: true, why: 'They tangle in close passes, and at one of them a body gets enough speed to leave. The twin parts from the original at a close pass too.' },
+    { label: 'They settle into a dance that repeats', why: 'Repeating dances need very special starts. This one tangles and then breaks up.' },
+    { label: 'All three fall together and stay in one clump', why: 'They do fall towards each other at first, but they swing past in close passes. Nothing makes them stick.' }] },
+  { prompt: 'Three equal suns on a turning triangle, perfectly balanced. Wait long enough and the triangle will…', options: [
+    { label: 'break apart', right: true, why: 'The balance is on a knife edge: the computer’s rounding errors, a millionth of a millionth, grow until it tips.' },
+    { label: 'keep turning for ever', why: 'Only if the balance were exact. The tiniest error grows here, and a computer always has one.' },
+    { label: 'slowly shrink to a point', why: 'Nothing drains the energy, so the suns cannot spiral in together.' }] },
+  { prompt: 'Sun, planet and a tiny moon. Raise the moon’s mass towards the planet’s. The planet and moon will…', options: [
+    { label: 'start pushing each other off course', right: true, why: 'With a tiny moon it is nearly two separate two-body problems. A heavy moon pulls hard on the planet too.' },
+    { label: 'keep to the same two ellipses', why: 'That holds only while the moon is too light to pull the planet about.' },
+    { label: 'settle into neater, rounder paths', why: 'A heavier moon adds a stronger third pull. Nothing here rounds a path off.' }] },
+  { prompt: 'Give one sun of the figure eight a small push. The dance will…', options: [
+    { label: 'still loop, roughly', right: true, why: 'The figure eight is stable, so a small push keeps it close. A bigger push breaks it.' },
+    { label: 'fall apart at once', why: 'That takes a bigger push. A small one leaves it near the figure eight.' },
+    { label: 'be exactly the same figure eight', why: 'The start has changed, so the path changes a little too. It stays close, not identical.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Your turn: the idea used on cases the page has not shown
+lowStakesCheck($('check1'), { prompt: 'A comet is passing a star that has one big planet. Astronomers want to know where the comet will be in fifty years. What do they do?', options: [
+  { label: 'Work it out step by step on a computer', right: true, why: 'Star, planet and comet are three bodies: no general formula, so small steps in time, with the pulls measured again at each one.' },
+  { label: 'Put the start into the formula for an ellipse', why: 'That formula is for two bodies alone. The planet’s pull keeps bending the comet’s path off any one ellipse.' },
+  { label: 'Nothing: it cannot be known', why: 'No formula does not mean no answer. Step by step works for as long as the errors stay small.' }] });
+lowStakesCheck($('check2'), { prompt: 'Three stars circle each other in a chaotic tangle. Astronomers measure where they are today, with a small error, and compute ahead. Their prediction will be…', options: [
+  { label: 'good for a while, then worthless', right: true, why: 'At first the error is too small to matter. Then it has grown as large as the system itself.' },
+  { label: 'good for ever, if the computer is exact', why: 'The trouble is the measured start, not the arithmetic. An exact computer follows the slightly different start exactly.' },
+  { label: 'worthless from the first day', why: 'A small error stays small for a while. The prediction breaks down later, not at once.' }],
+  justify: { prompt: 'And why?', options: [
+    { label: 'The small error multiplies again and again, most of all at close passes', right: true, why: 'Two starts a hair apart end up with nothing to do with each other (step 5).' },
+    { label: 'Gravity has some randomness in it', why: 'Nothing here is random. The same start always gives the same future.' },
+    { label: 'The law of gravity changes over time', why: 'The law stays the same. What grows is the difference between the measured start and the real one.' }] } });
+lowStakesCheck($('check3'), { prompt: 'In someone’s computed run, two bodies swing very close, and at that moment the line for the total energy jumps upwards. What does that tell you?', options: [
+  { label: 'The time steps were too big at the close pass', right: true, why: 'The true total never changes. A jump in it is the computation’s own error, made where the pull changes fastest.' },
+  { label: 'The bodies gained energy from the close pass', why: 'Their movement energy rises there, but by exactly what the gravity energy drops. The total stays the same.' },
+  { label: 'Energy is not kept with three bodies', why: 'It is kept, however wild the dance. That is why the total is a good check on a computation.' }] });
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the starting setup, and where the bodies are and how they move now
 share(() => ({ s: setup, start: [...start.m, ...start.p, ...start.v], now: [...mass(), ...pos(), ...vel()], t: sys.time() }), st => {

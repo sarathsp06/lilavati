@@ -2,6 +2,8 @@
 // that redraw the shape, and the equations with copy buttons. No framework; Pico CSS for the look.
 import init, { Fourier } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, lowStakesCheck, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
@@ -330,6 +332,47 @@ const TRY = {
   square: () => { stroke = PRESETS.square(400); $('hint').classList.add('hidden'); fit(); setTerms(1); let n = 1; const id = setInterval(() => { n = Math.min(100, n + 3); setTerms(n); if (n >= 100) clearInterval(id); }, 120); },
 };
 for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', () => { TRY[b.dataset.try]?.(); document.getElementById('play').scrollIntoView({ behavior: 'smooth' }); });
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'With 1 term, a single circle has to draw the whole shape. Whatever you drew, it will come out as…', options: [
+    { label: 'an ellipse', right: true, why: 'One cosine and one sine for x, and the same for y, can only trace an ellipse.' },
+    { label: 'a small copy of the shape', why: 'One term keeps only the slowest wave. All the detail of the shape is in the faster ones.' },
+    { label: 'a straight line', why: 'Only if the ellipse happens to be squashed flat. In general one term gives an ellipse.' }] },
+  { prompt: 'The star and the heart, each with 10 terms. Which one will look closer to its original?', options: [
+    { label: 'The heart', right: true, why: 'Its long smooth curves need only a few waves. The star’s sharp points need many fast ones.' },
+    { label: 'The star', why: 'Straight edges look simple, but the sharp points between them need many fast waves.' },
+    { label: 'Both the same', why: 'The same number of terms goes much further on smooth curves than on corners.' }] },
+  { prompt: 'A circle drawn by hand. How much of it will be in the first term, k = 1?', options: [
+    { label: 'Nearly all of it', right: true, why: 'A circle is exactly one spinning circle. The later terms only carry the wobble of your hand.' },
+    { label: 'About half', why: 'A perfect circle is the k = 1 term and nothing else. Only the wobble of your hand is left for the rest.' },
+    { label: 'It is spread evenly over all the terms', why: 'Smooth, round shapes sit in the slow waves. A circle sits in the slowest one alone.' }] },
+  { prompt: 'The square, with the terms sliding from 1 up to 100. The fit error will…', options: [
+    { label: 'drop fast at first, then slowly', right: true, why: 'The big slow waves carry most of the shape. The corners need many small fast ones.' },
+    { label: 'drop by the same amount with each term', why: 'Each new wave is smaller than the ones before it, so it removes less of the error.' },
+    { label: 'reach exactly zero part of the way', why: 'Smooth waves can only approximate a corner. The error keeps shrinking but is still there at 100.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Your turn: the idea used on cases the page has not shown
+lowStakesCheck($('check1'), { prompt: 'A tuning fork gives a pure tone: its curve is one plain sine wave. In its Fourier recipe, how many of the amounts are not zero?', options: [
+  { label: 'One', right: true, why: 'The curve already is one of the ingredients, so the recipe is that wave and nothing else.' },
+  { label: 'All of them, getting smaller', why: 'That is what a curve with corners needs. A plain sine wave has no corners to build.' },
+  { label: 'None', why: 'Then the sum would be a flat line. The recipe needs the one wave the fork makes.' }] });
+lowStakesCheck($('check2'), { prompt: 'A curve is exactly 3·sin(5·t). You hold the test wave sin(2·t) against it, multiply, and average over one lap. What do you get?', options: [
+  { label: '0', right: true, why: 'The test wave finds nothing of itself in this curve.' },
+  { label: '3', why: 'That is the amount of sin(5·t) in the curve. The test wave here is sin(2·t), a different wave.' },
+  { label: '1.5', why: 'That is what the test wave sin(5·t) would give. This test wave repeats 2 times per lap, not 5.' }],
+  justify: { prompt: 'And why?', options: [
+    { label: 'The two waves agree exactly as often as they disagree, so the green and the red cancel', right: true, why: 'Two different waves that each repeat a whole number of times per lap always cancel when multiplied (step 4).' },
+    { label: 'The test wave is too slow to reach the curve', why: 'Speed is not the point: any two different whole-number waves cancel, faster or slower.' },
+    { label: 'The curve is too small to measure', why: 'Its size is 3. A test with sin(5·t) would find it at once.' }] } });
+lowStakesCheck($('check3'), { prompt: 'Same curve, 3·sin(5·t). Now the test wave is sin(5·t). What is the average of the product over one lap?', options: [
+  { label: '1.5', right: true, why: 'A wave times itself averages ½, so the product averages 3 × ½. Twice that, 3, is the amount in the recipe.' },
+  { label: '3', why: 'That is the amount itself, which is twice the average. The average is half of it.' },
+  { label: '0', why: 'Only different waves cancel. A wave times itself is never below zero.' }] });
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the drawing is shared; it is fitted again only when it changed
 const same = (p, q) => p.length === q.length && p.every((v, i) => Math.abs(v - q[i]) < 1e-3);

@@ -32,6 +32,7 @@
   <!-- /share -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../learn/learn.css">
   <style>
     #space { background: radial-gradient(circle at 50% 45%, #13203f, #060a17 70%); width: min(100%, 76vh); margin: 0 auto; }
     .orbit-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 1.3fr); grid-template-areas: "view ctl" "read ctl"; gap: 1rem 1.5rem; align-items: start; }
@@ -194,6 +195,13 @@
       </div>
     </section>
 
+    <section id="practice" data-label="Your turn" class="block">
+      <h2>Your turn</h2>
+      <p class="lead">Circle speed and escape speed at a height take four moves. Here they are three times: done for you, half done, then yours. Nothing is scored.</p>
+      <div id="mode"></div>
+      <div id="faded"></div>
+    </section>
+
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
       <p class="lead">Reading the symbols: <strong>r</strong> is the satellite's distance from the Earth's <em>centre</em> (the Earth's radius, about 6,371 km, plus the height), <strong>v</strong> its speed, <strong>M</strong> the Earth's mass and <strong>G</strong> the gravitational constant, the fixed number that sets how strong gravity is. For the Earth, G · M is about 398,600 km³/s². A dot · means "times" and √ means "square root".</p>
@@ -234,6 +242,12 @@
         <li><strong>Not:</strong> "Escape velocity means going straight up." <strong>But:</strong> it's about energy, not direction. Any direction works, as long as the path doesn't hit the Earth first.</li>
         <li><strong>Not:</strong> "Heavier satellites have to go faster." <strong>But:</strong> the mass cancels out. A feather and a space station at the same height orbit at the same speed.</li>
       </ul>
+    </section>
+
+    <section id="exit" data-label="Before you go" class="block">
+      <h2>Before you go</h2>
+      <p class="lead">Two questions about you, not about the maths. Your answers stay in this browser.</p>
+      <div id="ticket"></div>
     </section>
 
     <section id="next" data-label="Next" class="block"></section>

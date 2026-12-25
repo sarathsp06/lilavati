@@ -2,6 +2,8 @@
 // the gap between them on a log chart, a "weather forecast" of twenty runs, and the step-by-step figures below.
 import init, { Flock, settled_start, skeleton, lorenz_rates, rk4_stages, separation, growth_rate, trajectory, logistic_iterate, logistic_bifurcation } from '../pkg/lilavati.js';
 import { share } from '../together/share.js';
+import { predictGate, lowStakesCheck, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -478,6 +480,51 @@ $('rrVal').textContent = (+$('rr').value).toFixed(2);
 restart(); labels();
 requestAnimationFrame(frame);
 window.__chaos = { get flock() { return flock; }, get forecast() { return forecast; }, get view() { return view; }, figs };
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Two starts a millionth apart, following the same rules. The two dots will…', options: [
+    { label: 'stay together for a while, then split for good', right: true, why: 'The gap keeps doubling, but a millionth has to double many times before you can see it.' },
+    { label: 'stay together for ever', why: 'The gap doubles about every 0.8 time units. However small it starts, it gets there.' },
+    { label: 'split at once', why: 'A millionth is far too small to see. It has to double many times first.' }] },
+  { prompt: 'Now the starting gap is 1 instead of a millionth. How much sooner will the gap reach the size of the butterfly?', options: [
+    { label: 'Only a little sooner: about 15 time units', right: true, why: 'The gap grows by doubling, so each 10 times bigger start saves only about 2½ time units.' },
+    { label: 'About a million times sooner', why: 'That would be true if the gap grew by adding. It doubles, so a huge head start is worth only about 20 doublings.' },
+    { label: 'No sooner at all', why: 'A bigger gap has fewer doublings left to go, so it does arrive sooner. Just not by much.' }] },
+  { prompt: 'Twenty starts inside a ball a thousandth across. After a while the twenty will be…', options: [
+    { label: 'spread all over the butterfly', right: true, why: 'The ball stretches into a thread, the thread folds, and soon the twenty are everywhere on the shape.' },
+    { label: 'still in one tight ball', why: 'Every small gap between them keeps doubling, so the ball cannot stay small.' },
+    { label: 'anywhere at all in the box', why: 'They spread, but only over the butterfly. No path leaves that shape.' }] },
+  { prompt: 'Run it, reset, and run it again from the same start. The two runs will be…', options: [
+    { label: 'exactly the same path', right: true, why: 'Nothing here is random: the same start always gives the same future.' },
+    { label: 'slightly different', why: 'There are no dice in the rules. The same start gives the same path, to the last digit.' },
+    { label: 'completely different', why: 'That takes a different start, even a tiny bit different. The same start repeats exactly.' }] },
+  { prompt: 'Turn the picture round. The two paths, by now far apart, lie…', options: [
+    { label: 'on the same thin, folded surface', right: true, why: 'That shape is the attractor. It is the same for every start, and no path leaves it.' },
+    { label: 'on two separate shapes, one each', why: 'Both follow the same rules, and the rules pull every start onto one shape.' },
+    { label: 'all through the box, with no shape', why: 'Unpredictable is not the same as anything goes: the paths keep to one thin surface.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Your turn: the idea used on cases the page has not shown
+lowStakesCheck($('check1'), { prompt: 'On a pinball table, the difference between two shots doubles at every bumper the ball hits. Two shots start 1 mm apart, and the table is about 1 m (1,000 mm) wide. After about how many bumpers do the two balls have nothing to do with each other?', options: [
+  { label: 'About 10', right: true, why: 'Ten doublings multiply by 2¹⁰ = 1,024, which takes 1 mm to the width of the table.' },
+  { label: 'About 1,000', why: 'That would be adding 1 mm at each bumper. Doubling gets there far sooner.' },
+  { label: 'About 3', why: 'Three doublings only make 8 mm. The gap has to reach about 1,000 mm.' }] });
+lowStakesCheck($('check2'), { prompt: 'Now you aim 1,000 times more exactly: the two shots start 0.001 mm apart. About how many bumpers before they have nothing to do with each other?', options: [
+  { label: 'About 20', right: true, why: 'Ten more doublings to get from 0.001 mm up to 1 mm, then the same ten as before.' },
+  { label: 'About 10,000', why: 'A start 1,000 times better does not last 1,000 times longer. The gap doubles, it does not add.' },
+  { label: 'Still about 10', why: 'A smaller gap does last longer: it needs ten more doublings to get back to 1 mm.' }],
+  justify: { prompt: 'And why does 1,000 times more care buy so little?', options: [
+    { label: 'Every bumper eats a factor of 2, and ten of them eat a factor of about 1,000', right: true, why: 'The number of doublings is what counts, and 1,000 is only about ten doublings.' },
+    { label: 'Aiming better makes the table more chaotic', why: 'The table’s rules do not change. Only the starting gap does.' },
+    { label: 'The ball’s path is partly random', why: 'Nothing is random here: the same shot always gives the same path.' }] } });
+lowStakesCheck($('check3'), { prompt: 'A dripping tap can drip in a pattern that never repeats, with nothing random acting on it. Suppose you could start it twice in exactly the same state. The two drip patterns would be…', options: [
+  { label: 'identical, drip for drip', right: true, why: 'Chaos follows fixed rules: the same start always gives exactly the same future.' },
+  { label: 'alike at first, then different', why: 'That is what almost the same start gives. Exactly the same start never parts.' },
+  { label: 'different from the first drip', why: 'Only chance could do that, and there is none in the rules.' }] });
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the run is fixed by its start, the starting gap (a slider) and the time, so only the
 // time, the mode, play/pause and the view travel; the other side re-runs the same rules to the same moment.
