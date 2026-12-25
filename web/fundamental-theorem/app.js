@@ -273,7 +273,10 @@ function drawSliver(g, f, z, hh, lo, hi, names) {
   }
   // the step h, marked under the picture
   const y = f.B + 9 * z;
-  line(g, f.X(x), y, f.X(x + hh), y, INK, 2); line(g, f.X(x), y - 4 * z, f.X(x), y + 4 * z, INK, 2); line(g, f.X(x + hh), y - 4 * z, f.X(x + hh), y + 4 * z, INK, 2);
+  // a bracket while it is wide enough to read; once the step is thinner than that, one tick (two ticks that close look like a letter H)
+  const xa = f.X(x), xb = f.X(x + hh);
+  if (xb - xa < 9 * z) line(g, (xa + xb) / 2, y - 4 * z, (xa + xb) / 2, y + 4 * z, INK, 2);
+  else { line(g, xa, y, xb, y, INK, 2); line(g, xa, y - 4 * z, xa, y + 4 * z, INK, 2); line(g, xb, y - 4 * z, xb, y + 4 * z, INK, 2); }
 }
 function sliverFrame(L, R, T, B) {
   const [w0, w1] = sliverWindow();
