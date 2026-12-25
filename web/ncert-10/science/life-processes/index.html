@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What your body is doing right now to keep you alive · Life Processes · Lilavati</title>
+  <meta name="description" content="Life Processes from the NCERT Class 10 Science book as one loop: fuel in, carried round, burnt for energy, waste out. Feed a leaf light and air, walk a bite of food down the gut, send glucose down three paths, steer a red blood cell through the heart and run a nephron by hand.">
+  <!-- share -->
+  <!-- /share -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="../../../style.css">
+  <link rel="stylesheet" href="../../kit.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-concept="ncert-10/science/life-processes">
+  <main class="container">
+    <header id="hero" class="hero">
+      <h1>What your body is doing right now to keep you alive</h1>
+      <p class="idea">Get fuel in, carry it round, burn it for energy, throw the waste out. Four jobs, one loop, in you and in a leaf.</p>
+      <p>You are sitting still, and yet your gut, your heart, your lungs and your kidneys are all at work. Here you can switch a leaf on, walk a bite of food down the gut, send glucose down three different paths, steer one red blood cell round the heart, and run a kidney filter by hand. At the end you rebuild the whole journey from memory.</p>
+    </header>
+
+    <section id="what" data-label="What it is" class="block what">
+      <h2>What life processes are</h2>
+      <p><strong>Life processes</strong> are the jobs a living thing must keep doing all the time, even asleep, to maintain and repair its own body.</p>
+      <ul>
+        <li><strong>Nutrition:</strong> taking in food, the source of energy and of building material, and breaking it down.</li>
+        <li><strong>Transportation:</strong> carrying food, oxygen and wastes between the parts of the body.</li>
+        <li><strong>Respiration:</strong> breaking food down inside cells to release its energy.</li>
+        <li><strong>Excretion:</strong> removing the harmful wastes that all this work leaves behind.</li>
+      </ul>
+      <p>This chapter of the Class 10 Science book follows these four in humans and in plants. Start with the picture of the whole loop; each later part opens one piece of it.</p>
+      <div id="mode0"></div>
+    </section>
+
+    <section id="seg1" data-label="1 The loop" class="block">
+      <h2>1. Four jobs, one loop</h2>
+      <div class="seg-grid">
+        <div class="seg-text">
+          <div class="beat">
+            <h3>Tap round the loop</h3>
+            <p>Pick a job on the picture. It tells you what that job does and what it hands to the next one. Go all the way round, then switch from you to a leaf.</p>
+            <p class="hint">Try this order first: Nutrition, Transportation, Respiration, Excretion. Notice that each one's output is the next one's input.</p>
+          </div>
+          <div class="beat">
+            <h3>How can you tell something is alive?</h3>
+            <p>A sleeping dog is not running. A tree never runs. Movement you can see is not a safe test. But inside both, molecules are being moved, built and repaired every second. Stop that upkeep and the body's order breaks down.</p>
+            <div id="chk-alive"></div>
+          </div>
+          <div class="beat">
+            <h3>Why a big body needs all four</h3>
+            <p>An Amoeba is one cell, with its whole surface touching the water. Food and oxygen simply diffuse in. Most of your cells are buried deep inside you, far from air and food. Diffusion is far too slow for them, so you have special organs for each job and a transport system to join them.</p>
+          </div>
+        </div>
+        <div class="seg-pic">
+          <div class="pic-ctl">
+            <fieldset class="pick" id="who"><legend>Whose loop?</legend>
+              <label><input type="radio" name="who" value="you" checked> In you</label>
+              <label><input type="radio" name="who" value="leaf"> In a leaf</label>
+            </fieldset>
+          </div>
+          <div class="loop" id="loop"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="seg2" data-label="2 Fuel" class="block">
+      <h2>2. Fuel: a leaf makes it, you eat it</h2>
+      <p class="here" data-here="0"></p>
+      <div id="mode2"></div>
+      <div class="seg-grid">
+        <div class="seg-text">
+          <div class="beat">
+            <h3>A leaf makes its own food</h3>
+            <p>Green plants are <strong>autotrophs</strong>: they build carbohydrate from carbon dioxide and water, using sunlight and the green pigment <strong>chlorophyll</strong>. This is photosynthesis. What the plant does not use at once it stores as starch.</p>
+            <p class="hint">Switch things on and off on the picture and watch which of the three events light up.</p>
+          </div>
+          <div class="beat">
+            <h3>Three events</h3>
+            <p>One: chlorophyll absorbs light energy. Two: that energy is turned into chemical energy, and water is split into hydrogen and oxygen. Three: carbon dioxide is reduced to carbohydrate. They need not follow each other at once: desert plants take in carbon dioxide at night and use it by day.</p>
+          </div>
+          <div class="beat">
+            <h3>The gate: guard cells</h3>
+            <p>Carbon dioxide enters through tiny pores called <strong>stomata</strong>. Each pore sits between two <strong>guard cells</strong>. Water flows into them, they swell, the pore opens. They lose water, they shrink, it shuts. Open pores also lose a lot of water, so the plant shuts them when it needs no carbon dioxide.</p>
+            <div id="chk-leaf"></div>
+          </div>
+        </div>
+        <div class="seg-pic">
+          <div id="leaf" class="fig"></div>
+          <div class="pic-ctl">
+            <label><input type="checkbox" id="sun" checked> Sunlight</label>
+            <label><input type="checkbox" id="co2" checked> Carbon dioxide in the air</label>
+            <label><input type="checkbox" id="guard"> Water in the guard cells</label>
+          </div>
+          <ol class="events" id="events" aria-live="polite"></ol>
+        </div>
+      </div>
+
+      <div class="seg-grid gap">
+        <div class="seg-text">
+          <div class="beat">
+            <h3>Everyone else eats ready-made food</h3>
+            <p>Animals and fungi are <strong>heterotrophs</strong>: they depend, directly or not, on what autotrophs made. They get at it in three ways. Pick each one on the picture.</p>
+            <p class="hint">Your own way is the third: take the food in whole and break it down inside.</p>
+          </div>
+        </div>
+        <div class="seg-pic">
+          <div class="pic-ctl">
+            <fieldset class="pick" id="eat"><legend>How it feeds</legend>
+              <label><input type="radio" name="eat" value="out" checked> Digest outside</label>
+              <label><input type="radio" name="eat" value="host"> Live off a host</label>
+              <label><input type="radio" name="eat" value="in"> Take it in whole</label>
+            </fieldset>
+            <label class="sl" id="amoebaCtl" hidden><span>Amoeba, step <b id="amoebaVal">1</b> of 4</span><input type="range" id="amoeba" min="0" max="3" step="1" value="0"></label>
+          </div>
+          <div id="eatfig" class="fig"></div>
+          <p class="cap" id="eatcap" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="seg-grid gap">
+        <div class="seg-text">
+          <div class="beat">
+            <h3>One long tube</h3>
+            <p>Your gut is the <strong>alimentary canal</strong>: one tube from mouth to anus. Muscles in its wall squeeze in a rhythm that pushes food forward. That squeezing is <strong>peristalsis</strong>, and it happens all along the tube. Push the bite on with the button and stop at each station.</p>
+          </div>
+          <div class="beat">
+            <h3>Station: mouth</h3>
+            <p>Teeth crush the food. Salivary glands wet it with saliva, and saliva carries an enzyme called <strong>salivary amylase</strong>. The tongue mixes it all.</p>
+            <div id="chk-mouth"></div>
+          </div>
+          <div class="beat">
+            <h3>Station: stomach</h3>
+            <p>Gastric glands in the stomach wall release three things: <strong>hydrochloric acid</strong>, an enzyme called <strong>pepsin</strong>, and <strong>mucus</strong>.</p>
+            <p class="hint">Each of the three has one job here. The questions sort them out.</p>
+            <div id="chk-stomach"></div>
+          </div>
+          <div class="beat">
+            <h3>Station: small intestine</h3>
+            <p>The longest part of the canal. Two helpers pour in: <strong>bile</strong> from the liver, and pancreatic juice, which carries the enzymes <strong>trypsin</strong> and <strong>lipase</strong>. The food arrives acidic, and these enzymes need it alkaline. Bile does that.</p>
+            <div id="chk-si"></div>
+          </div>
+          <div class="beat">
+            <h3>Finish, absorb, dry out</h3>
+            <p>Juice from the intestine wall finishes the job: proteins to amino acids, carbohydrates to glucose, fats to fatty acids and glycerol. Finger-like <strong>villi</strong> give the wall a huge surface, full of blood vessels, to absorb it all. The large intestine takes back more water. The rest leaves through the anus.</p>
+          </div>
+        </div>
+        <div class="seg-pic">
+          <div id="gut" class="fig"></div>
+          <div class="pic-ctl">
+            <label class="sl"><span>The bite is at: <b id="gutVal">mouth</b></span><input type="range" id="gutpos" min="0" max="5" step="1" value="0"></label>
+            <button type="button" id="gutgo" class="ctl">Push it on →</button>
+          </div>
+          <p class="cap" id="gutcap" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <div id="pause1"></div>
+
+    <section id="seg3" data-label="3 Energy" class="block">
+      <h2>3. Energy: what a cell does with glucose</h2>
+      <p class="here" data-here="2"></p>
+      <div class="seg-grid">
+        <div class="seg-text">
+          <div class="beat">
+            <h3>The first cut is always the same</h3>
+            <p>In every living cell, respiration starts the same way. <strong>Glucose</strong>, a molecule with six carbon atoms, is broken into <strong>pyruvate</strong>, with three. This happens in the cytoplasm, the fluid part of the cell.</p>
+          </div>
+          <div class="beat">
+            <h3>Then the road forks on oxygen</h3>
+            <p>Set the oxygen on the picture. With oxygen, pyruvate goes into the <strong>mitochondria</strong> and is broken right down to carbon dioxide and water: <strong>aerobic</strong> respiration, with far more energy. Without it (<strong>anaerobic</strong>), yeast makes ethanol and carbon dioxide. A muscle short of oxygen makes lactic acid, and that build-up is a cramp.</p>
+          </div>
+          <div class="beat">
+            <h3>Where the energy goes: ATP</h3>
+            <p>The energy released is used at once to build <strong>ATP</strong> from ADP and a phosphate. ATP is the cell's energy currency: break off its end phosphate and the energy is yours to spend. Try it.</p>
+            <div class="atp-row">
+              <div id="atp" class="fig small"></div>
+              <button type="button" id="atpgo" class="ctl">Spend it</button>
+            </div>
+            <p class="hint">The NCERT book gives one number here: 30.5 kJ per mole of ATP broken. It gives no count of ATP per glucose.</p>
+          </div>
+        </div>
+        <div class="seg-pic">
+          <div class="pic-ctl">
+            <fieldset class="pick" id="oxy"><legend>Oxygen</legend>
+              <label><input type="radio" name="oxy" value="plenty" checked> Plenty</label>
+              <label><input type="radio" name="oxy" value="short"> Short (sprinting muscle)</label>
+              <label><input type="radio" name="oxy" value="none"> None (yeast)</label>
+            </fieldset>
+          </div>
+          <div id="fork" class="fig"></div>
+          <p class="cap" id="forkcap" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="seg-grid gap">
+        <div class="seg-text">
+          <div class="beat">
+            <h3>Getting the oxygen in</h3>
+            <p>Air goes in at the nostrils and down the windpipe, which rings of cartilage hold open. The tubes branch smaller and smaller and end in tiny balloons, the <strong>alveoli</strong>. Their thin walls are wrapped in blood vessels. Slide a red blood cell past one.</p>
+          </div>
+          <div class="beat">
+            <h3>Who carries what</h3>
+            <p>Oxygen is picked up by <strong>haemoglobin</strong>, the red pigment inside red blood cells. Carbon dioxide dissolves in water more easily, so most of it travels dissolved in the blood. Spread out flat, your alveoli would cover about 80 square metres: a lot of wall for the exchange.</p>
+            <div id="chk-alv"></div>
+          </div>
+        </div>
+        <div class="seg-pic">
+          <div id="alv" class="fig"></div>
+          <div class="pic-ctl">
+            <label class="sl"><span>Move the red blood cell past the alveolus</span><input type="range" id="alvpos" min="0" max="100" step="1" value="20"></label>
+          </div>
+          <p class="cap" id="alvcap" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="seg4" data-label="4 Transport" class="block">
+      <h2>4. Transport: the delivery network</h2>
+      <p class="here" data-here="1"></p>
+      <div id="mode4"></div>
+      <div class="seg-grid">
+        <div class="seg-text">
+          <div class="beat">
+            <h3>What is being carried</h3>
+            <p>Blood is a fluid, <strong>plasma</strong>, with cells floating in it. Plasma carries food, carbon dioxide and nitrogen wastes, all dissolved. Red blood cells carry the oxygen.</p>
+          </div>
+          <div class="beat">
+            <h3>Two pumps in one</h3>
+            <p>Your heart is about the size of your fist and has four chambers. The right side handles oxygen-poor blood, the left side oxygen-rich, and they never mix. Each keeps one colour all lesson.</p>
+            <p class="hint">Blue is only a map colour: oxygen-poor blood is dark red, never blue. "Right" is the person's right, so it is on the left here.</p>
+          </div>
+          <div class="beat">
+            <h3>Collect above, pump below</h3>
+            <p>Each side has an upper <strong>atrium</strong> that collects blood and a lower <strong>ventricle</strong> that pumps it out. Ventricles have thicker muscle, because they push blood out to the organs. <strong>Valves</strong> make sure it never flows backwards when a chamber squeezes.</p>
+          </div>
+          <div class="beat">
+            <h3>Twice through the heart</h3>
+            <p>Move the cell one stop at a time. In one full lap it passes through the heart twice: once on the way to the lungs, once on the way to the body. That is <strong>double circulation</strong>. Animals that keep a steady body temperature, like you and birds, need this efficient oxygen supply.</p>
+            <div id="chk-heart"></div>
+          </div>
+        </div>
+        <div class="seg-pic">
+          <div id="heart" class="fig"></div>
+          <div class="pic-ctl">
+            <label class="sl"><span>Stop <b id="heartVal">1</b> of 11</span><input type="range" id="heartpos" min="0" max="10" step="1" value="0"></label>
+            <button type="button" id="heartgo" class="ctl">Next stop →</button>
+          </div>
+          <p class="cap" id="heartcap" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="seg-grid gap">
+        <div class="seg-text">
+          <div class="beat">
+            <h3>Three kinds of tube</h3>
+            <p><strong>Arteries</strong> carry blood away from the heart. It leaves under high pressure, so their walls are thick and elastic. <strong>Veins</strong> bring it back. The pressure is gone, so the walls are thin, and valves keep the flow one-way. Between them, <strong>capillaries</strong> have walls one cell thick, and that is where the exchange happens.</p>
+          </div>
+          <div class="beat">
+            <h3>Leaks and leftovers</h3>
+            <p>A leak would lose blood and pressure. <strong>Platelets</strong> travel round in the blood and plug a leak by helping it clot. And some plasma always seeps out through capillary walls into the spaces between cells. This colourless fluid is <strong>lymph</strong>. It drains back into the veins, and it carries absorbed fat from the intestine.</p>
+          </div>
+        </div>
+        <div class="seg-pic">
+          <div class="pic-ctl">
+            <fieldset class="pick" id="vessel"><legend>Cut one open</legend>
+              <label><input type="radio" name="vessel" value="artery" checked> Artery</label>
+              <label><input type="radio" name="vessel" value="vein"> Vein</label>
+              <label><input type="radio" name="vessel" value="cap"> Capillary</label>
+            </fieldset>
+          </div>
+          <div id="vesselfig" class="fig"></div>
+          <p class="cap" id="vesselcap" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="seg-grid gap">
+        <div class="seg-text">
+          <div class="beat">
+            <h3>A plant has two sets of pipes</h3>
+            <p>No heart, no blood, but the same problem: roots are far from leaves. <strong>Xylem</strong> moves water and minerals up from the soil. <strong>Phloem</strong> moves the products of photosynthesis out from the leaves. Switch between them.</p>
+          </div>
+          <div class="beat">
+            <h3>Xylem: pulled from the top</h3>
+            <p>Water evaporates from the cells of a leaf and leaves through the stomata. This loss is <strong>transpiration</strong>. It creates a suction that pulls the water column up through the xylem, all the way from the roots. By day this pull does most of the lifting; at night, pressure from the roots matters more.</p>
+          </div>
+          <div class="beat">
+            <h3>Phloem: pushed, and it costs energy</h3>
+            <p>Moving food through phloem is <strong>translocation</strong>. Sugar is loaded into the phloem using energy from ATP. Water follows it in, and the pressure pushes the sap to wherever pressure is lower: down to roots, or up to buds and fruits. Both directions, unlike xylem.</p>
+            <div id="chk-plant"></div>
+          </div>
+        </div>
+        <div class="seg-pic">
+          <div class="pic-ctl">
+            <fieldset class="pick" id="pipe"><legend>Which pipe?</legend>
+              <label><input type="radio" name="pipe" value="xylem" checked> Xylem</label>
+              <label><input type="radio" name="pipe" value="phloem"> Phloem</label>
+            </fieldset>
+          </div>
+          <div id="plant" class="fig"></div>
+          <p class="cap" id="plantcap" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <div id="pause2"></div>
+
+    <section id="seg5" data-label="5 The filter" class="block">
+      <h2>5. Waste: one nephron, by hand</h2>
+      <p class="here" data-here="3"></p>
+      <div id="mode5"></div>
+      <div class="seg-grid">
+        <div class="seg-text">
+          <div class="beat">
+            <h3>What has to go</h3>
+            <p>Cell work leaves nitrogen wastes such as <strong>urea</strong>, and blood carries them to the two kidneys, one on each side of the backbone. Urine made there runs down the ureters, waits in the bladder and leaves through the urethra.</p>
+          </div>
+          <div class="beat">
+            <h3>Step one: filter</h3>
+            <p>Each kidney is packed with filtering units called <strong>nephrons</strong>. A nephron starts with a knot of very thin-walled capillaries, the <strong>glomerulus</strong>, sitting in a cup, <strong>Bowman's capsule</strong>. The cup collects whatever is filtered out of the blood. Slide the droplet from the knot into the cup.</p>
+          </div>
+          <div class="beat">
+            <h3>Step two: take back what is useful</h3>
+            <p>The filtrate still holds glucose, amino acids, salts and a great deal of water. Along the tube these are taken back into the blood: <strong>selective reabsorption</strong>. Open the three doors and slide the droplet on. What is left reaches the collecting duct as urine.</p>
+            <p class="hint">What if the glucose door stays shut? Try it.</p>
+          </div>
+          <div class="beat">
+            <h3>How much water comes back?</h3>
+            <p>It varies. It depends on how much spare water the body has, and on how much dissolved waste there is to carry out.</p>
+          </div>
+        </div>
+        <div class="seg-pic">
+          <div id="neph" class="fig"></div>
+          <div class="pic-ctl">
+            <label class="sl"><span>Move the droplet along</span><input type="range" id="nephpos" min="0" max="100" step="1" value="6"></label>
+          </div>
+          <div class="pic-ctl">
+            <span class="ctl-name">Take back:</span>
+            <label><input type="checkbox" id="rg"> Glucose</label>
+            <label><input type="checkbox" id="ra"> Amino acids</label>
+            <label><input type="checkbox" id="rw"> Water</label>
+          </div>
+          <p class="cap" id="nephcap" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <h3 class="sub">How much does the tube take back?</h3>
+      <p class="lead">The chapter gives two numbers for a healthy adult: about 180 litres of first filtrate a day, and only a litre or two of urine. Work out what happens in between.</p>
+      <div id="faded"></div>
+
+      <div class="twocol">
+        <div class="beat">
+          <h3>A machine that does step one</h3>
+          <p>If the kidneys fail, wastes build up in the blood. An artificial kidney removes them by <strong>haemodialysis</strong>. The blood runs through tubes with a semi-permeable lining, hanging in a tank of dialysing fluid. The fluid matches blood but holds no nitrogen wastes, so the wastes diffuse out into it. The cleaned blood goes back in. Unlike a nephron, nothing is reabsorbed.</p>
+        </div>
+        <div class="beat">
+          <h3>And plants?</h3>
+          <p>Plants manage without kidneys. Oxygen, a waste of photosynthesis, and spare water leave through the stomata. Other wastes are stored in cell vacuoles, or in leaves that then fall off, or as resins and gums in old xylem. Some are passed out into the soil.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="recall" data-label="From memory" class="block">
+      <h2>From memory: the clinic and the blank map</h2>
+      <p class="lead">Nothing here is marked. Answer without scrolling back. A miss shows you the reason, and that is how it sticks.</p>
+      <h3 class="sub">The clinic: true or false, and why?</h3>
+      <p>These are textbook puzzles about how the body works, not about any real person's health.</p>
+      <div id="clinic1"></div>
+      <div id="clinic2"></div>
+      <div id="clinic3"></div>
+      <div id="clinic4"></div>
+      <div id="clinic5"></div>
+
+      <h3 class="sub">The blank map: from a bite of roti to ATP, and out</h3>
+      <p>Seven stops, in order. The first three are a bite being digested and absorbed. Then it travels, then its energy is released in two steps, and last a waste from the cell's work leaves the blood. Put each card on its stop.</p>
+      <div id="map"></div>
+      <div class="pic-ctl">
+        <button type="button" id="overlay" class="ctl" data-local>Lay the loop over my map</button>
+        <button type="button" id="mapreset" class="ctl quiet" data-local>Start the map again</button>
+      </div>
+      <p class="cap" id="mapcap" aria-live="polite"></p>
+    </section>
+
+    <section id="exit" data-label="Before you go" class="block">
+      <h2>Before you go</h2>
+      <div id="ticket"></div>
+      <div id="why"></div>
+    </section>
+
+    <section id="next" data-label="Next" class="block"></section>
+  </main>
+  <script type="module" src="../../../fig.js"></script>
+  <script type="module" src="../../../concepts.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

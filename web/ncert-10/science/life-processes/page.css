@@ -1,0 +1,110 @@
+/* Life Processes. One colour, one meaning, for the whole lesson (each is at least 4.5:1 on white):
+     --fuel    food and what it is broken into: starch, protein, fat, glucose, amino acids, pyruvate
+     --rich    oxygen, and blood that is rich in it
+     --poor    blood that is poor in oxygen (a map colour: real blood is never blue; the page says so once)
+     --energy  energy: sunlight, the energy released in respiration, ATP
+     --waste   what has to leave: carbon dioxide, urea, lactic acid, ethanol
+     --water   water
+     --leaf    chlorophyll and the green parts of a plant
+   The canal, the tubule and the plant's stem are drawn in neutral greys and browns, which mean nothing. */
+body { --fuel: #b45309; --rich: #b91c1c; --poor: #1d4ed8; --energy: #7e22ce; --waste: #475569; --water: #0e7490; --leaf: #15803d;
+  --tube: #efe6da; --tube-edge: #8a7a68; }
+.c-fuel { color: var(--fuel); } .c-rich { color: var(--rich); } .c-poor { color: var(--poor); } .c-energy { color: var(--energy); }
+.c-waste { color: var(--waste); } .c-water { color: var(--water); } .c-leaf { color: var(--leaf); }
+
+/* the pictures: inline SVG drawn by app.js */
+.fig { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.fig svg { display: block; width: 100%; height: auto; max-height: 62vh; }
+.fig.small { flex: 1; min-width: 0; }
+.fig text { font: 600 12px var(--pico-font-family, system-ui); fill: var(--ink-1); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.fig text.sm { font-size: 11px; } .fig text.big { font-size: 13.5px; font-weight: 700; } .fig text.in { stroke: none; fill: #fff; font-size: 9px; font-weight: 700; }
+.fig text.plain { stroke: none; }
+.fig .off { opacity: .28; }
+.f-fuel { fill: var(--fuel); } .f-rich { fill: var(--rich); } .f-poor { fill: var(--poor); } .f-energy { fill: var(--energy); }
+.f-waste { fill: var(--waste); } .f-water { fill: var(--water); } .f-leaf { fill: var(--leaf); } .f-ink { fill: var(--ink-1); } .f-none { fill: none; }
+.s-fuel { stroke: var(--fuel); } .s-rich { stroke: var(--rich); } .s-poor { stroke: var(--poor); } .s-energy { stroke: var(--energy); }
+.s-waste { stroke: var(--waste); } .s-water { stroke: var(--water); } .s-leaf { stroke: var(--leaf); } .s-ink { stroke: var(--ink-1); } .s-edge { stroke: var(--tube-edge); } .s-tube { stroke: var(--tube); }
+.fig text.t-fuel { fill: var(--fuel); } .fig text.t-rich { fill: var(--rich); } .fig text.t-poor { fill: var(--poor); } .fig text.t-energy { fill: var(--energy); }
+.fig text.t-waste { fill: var(--waste); } .fig text.t-water { fill: var(--water); } .fig text.t-leaf { fill: var(--leaf); } .fig text.t-soft { fill: var(--ink-2); }
+
+/* controls beside a picture */
+.pic-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: .5rem 0; font-size: .9rem; }
+.pic-ctl > label { margin: 0; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+.pic-ctl > label input[type=checkbox] { margin: 0; flex: none; }
+.pic-ctl .sl { flex: 1 1 11rem; display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+.pic-ctl .sl input { margin: .1rem 0 0; min-height: 30px; }
+.pic-ctl .ctl-name { font-weight: 600; }
+button.ctl { width: auto; margin: 0; padding: .45rem .9rem; min-height: 44px; font-size: .9rem; white-space: nowrap; }
+button.ctl.quiet { background: #fff; color: var(--ink-1); border-color: var(--line); }
+fieldset.pick { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: 0; padding: 0; border: 0; }
+fieldset.pick legend { float: left; margin: 0 .5rem 0 0; padding: 0; font-size: .9rem; font-weight: 600; }
+fieldset.pick label { margin: 0; padding: .3rem .8rem; min-height: 44px; display: inline-flex; align-items: center; border: 1.5px solid var(--line); border-radius: 99px; background: #fff; cursor: pointer; font-size: .88rem; }
+fieldset.pick label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+fieldset.pick label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+fieldset.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.cap { margin: .4rem 0 0; font-size: .9rem; min-height: 2.6em; }
+.seg-grid.gap { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+h3.sub { margin-top: 2.5rem; }
+.twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; margin-top: 1.5rem; }
+.twocol .beat { border-top: 1px solid var(--line); }
+
+/* part 1: the loop. Four real buttons at the corners, arrows between them, the hand-over in the middle */
+.loop { position: relative; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.loop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.loop .arc { stroke: #a8a29e; fill: none; stroke-width: 3; } .loop .head { fill: #a8a29e; }
+.loop .arc.on { stroke: var(--accent); stroke-width: 5; } .loop .head.on { fill: var(--accent); }
+.loop button { position: absolute; width: 40%; min-height: 54px; margin: 0; padding: .25rem .3rem; font-size: .9rem; line-height: 1.15; background: #fff; color: var(--ink-1); border: 2px solid var(--ink-2); border-radius: 12px; }
+.loop button small { display: block; font-size: .74rem; font-weight: 500; color: var(--ink-2); }
+.loop button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.loop button[aria-pressed="true"] small { color: #fff; }
+.loop button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.loop .n0 { left: 3%; top: 4%; } .loop .n1 { right: 3%; top: 4%; } .loop .n2 { right: 3%; bottom: 4%; } .loop .n3 { left: 3%; bottom: 4%; }
+.loop-mid { position: absolute; left: 17%; right: 17%; top: 27%; bottom: 27%; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: .86rem; line-height: 1.3; }
+.loop-mid p { margin: 0 0 .3rem; } .loop-mid .gives { font-weight: 700; color: var(--accent); }
+
+/* the small copy of the loop that opens each later part */
+.here { display: flex; align-items: center; gap: .6rem; font-size: .9rem; color: var(--ink-2); margin: .2rem 0 .6rem; }
+.here svg { width: 58px; height: 44px; flex: none; }
+.here b { color: var(--ink-1); }
+
+/* part 2: the three events under the leaf */
+ol.events { margin: .3rem 0 0; padding-left: 1.3rem; font-size: .88rem; }
+ol.events li { margin: 0 0 .15rem; color: var(--ink-2); }
+ol.events li.on { color: var(--ink-1); font-weight: 600; }
+ol.events li span { font-weight: 500; }
+.atp-row { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; }
+
+/* the blank map with the loop laid over it */
+#map .nk-slot { position: relative; }
+#map.laid .nk-slot::after { content: attr(data-job); display: block; margin-top: auto; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+#map.laid .nk-slot.gap { border-style: dashed; border-color: #d97706; background: #fffbeb; }
+
+@media (max-width: 800px) {
+  .fig svg { max-height: 38vh; }
+  .seg-grid > .seg-pic { padding-bottom: .3rem; border-bottom: 1px solid var(--line); }
+  .pic-ctl { margin: .25rem 0; gap: .15rem .7rem; font-size: .84rem; }
+  .pic-ctl > label { min-height: 44px; }
+  fieldset.pick label { padding: .2rem .6rem; font-size: .82rem; }
+  fieldset.pick legend { font-size: .82rem; }
+  .cap { font-size: .82rem; margin-top: .2rem; min-height: 3.6em; }
+  ol.events { font-size: .8rem; }
+  .loop { aspect-ratio: 5 / 4; max-height: 44vh; width: 100%; }
+  .loop-mid { font-size: .78rem; left: 6%; right: 6%; }
+  .loop button { font-size: .82rem; min-height: 48px; }
+  .twocol { grid-template-columns: 1fr; }
+}
+
+/* The site's style.css has an older .hint (a note centred over a canvas: position absolute). The kit uses the same
+   class for its Novice hints, so on this page a hint is put back into the flow. Confident mode still hides it
+   (kit.css: body[data-mode="confident"] .hint, which is more specific than this rule). */
+main .hint { position: static; inset: auto; display: block; place-items: normal; text-align: left; pointer-events: auto; color: var(--ink-2); margin: 0 0 .4rem; }
+
+.nk-mode fieldset { width: auto; }
+
+/* Pico paints anything with role="button" in the button's white text; the kit's slots are white boxes with that
+   role, so their names vanished. Give them the page's ink back. */
+.nk-slot { color: var(--ink-1); font-weight: 400; text-align: left; }
+
+/* on a short phone a tall picture would leave no room for the text under it, so there it scrolls with the page */
+@media (max-width: 800px) and (max-height: 700px) { .seg-grid > .seg-pic { position: static; } }
+@media (max-width: 800px) { .atp-row { flex-wrap: wrap; } .atp-row .fig { flex-basis: 100%; } }
