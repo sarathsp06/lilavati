@@ -6,6 +6,8 @@
 // curves swept out, and 20 jelly-bean tests with their false alarm.
 import init, { hyp_ways, hyp_shares as sharesW, hyp_flips, hyp_p_value, hyp_cutoffs as cutoffsW, hyp_power as powerW, hyp_power_curve as curveW, hyp_many_tests as testsW, hyp_any_alarm } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 // the figures redraw many times a second with the same few inputs, so remember the answers
@@ -530,6 +532,59 @@ for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener(
 read(); doFlips(); beanSeed = firstBeans(); panel(); s2Go(0); drawAll();
 requestAnimationFrame(frame);
 new ResizeObserver(() => drawAll()).observe($('stage'));
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Flip a fair coin 100 times. How often does it land on exactly 50 heads?', options: [
+    { label: 'Nearly every time', why: 'Exactly 50 is the most likely single count, but there are many counts close to it. It comes up in about 1 run in 12.' },
+    { label: 'About half the time', why: 'Counts like 47 or 53 are almost as likely as 50, and there are many of them. Exactly 50 comes up in about 1 run in 12.' },
+    { label: 'Rarely: about 1 run in 12', right: true, why: 'A fair coin is nearly always a little lopsided, so results like 45 or 56 are nothing unusual.' }] },
+  { prompt: 'A coin that lands heads 75 % of the time is flipped just 10 times. Will its p-value usually come out under 5 %?', options: [
+    { label: 'Yes, nearly always', why: 'With 10 flips only 9 or 10 heads (or 0 or 1) get under 5 %, and even this coin does that only about 1 time in 4.' },
+    { label: 'About half the time', why: 'Less: only 9 or 10 heads get under 5 %, and this coin does that about 1 time in 4.' },
+    { label: 'Usually not', right: true, why: 'With so few flips a fair coin is lopsided quite often, so 7 or 8 heads out of 10 prove little.' }] },
+  { prompt: 'A coin with 55 % heads is flipped 100 times and tested at the 5 % line. About how often is it caught?', options: [
+    { label: '9 times in 10', why: 'That takes about 1000 flips. At 100 the fair pile and the 55 % pile overlap almost completely.' },
+    { label: 'Half the time', why: 'Less: at 100 flips the fair pile and the 55 % pile overlap almost completely.' },
+    { label: '1 time in 7', right: true, why: 'A 55 % coin gives about 55 heads in 100, and a fair coin does that all the time.' }] },
+  { prompt: 'Flip a fair coin 20 times and test it, over and over. How often does the verdict say "suspicious"?', options: [
+    { label: 'Never: the coin is fair', why: 'A fair coin lands far from half now and then, and the test cannot know it was luck.' },
+    { label: 'About 1 go in 25', right: true, why: 'With 20 flips, 5 heads or fewer or 15 or more cross the 5 % line, and a fair coin does that about 4 % of the time.' },
+    { label: 'About half the time', why: 'The line is set so that a fair coin crosses it at most 5 % of the time.' }] },
+  { prompt: 'You flip a mystery coin 200 times and get a small p-value. Is the coin surely biased?', options: [
+    { label: 'Yes, that is what a small p-value means', why: 'It means a fair coin rarely does this. Rarely is not never, and fair coins are common.' },
+    { label: 'No: a fair coin does this now and then', right: true, why: 'The p-value is worked out assuming the coin is fair, so it cannot also say how likely that is.' },
+    { label: 'No: a p-value tells you nothing', why: 'It tells you one thing: how often a fair coin would be at least this lopsided.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from hypothesis.rs.
+{
+  const r2 = v => Math.round(v * 100) / 100;
+  // k heads in n flips (k above half): the table of sequences, those at least as far from half on k's side and on both, and the p-value in %
+  const coin = (n, k) => { const w = Array.from(hyp_ways(n)), all = w.reduce((s, v) => s + v, 0), side = w.slice(k).reduce((s, v) => s + v, 0); return { row: w.join(', '), all, side, both: 2 * side, p: r2(hyp_p_value(n, k) * 100), top: w.slice(k).join(' + ') }; };
+  const A = coin(10, 9), B = coin(10, 8), C = coin(8, 7);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: '9 heads in 10 flips. Is this coin cheating?', intro: `Sequences of 10 fair flips with 0, 1, 2, … 10 heads: ${A.row}.`, steps: [
+      { text: 'All the sequences: 2 × 2 × … × 2, ten times, =', answer: A.all, explain: 'For a fair coin each one is equally likely.' },
+      { text: `9 heads is 4 away from half. On the heads side, 9 or 10 heads: ${A.top} =`, answer: A.side, explain: 'Count your own result and everything further out.' },
+      { text: 'The other side counts too: 0 or 1 heads is just as far from half. Both sides together:', answer: A.both, explain: 'The table is the same from both ends, so double it.' },
+      { text: `The p-value: ${A.both} ÷ ${A.all} =`, answer: A.p, unit: '%', explain: 'Under 5 %: a fair coin rarely does this, so by custom the result is called significant.' }] },
+    { kind: 'completion', title: '8 heads in 10 flips', intro: `The same table: ${B.row}. The first two steps are done.`, steps: [
+      { text: 'All the sequences:', answer: B.all, given: true },
+      { text: `On the heads side, 8, 9 or 10 heads: ${B.top} =`, answer: B.side, given: true },
+      { text: 'Both sides together:', answer: B.both, hint: '0, 1 or 2 heads is as far from half as 8, 9 or 10. The table is the same from both ends.', explain: `${B.side} on each side.` },
+      { text: 'The p-value:', answer: B.p, unit: '%', tol: 0.1, hint: 'Both sides together, divided by all the sequences. Write it in per cent.', explain: `${B.both} ÷ ${B.all}. Over 5 %: a fair coin does this about 1 time in 9, so 8 heads in 10 does not show a bias. It does not show the coin is fair either.` }] },
+    { kind: 'independent', title: '7 heads in 8 flips', intro: `Sequences of 8 fair flips with 0, 1, 2, … 8 heads: ${C.row}. All four answers are yours.`, steps: [
+      { text: 'All the sequences:', answer: C.all, hint: '2 × 2 × … × 2, eight times. Or add up the table.', explain: '2⁸.' },
+      { text: 'Sequences with 7 heads or more:', answer: C.side, hint: 'Add the last two numbers of the table.', explain: `${C.top}.` },
+      { text: 'Sequences at least as far from half as yours, on both sides:', answer: C.both, hint: '0 or 1 heads is as far from 4 as 7 or 8.', explain: `${C.side} on each side.` },
+      { text: 'The p-value:', answer: C.p, unit: '%', tol: 0.1, hint: 'Both sides together, divided by all the sequences, in per cent.', explain: `${C.both} ÷ ${C.all}. Seven heads out of eight looks damning, yet a fair coin does something this lopsided about 1 time in 14. It is not under the 5 % line.` }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the flips slider, coin picker, line picker and buttons are shared as controls. The
 // flips themselves (their seed), the hidden coin, whether it is revealed, the step 2 stage and the jelly-bean tests
