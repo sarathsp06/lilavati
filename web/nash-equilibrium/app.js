@@ -5,7 +5,7 @@
 import init, { average, target, winners, computer_guesses, level_guess, iterate_replies, switch_gains } from '../pkg/lilavati.js';
 import { createGame, P } from './game.js';
 import { share, room } from '../together/share.js';
-import { lowStakesCheck, exitTicket } from '../learn/learn.js';
+import { lowStakesCheck, exitTicket, predictGate } from '../learn/learn.js';
 import { BANK } from './bank.js';
 
 await init();
@@ -502,6 +502,22 @@ function ideaAdopt(v) {
 seat(); panel(); draw(); ideaShow(); requestAnimationFrame(frame);
 addEventListener('resize', () => { draw(); drawIdea(); });
 // ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before the first three "Try this" (the fourth is an invitation to play with friends, with nothing to guess).
+const GUESS = [
+  { prompt: 'Against computer players who each think a different number of steps ahead, a guess of 33.3 will usually be…', options: [
+    { label: 'too high', right: true, why: 'Some players already expect 33 and go two-thirds below it, which drags the target under 33.3 × ⅔.' },
+    { label: 'about right', why: 'It would be if everyone else picked at random. Some of them think one step further than that.' },
+    { label: 'too low', why: 'For the target to be above 33.3 the average would have to be above 50.' }] },
+  { prompt: 'The equilibrium guess is 0. In a first round against people who have not played before, guessing 0 will usually…', options: [
+    { label: 'win', why: 'Only if everyone else also reasons all the way down. In a first round almost nobody does.' },
+    { label: 'lose', right: true, why: 'The others stop after a step or two, so the target sits well above 0.' },
+    { label: 'tie with everyone', why: 'That needs every player at 0, which is the equilibrium itself, not a first round.' }] },
+  { prompt: 'Play five rounds, each time guessing two-thirds of the last average. Round after round the average will…', options: [
+    { label: 'stay near 33', why: 'Each round everyone aims below the last average, so it cannot stay put.' },
+    { label: 'fall towards 0', right: true, why: 'Every round the target is two-thirds of the round before, and players follow it down.' },
+    { label: 'bounce up and down', why: 'Nobody gains by guessing above the last average, so there is nothing to push it back up.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
 // Your turn: the idea used on cases the page has not shown. These are each reader's own, so nothing here goes
 // through the game or through Together. (The "Try this" list is left as it is: its buttons play rounds.)
 lowStakesCheck($('check1'), {
