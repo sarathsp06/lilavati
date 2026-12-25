@@ -5,6 +5,8 @@
 // mattering, the 95 % interval as 1.96 standard errors, and a biased sample that stays wrong however big it gets.
 import init, { sampling_pick, sampling_counts, sampling_person_sd, sampling_se, sampling_fpc, sampling_within, sampling_z, sampling_cover, galton_bell } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -539,6 +541,57 @@ for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener(
 read(); runAtOnce(40); panel(); drawAll();
 requestAnimationFrame(frame);
 new ResizeObserver(() => drawAll()).observe($('stage'));
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Run 100 polls of 1,000 people each. About how many of the 100 margins of error will catch the true share?', options: [
+    { label: 'All 100', why: 'The margin is chosen to catch the truth in 95 polls out of 100, not in every one.' },
+    { label: 'About 95', right: true, why: 'That is how the margin is chosen: wide enough for 95 polls in 100. About 5 miss by bad luck alone.' },
+    { label: 'About 50', why: 'A margin that missed half the time would be of little use. It is made wide enough for 95 in 100.' }] },
+  { prompt: 'The true share of Blue voters is 52 %. Could a poll of only 25 people say that Blue is losing?', options: [
+    { label: 'Easily', right: true, why: 'With 25 people the results wobble by about 10 points either way, so plenty of polls land below 50 %.' },
+    { label: 'Hardly ever', why: 'That is true of 1,000 people. With 25 the results wobble by about 10 points either way.' },
+    { label: 'Never, if the people are picked at random', why: 'Random picking is what makes the wobble. With 25 people it is about 10 points either way.' }] },
+  { prompt: 'A poll of 1,000 people has a margin of about 3.1 points. Ask 4,000 people instead and the margin is about…', options: [
+    { label: '0.8 points, a quarter', why: 'That would need 16 times the people. The margin shrinks like 1 ÷ √n, and √4 = 2.' },
+    { label: '1.5 points, half', right: true, why: 'n sits under a square root: 4 times the people, √4 = 2, half the margin.' },
+    { label: '3.1 points, no change', why: 'More people do help, only slowly: 4 times the people halves the margin.' }] },
+  { prompt: 'Ask 1,000 people in a town of 10,000, and 1,000 people in a country of 330 million. Which pile of results is narrower?', options: [
+    { label: 'The town’s, by a lot', why: 'Only by about 5 %, because 1,000 is a tenth of the town. You can hardly see it.' },
+    { label: 'They look the same', right: true, why: 'The wobble is set by how many you ask. Each person picked is a fresh draw from the same mix, big place or small.' },
+    { label: 'The country’s', why: 'A bigger population does not steady a poll. What counts is the number of people asked.' }] },
+  { prompt: 'The polls now reach only people with a phone, who lean away from Blue, 4,000 at a time. The pile of results will be…', options: [
+    { label: 'narrow, around the true 52 %', why: 'Narrow, yes: 4,000 is a lot. But it is a fair sample of phone owners, who vote differently.' },
+    { label: 'narrow, but in the wrong place', right: true, why: 'Many people make the wobble small. They do nothing about who was left out.' },
+    { label: 'wide', why: 'With 4,000 people the wobble is small. The trouble is where the pile sits.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from sampling.rs.
+{
+  const r = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
+  const z = r(sampling_z(0.95), 2);
+  const poll = (p, n) => { const se = sampling_se(p, n, 0); return { one: r(sampling_person_sd(p), 4), root: Math.sqrt(n), se: r(se, 5), moe: r(z * se * 100, 2), lo: r((p - z * se) * 100, 2), hi: r((p + z * se) * 100, 2) }; };
+  const A = poll(0.5, 400), B = poll(0.5, 1600), C = poll(0.2, 100);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'A poll asks 400 people and 50 % say yes. What is its margin of error?', steps: [
+      { text: 'The spread of one person’s answer, √(p̂·(1 − p̂)) = √(0.5 × 0.5) =', answer: A.one, explain: 'The pollster puts the poll’s own share p̂ in for p. Near 50 % one answer’s spread is as big as it can be.' },
+      { text: 'Divide by √n = √400 = 20. The standard error is 0.5 ÷ 20 =', answer: A.se, explain: 'The spread of the poll’s result from poll to poll: 2.5 points.' },
+      { text: `95 polls in 100 land within ${z} spreads. The margin of error is ${z} × 2.5 points =`, answer: A.moe, unit: 'points', explain: `So the poll reports 50 % ± ${A.moe} points: from ${A.lo} % to ${A.hi} %.` }] },
+    { kind: 'completion', title: 'The same poll with 1,600 people, 50 % yes', intro: 'The first step is done. You find the standard error and the margin. A calculator is fine.', steps: [
+      { text: 'The spread of one person’s answer, √(0.5 × 0.5) =', answer: B.one, given: true },
+      { text: 'The standard error, as a number from 0 to 1:', answer: B.se, tol: 0.0006, hint: 'Divide 0.5 by √n. √1600 = 40.', explain: '0.5 ÷ 40: a spread of 1.25 points.' },
+      { text: 'The margin of error:', answer: B.moe, unit: 'points', tol: 0.06, hint: `${z} × the standard error, written in points (0.01 is 1 point).`, explain: `${z} × 1.25 points. Four times the 400 people of the first poll, and half its margin of ${A.moe} points.` }] },
+    { kind: 'independent', title: 'A poll asks 100 people and 20 % say yes', intro: 'All four answers are yours. Write 20 % as 0.2.', steps: [
+      { text: 'The spread of one person’s answer:', answer: C.one, tol: 0.005, hint: '√(p̂·(1 − p̂)) with p̂ = 0.2.', explain: '√(0.2 × 0.8) = √0.16. Away from 50 % one answer spreads a little less than 0.5.' },
+      { text: 'The standard error, as a number from 0 to 1:', answer: C.se, tol: 0.001, hint: 'Divide one answer’s spread by √n = √100.', explain: '0.4 ÷ 10: a spread of 4 points.' },
+      { text: 'The margin of error:', answer: C.moe, unit: 'points', tol: 0.2, hint: `${z} × the standard error, written in points.`, explain: `${z} × 4 points. A poll of 100 is a rough one.` },
+      { text: 'The lowest share the interval reaches:', answer: C.lo, unit: '%', tol: 0.25, hint: 'The poll’s 20 % minus the margin.', explain: `The poll says 20 % ± ${C.moe} points: from ${C.lo} % to ${C.hi} %.` }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the sliders, the population, the phone box and the buttons are shared as controls;
 // the polls run so far are handed over too, so everyone sees the same pile. Step 2's Back and Next are buttons, so
