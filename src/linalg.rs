@@ -86,6 +86,16 @@ pub fn cosine(a: &[f64], b: &[f64]) -> f64 {
 
 /// The main directions of a cloud of points [x0, y0, x1, y1, ...] (principal component analysis):
 /// [mean x, mean y, variance along v1, variance along v2, v1x, v1y]; v2 is v1 turned a quarter.
+/// Where the matrix [[a, b], [c, d]] sends the point (x, y): x times its first column plus y times its second.
+#[wasm_bindgen]
+pub fn apply2(a: f64, b: f64, c: f64, d: f64, x: f64, y: f64) -> Vec<f64> { vec![a * x + b * y, c * x + d * y] }
+
+/// The straight-line length of an arrow, √(a·a).
+#[wasm_bindgen] pub fn norm(a: &[f64]) -> f64 { dot(a, a).sqrt() }
+
+/// The angle between two arrows in degrees, 0 to 180, from cos θ = a·b ÷ (|a|·|b|).
+#[wasm_bindgen] pub fn angle_deg(a: &[f64], b: &[f64]) -> f64 { cosine(a, b).clamp(-1.0, 1.0).acos().to_degrees() }
+
 #[wasm_bindgen]
 pub fn pca2(pts: &[f64]) -> Vec<f64> {
     let n = (pts.len() / 2).max(1) as f64;
@@ -214,6 +224,34 @@ mod tests {
         let p = pca2(&[0.0, 0.1, 1.0, 0.9, 2.0, 2.1, 3.0, 2.9, -1.0, -1.0]);
         assert!((p[4] - 0.5f64.sqrt()).abs() < 0.05 && (p[5] - 0.5f64.sqrt()).abs() < 0.05, "{p:?}");
         assert!(p[2] > 50.0 * p[3]);
+    }
+
+    #[test]
+    fn a_matrix_applied_lengths_and_angles() {
+        // the shear sends (2, 1) to 2·(1, 0) + 1·(1, 1)
+        assert_eq!(apply2(1.0, 1.0, 0.0, 1.0, 2.0, 1.0), vec![3.0, 1.0]);
+        // doing A and then B to a point is the single move BA
+        let (a, b, v) = ([1.0, 1.0, 0.0, 1.0], [0.0, -1.0, 1.0, 0.0], [2.0, 1.0]);
+        let av = apply2(a[0], a[1], a[2], a[3], v[0], v[1]);
+        let ba = mul2(b[0], b[1], b[2], b[3], a[0], a[1], a[2], a[3]);
+        assert_eq!(apply2(b[0], b[1], b[2], b[3], av[0], av[1]), apply2(ba[0], ba[1], ba[2], ba[3], v[0], v[1]));
+        assert_eq!(apply2(b[0], b[1], b[2], b[3], av[0], av[1]), vec![-1.0, 3.0]);
+        // a squash sends different points to one spot
+        assert_eq!(apply2(1.0, 2.0, 0.5, 1.0, 2.0, 1.0), apply2(1.0, 2.0, 0.5, 1.0, 0.0, 2.0));
+        // an eigenvector comes back as a multiple of itself
+        assert_eq!(apply2(0.0, 2.0, 2.0, 3.0, 2.0, -1.0), vec![-2.0, 1.0]);
+        assert!(near(norm(&[3.0, 4.0]), 5.0) && near(norm(&[3.0, 1.0]), 10f64.sqrt()));
+        assert!(near(angle_deg(&[3.0, 1.0], &[1.0, 2.0]), 45.0));
+        assert!(near(angle_deg(&[3.0, 1.0], &[-1.0, 3.0]), 90.0));
+        assert!(near(angle_deg(&[2.0, 1.0], &[-3.0, 1.0]), 135.0));
+        // acos is steep near 1, so rounding in the cosine shows up here as about a millionth of a degree
+        assert!(angle_deg(&[1.0, 1.0], &[2.0, 2.0]).abs() < 1e-5 && near(angle_deg(&[1.0, 0.0], &[-2.0, 0.0]), 180.0));
+        // the longest radius of the ellipse is the length of A·v₁, and the two radii multiply to |det|
+        for m in [[3.0, 0.0, 4.0, 5.0], [1.0, 1.0, 0.0, 1.0], [1.0, 2.0, 2.0, 1.0]] {
+            let s = svd2(m[0], m[1], m[2], m[3]);
+            let av = apply2(m[0], m[1], m[2], m[3], s[0].cos(), s[0].sin());
+            assert!(near(norm(&av), s[1]) && near(s[1] * s[2], det2(m[0], m[1], m[2], m[3]).abs()));
+        }
     }
 
     #[test]

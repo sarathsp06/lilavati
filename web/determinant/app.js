@@ -1,8 +1,10 @@
 // The determinant: the unit square becomes a parallelogram whose (signed) area is det A.
 // Maths: pkg/lilavati.js (linalg); drawing: ../la.js.
-import init, { det2, mul2 } from '../pkg/lilavati.js';
+import init, { det2, mul2, dot } from '../pkg/lilavati.js';
 import { Plane, COL, FLAG, I2, apply, fmt, matrixToy, basis, figPlane, clearFig, panels, fitPlane } from '../la.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -109,6 +111,54 @@ let last = 0, ph3 = 0;
 const TRY = [() => { st.set([1, 1, 0, 1], 5); st.play(); }, () => { st.set([1, 0.5, 0.3, 1]); let k = 0; const id = setInterval(() => { k += 0.04; st.m = [1, 0.5 - 1.6 * k, 0.3, 1 - 0.6 * k]; st.update(); if (k >= 1) clearInterval(id); }, 50); }, () => { st.set([2, 0, 0, 2], 3); st.play(); }, () => { st.set([1, 2, 0.5, 1], 8); st.play(); }];
 for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', () => { TRY[+b.dataset.try](); $('play').scrollIntoView({ behavior: 'smooth' }); });
 st.update();
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+{
+  // A guess before each "Try this": the result stays hidden until the reader has committed to one.
+  const GUESS = [
+    { prompt: 'The shear leans the square over into a parallelogram. Its area becomes…', options: [
+      { label: 'more than 1', why: 'The parallelogram has the same base and the same height as the square, so its area is still exactly 1.' },
+      { label: 'exactly 1', right: true, why: 'Same base, same height: sliding the top sideways changes no area. a·d − b·c = 1×1 − 1×0 = 1.' },
+      { label: 'less than 1', why: 'It looks thinner, but base and height are unchanged: the area is still exactly 1.' }] },
+    { prompt: 'ĵ swings round until it crosses to the other side of î. At the moment the two arrows lie along one line, the area is…', options: [
+      { label: '0, and after that it counts as negative', right: true, why: 'Two arrows on one line span no area. Past that, ĵ is clockwise from î: space is flipped, and the minus sign says so.' },
+      { label: 'small, but not 0', why: 'Two arrows on one line span no area at all: it is exactly 0, and negative once ĵ has crossed.' },
+      { label: '0, and after that positive again', why: 'The size does come back, but ĵ is now on the other side of î. That is a flip, and the determinant shows it as negative.' }] },
+    { prompt: 'Every length doubles. The area of the square becomes…', options: [
+      { label: '2', why: 'It doubles across and it doubles up, both: 2 × 2 = 4.' },
+      { label: '4', right: true, why: 'Twice as wide and twice as tall: a·d − b·c = 2×2 − 0×0 = 4.' },
+      { label: '8', why: 'That would be a cube in space, doubling three ways. In the plane it is 2 × 2 = 4.' }] },
+    { prompt: 'The columns of this matrix, (1, 0.5) and (2, 1), point along the same line. Its determinant is…', options: [
+      { label: '0', right: true, why: '1×1 − 2×0.5 = 0. Two arrows on one line span no area.' },
+      { label: '1', why: 'That is a·d alone. Take away b·c = 2×0.5 = 1 and nothing is left: 0.' },
+      { label: 'negative', why: 'Negative would mean a flip with some area left. Here the arrows lie on one line, so the area is exactly 0.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. Every number comes from linalg.rs.
+  const NF = (...v) => new Float64Array(v), times = (p, q) => dot(NF(p), NF(q));
+  const of = ([a, b, c, d], area) => { const det = det2(a, b, c, d); return { ad: times(a, d), bc: times(b, c), det, area: times(area, Math.abs(det)) }; };
+  const m1 = of([2, 1, 1, 3], 3), m2 = of([1, 3, 2, 1], 3), m3 = of([3, -2, -6, 4], 5);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The matrix with top row 2, 1 and bottom row 1, 3', intro: 'So a = 2, b = 1, c = 1 and d = 3. A triangle of area 3 is moved by it.', steps: [
+      { text: 'a·d = 2 × 3 =', answer: m1.ad, explain: 'The two numbers on the diagonal from the top left.' },
+      { text: 'b·c = 1 × 1 =', answer: m1.bc, explain: 'The other two.' },
+      { text: 'det = a·d − b·c = 6 − 1 =', answer: m1.det, explain: 'Positive, so nothing is flipped. Every area grows 5 times.' },
+      { text: 'The triangle’s new area: 3 × 5 =', answer: m1.area, explain: 'Every shape scales by the same factor as the unit square.' }] },
+    { kind: 'completion', title: 'Top row 1, 3 and bottom row 2, 1', intro: 'The same four numbers in other places, and a triangle of area 3 again. The two products are done.', steps: [
+      { text: 'a·d = 1 × 1 =', answer: m2.ad, given: true },
+      { text: 'b·c = 3 × 2 =', answer: m2.bc, given: true },
+      { text: 'det = a·d − b·c =', answer: m2.det, hint: '1 − 6. It is allowed to be negative.', explain: 'Negative: space is flipped over like a mirror image. ĵ now lies clockwise from î.' },
+      { text: 'The triangle’s new area (an area is never negative):', answer: m2.area, hint: 'The size of the determinant, 5, is the area factor.', explain: '3 × 5, the same as before. The minus sign only says the triangle is now a mirror image.' }] },
+    { kind: 'independent', title: 'Top row 3, −2 and bottom row −6, 4', intro: 'So a = 3, b = −2, c = −6 and d = 4. A shape of area 5 is moved by it.', steps: [
+      { text: 'a·d =', answer: m3.ad, hint: '3 × 4.', explain: 'The diagonal from the top left.' },
+      { text: 'b·c =', answer: m3.bc, hint: '(−2) × (−6). Minus times minus is plus.', explain: 'The two minus signs cancel.' },
+      { text: 'det =', answer: m3.det, hint: 'a·d − b·c, with your two answers.', explain: '12 − 12. The columns (3, −6) and (−2, 4) lie on one line: the plane is squashed flat.' },
+      { text: 'The shape’s new area:', answer: m3.area, hint: 'Multiply 5 by the size of the determinant.', explain: 'Everything lands on one line, so no area is left, and the move cannot be undone. Type this matrix into the picture at the top to see it.' }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the matrix and how far the move has gone
 const m4 = v => (nums(v, 4)?.length === 4 ? [...v] : null), t01 = t => (Number.isFinite(t) ? Math.max(0, Math.min(1, t)) : 1);

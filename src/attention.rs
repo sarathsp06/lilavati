@@ -32,6 +32,10 @@ fn pts(xs: &[f64]) -> Vec<(f64, f64)> { xs.chunks_exact(2).map(|p| (p[0], p[1]))
 #[wasm_bindgen]
 pub fn att_softmax(scores: &[f64], s: f64) -> Vec<f64> { softmax(scores, s) }
 
+/// e^(s·score): the positive number a score becomes before the weights are shared out.
+#[wasm_bindgen]
+pub fn att_exp(score: f64, s: f64) -> f64 { (s * score).exp() }
+
 /// Queries R(θ)·xᵢ for points given as x0, y0, x1, y1, …
 #[wasm_bindgen]
 pub fn att_queries(xs: &[f64], theta_deg: f64) -> Vec<f64> {
@@ -95,6 +99,16 @@ mod tests {
         // huge scores do not overflow
         let w = att_softmax(&[1000.0, 1001.0], 1.0);
         assert!((w[1] - 1.0 / (1.0 + (-1.0f64).exp())).abs() < 1e-12);
+    }
+
+    #[test]
+    fn weights_are_shares_of_the_exponentials() {
+        assert!((att_exp(0.0, 1.0) - 1.0).abs() < 1e-12 && (att_exp(1.0, 2.0) - 7.389_056_098_930_65).abs() < 1e-12);
+        for (scores, s) in [([2.0, 1.0, 0.0], 1.0), ([2.0, 2.0, -2.8], 1.0), ([1.0, 0.0, -1.0], 2.0)] {
+            let e: Vec<f64> = scores.iter().map(|v| att_exp(*v, s)).collect();
+            let total: f64 = e.iter().sum();
+            for (w, x) in att_softmax(&scores, s).iter().zip(&e) { assert!((w - x / total).abs() < 1e-12); }
+        }
     }
 
     #[test]

@@ -3,8 +3,10 @@
 // (attention.rs). The idea figure does it with one query and three keys; the step figures derive each part on
 // screen from the reader's word, turn and sharpness: the dot product as a shadow, e^(s·score), dividing by the
 // total, the weighted average tip to tail, the sharpness sweep, Q·Kᵀ cell by cell, and why scores are divided by √d.
-import init, { att_softmax, att_queries, att_scores, att_weights, att_outputs, att_random_dots } from '../pkg/lilavati.js';
+import init, { att_softmax, att_queries, att_scores, att_weights, att_outputs, att_random_dots, att_exp, dot as vdot } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -560,6 +562,61 @@ calc(); marks(); fixKey1(); drawStage(); G = drawGrid(); ideaFig();
 for (const id in FIGS) FIGS[id](still ? 1e3 : 0);
 requestAnimationFrame(frame);
 new ResizeObserver(() => { drawStage(); ideaFig(); refigs(); }).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+{
+  // A guess before each "Try this": the result stays hidden until the reader has committed to one.
+  const GUESS = [
+    { prompt: 'The word "sat" turns its question so that it points towards the animals on the map. Most of its weight will go to…', options: [
+      { label: '"cat" and "dog"', right: true, why: 'Their keys point the way the question does, so their dot products are the biggest.' },
+      { label: '"sat" itself', why: 'The question has been turned a quarter turn away from the word’s own point, so its score with itself is 0. "cat" and "dog" score highest.' },
+      { label: 'every word equally', why: 'That needs all the scores to be equal. Here the animals’ keys line up with the question and score far higher.' }] },
+    { prompt: 'With no turn, each word’s question is its own point. "cat" will pay most attention to…', options: [
+      { label: '"cat" itself, then "dog"', right: true, why: 'A point lines up perfectly with itself, and "dog" lies close by on the map.' },
+      { label: '"sat" and "slept"', why: 'The actions lie in another direction on the map, so their scores are low. "cat" scores highest with itself, then with "dog".' },
+      { label: 'every word equally', why: 'The scores differ a lot: highest for "cat" itself, then "dog", and low for the rest.' }] },
+    { prompt: 'Every score is multiplied by 0 before softmax. With six words, each weight becomes…', options: [
+      { label: '1 ÷ 6', right: true, why: 'Every score becomes 0, e⁰ = 1 for every word, and six equal shares of 1 are 1 ÷ 6 each.' },
+      { label: '0', why: 'The weights must add up to 1. With every score at 0 they are equal: 1 ÷ 6 each.' },
+      { label: 'everything for the top word, nothing for the rest', why: 'That is what a very high sharpness does. At 0 all scores become equal, so each word gets 1 ÷ 6.' }] },
+    { prompt: 'For the question "mat" asks, "slept" scores a little higher than "sat". At a high sharpness, "slept" gets…', options: [
+      { label: 'a little more weight than "sat"', why: 'The sharpness multiplies the gap before it goes into the exponent, so a small lead becomes almost all of the weight.' },
+      { label: 'almost all of the weight', right: true, why: 'The gap in score is multiplied by the sharpness and then put in the exponent, so a small lead grows into a very large one.' },
+      { label: 'the same weight as "sat"', why: 'The higher score always gets more, and at a high sharpness far more: almost all of the weight.' }] },
+    { prompt: '"sat" still asks for animals, but "dog" has been moved over to the actions. The weight "sat" gives to "dog" will…', options: [
+      { label: 'stay as it was: it is still the word "dog"', why: 'The weights come from where the points are now, not from the word’s name. "dog" no longer lines up with the question, so its weight drops.' },
+      { label: 'drop, and "cat" takes nearly all of it', right: true, why: '"dog" no longer points the way the question does, so its score falls below zero. The weights are worked out afresh.' },
+      { label: 'rise', why: '"dog" has moved away from where the question points, so its score falls, and its weight with it.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. Every number comes from attention.rs (and the dot product from linalg.rs).
+  const r4 = v => Math.round(v * 1e4) / 1e4, n = v => String(r4(v)).replace('-', '−'), NF = v => new Float64Array(v);
+  const of = (scores, s) => { const e = scores.map(v => att_exp(v, s)); return { scores, e, total: e.reduce((p, q) => p + q, 0), w: Array.from(att_softmax(NF(scores), s)) }; };
+  const QV = [1, 1], KS = [[2, 0], [0, 2], [-1.6, -1.2]];
+  const w1 = of([2, 1, 0], 1), w2 = of(KS.map(k => vdot(NF(QV), NF(k))), 1), w3 = of([1, 0, -1], 2), soft = of([1, 0, -1], 1);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'Three scores, 2, 1 and 0, turned into weights', intro: 'The sharpness is 1. A calculator with an eˣ key helps; e = 2.718….', steps: [
+      { text: 'e to the power of the first score: e² ≈', answer: r4(w1.e[0]), explain: 'That is e × e.' },
+      { text: 'e to the power of the second score: e¹ ≈', answer: r4(w1.e[1]), explain: 'That is e itself.' },
+      { text: 'e to the power of the third score: e⁰ =', answer: r4(w1.e[2]), explain: 'Anything to the power 0 is 1.' },
+      { text: `The total: ${n(w1.e[0])} + ${n(w1.e[1])} + ${n(w1.e[2])} ≈`, answer: r4(w1.total), explain: 'This is what every number gets divided by.' },
+      { text: `The first weight: ${n(w1.e[0])} ÷ ${n(w1.total)} ≈`, answer: r4(w1.w[0]), explain: `The other two are ${n(w1.w[1])} and ${n(w1.w[2])}, and the three add up to 1. One more point of score is about 2.7 times the weight.` }] },
+    { kind: 'completion', title: 'From a query and three keys to weights', intro: `The query is q = (1, 1), and the keys are A = (2, 0), B = (0, 2) and C = (−1.6, −1.2), the three from the first picture on this page. The scores are dot products: q·A = 1×2 + 1×0 = ${n(w2.scores[0])}, q·B = 1×0 + 1×2 = ${n(w2.scores[1])} and q·C = 1×(−1.6) + 1×(−1.2) = ${n(w2.scores[2])}.`, steps: [
+      { text: 'For A and for B alike, e² ≈', answer: r4(w2.e[0]), given: true },
+      { text: 'For C, e to the power −2.8:', answer: r4(w2.e[2]), tol: 0.002, hint: 'Type −2.8 and press eˣ. A negative score gives a small positive number.', explain: 'Small, but not 0 and not negative.' },
+      { text: 'The total of the three:', answer: r4(w2.total), tol: 0.02, hint: `A and B give ${n(w2.e[0])} each. Add your number for C.`, explain: `${n(w2.e[0])} + ${n(w2.e[1])} + ${n(w2.e[2])}.` },
+      { text: 'The weight of A:', answer: r4(w2.w[0]), tol: 0.003, hint: `${n(w2.e[0])} divided by the total.`, explain: `B has the same score, so it gets the same weight. C is left with ${n(w2.w[2])}.` }] },
+    { kind: 'independent', title: 'Scores 1, 0 and −1 at sharpness 2', intro: 'Each score is multiplied by the sharpness before it goes into the exponent. All five moves are yours.', steps: [
+      { text: 'For the first word, e^(2×1):', answer: r4(w3.e[0]), tol: 0.02, hint: 'That is e².', explain: 'The same number as in the first example.' },
+      { text: 'For the second word, e^(2×0):', answer: r4(w3.e[1]), hint: 'The exponent is 0.', explain: 'A score of 0 gives 1 at any sharpness.' },
+      { text: 'For the third word, e^(2×(−1)):', answer: r4(w3.e[2]), tol: 0.002, hint: 'e to the power −2.', explain: 'That is 1 ÷ e².' },
+      { text: 'The total:', answer: r4(w3.total), tol: 0.02, hint: 'Add your three numbers.', explain: `${n(w3.e[0])} + ${n(w3.e[1])} + ${n(w3.e[2])}.` },
+      { text: 'The weight of the first word:', answer: r4(w3.w[0]), tol: 0.003, hint: `Its number, ${n(w3.e[0])}, divided by the total.`, explain: `At sharpness 1 the same three scores give it ${n(soft.w[0])}. The lead in score is the same; a higher sharpness turns it into more of the weight.` }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the sliders and buttons are shared as controls; the words' places, the asking
 // word and the key shown in step 1 live here

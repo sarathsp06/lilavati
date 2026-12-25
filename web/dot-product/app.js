@@ -1,8 +1,10 @@
 // Vectors and the dot product: two arrows you drag, their dot product, angle, shadow and length
 // (three norms), and a one-neuron classifier you can train. Maths: pkg/lilavati.js (linalg).
-import init, { dot, cosine } from '../pkg/lilavati.js';
+import init, { dot, cosine, norm as vlen, angle_deg } from '../pkg/lilavati.js';
 import { Plane, COL, fmt, vec, fitPlane } from '../la.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -207,6 +209,58 @@ const TRY = [
 for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener('click', () => { TRY[+btn.dataset.try](); $('play').scrollIntoView({ behavior: 'smooth' }); });
 $('pairs').value = 0;
 draw();
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+{
+  // A guess before each "Try this": the result stays hidden until the reader has committed to one.
+  const GUESS = [
+    { prompt: 'a = (3, 1) and b = (−1, 3) are at right angles. Their dot product will be…', options: [
+      { label: '0', right: true, why: '3×(−1) + 1×3 = 0. At right angles, neither arrow points along the other.' },
+      { label: 'about 10', why: 'That is the two lengths multiplied. The dot product also counts how well the arrows line up, and here they do not line up at all: it is 0.' },
+      { label: 'negative', why: 'Negative needs the arrows to point apart, more than a right angle. At exactly a right angle it is 0.' }] },
+    { prompt: 'b goes once all the way round a, keeping its length. The dot product will…', options: [
+      { label: 'stay the same', why: 'The lengths stay, but the angle changes, and the dot product follows the angle: up, through zero, negative and back.' },
+      { label: 'rise and fall like a wave, going negative on the far side', right: true, why: 'It is biggest when b lies along a, zero at right angles, and most negative when b points the opposite way.' },
+      { label: 'keep growing', why: 'After half a turn b points away from a, so the number has to come down, through zero and below.' }] },
+    { prompt: 'b is made twice as long without turning it. What happens to a·b, and to cos θ?', options: [
+      { label: 'Both double', why: 'a·b doubles. But cos θ depends only on the angle, and b has not turned.' },
+      { label: 'a·b doubles, cos θ stays the same', right: true, why: 'A longer b makes each product twice as big, so a·b doubles. The angle has not changed, so cos θ has not either.' },
+      { label: 'Neither changes', why: 'Longer arrows give a bigger dot product: here it doubles. Only cos θ stays the same.' }] },
+    { prompt: 'The neuron starts with some points on the side of its line where they should not be. Each time it meets one, the weights are nudged. After a few rounds the line will…', options: [
+      { label: 'stay where it is', why: 'Each nudge changes w or w₀, and the line w·x + w₀ = 0 moves with them, until the two kinds of points are apart.' },
+      { label: 'turn until the two kinds of points are on opposite sides', right: true, why: 'Every nudge turns or shifts the line a little towards sorting that point properly.' },
+      { label: 'bend round the points', why: 'w·x + w₀ = 0 is always a straight line: one neuron cannot bend. It turns and shifts until the two kinds are apart.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. Every number comes from linalg.rs.
+  const r4 = v => Math.round(v * 1e4) / 1e4, n = v => String(r4(v)).replace('-', '−');
+  const C = [[3, 1], [1, 2]], D = [[4, 3], [0, 5]], E = [[2, 1], [-3, 1]];
+  const of = ([p, q]) => ({ d: dot(F(...p), F(...q)), la: vlen(F(...p)), lb: vlen(F(...q)), cs: cosine(F(...p), F(...q)), th: angle_deg(F(...p), F(...q)) });
+  const c = of(C), d = of(D), e = of(E);
+  modeToggle($('hintmode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The angle between a = (3, 1) and b = (1, 2)', steps: [
+      { text: 'Dot product: 3×1 + 1×2 =', answer: c.d, explain: 'Multiply the matching numbers, then add.' },
+      { text: 'Length of a: √(3² + 1²) = √10 ≈', answer: r4(c.la), explain: 'Pythagoras: 3 across and 1 up.' },
+      { text: 'Length of b: √(1² + 2²) = √5 ≈', answer: r4(c.lb), explain: 'The same, for 1 across and 2 up.' },
+      { text: `cos θ = a·b ÷ (|a| × |b|) = ${n(c.d)} ÷ (${n(c.la)} × ${n(c.lb)}) ≈`, answer: r4(c.cs), explain: 'Dividing by both lengths leaves only the angle part.' },
+      { text: `The angle whose cosine is ${n(c.cs)}: θ =`, answer: r4(c.th), unit: '°', explain: 'On a calculator, the cos⁻¹ (or acos) key turns a cosine back into its angle. Less than 90°: the arrows point roughly the same way.' }] },
+    { kind: 'completion', title: 'The angle between a = (4, 3) and b = (0, 5)', intro: 'The first two moves are done. You make the last three. A calculator is fine (set to degrees).', steps: [
+      { text: 'Dot product: 4×0 + 3×5 =', answer: d.d, given: true },
+      { text: 'Length of a: √(4² + 3²) = √25 =', answer: r4(d.la), given: true },
+      { text: 'Length of b:', answer: r4(d.lb), hint: 'b has no across part: √(0² + 5²).', explain: 'An arrow straight up is as long as its one number.' },
+      { text: 'cos θ:', answer: r4(d.cs), tol: 0.005, hint: 'Divide the dot product, 15, by the two lengths multiplied together.', explain: '15 ÷ (5 × 5). Between 0 and 1: closer than a right angle, but not lined up.' },
+      { text: 'The angle θ:', answer: r4(d.th), unit: '°', tol: 0.5, hint: 'Use the cos⁻¹ (or acos) key on your last answer.', explain: 'A little over half a right angle.' }] },
+    { kind: 'independent', title: 'The angle between a = (2, 1) and b = (−3, 1)', intro: 'All five moves are yours.', steps: [
+      { text: 'Dot product a·b:', answer: e.d, hint: 'Multiply the matching numbers and add. Mind the minus sign.', explain: '2×(−3) + 1×1. Negative: the arrows point apart.' },
+      { text: 'Length of a:', answer: r4(e.la), tol: 0.01, hint: '√(2² + 1²).', explain: 'That is √5.' },
+      { text: 'Length of b:', answer: r4(e.lb), tol: 0.01, hint: '√((−3)² + 1²). A square is never negative.', explain: 'That is √10. The minus sign does not make the arrow shorter.' },
+      { text: 'cos θ:', answer: r4(e.cs), tol: 0.005, hint: 'The dot product divided by both lengths. It keeps the sign of the dot product.', explain: `${n(e.d)} ÷ (${n(e.la)} × ${n(e.lb)}).` },
+      { text: 'The angle θ:', answer: r4(e.th), unit: '°', tol: 0.5, hint: 'cos⁻¹ of your last answer. It will be more than 90°.', explain: 'More than a right angle, as the negative dot product said. Set these two arrows in the picture at the top to check.' }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the arrows, the neuron and its points
 const pair = v => (nums(v, 2)?.length === 2 ? [...v] : null);

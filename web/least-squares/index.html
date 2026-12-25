@@ -32,6 +32,7 @@
   <!-- /share -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../learn/learn.css">
   <link rel="stylesheet" href="page.css">
 </head>
 <body data-concept="least-squares">
@@ -152,6 +153,13 @@
       </div>
     </section>
 
+    <section id="practice" data-label="Your turn" class="block">
+      <h2>Your turn</h2>
+      <p class="lead">The pictures found the best line for you. Here you find one from the two normal equations, three times: done for you, half done, then yours. Nothing is scored.</p>
+      <div id="mode"></div>
+      <div id="faded"></div>
+    </section>
+
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
       <p class="lead">Reading the symbols: there are n points (xᵢ, yᵢ), where i counts the points 1, 2, … n. The line is y = b + m·x (b the height where x = 0, m the slope). <strong>A</strong> is the table with one row [1, xᵢ] per point, <strong>c</strong> = (b, m) the unknowns, <strong>y</strong> the list of heights, and <strong>r</strong> = y − A·c the misses. Aᵀ ("A transposed") is A with rows and columns swapped.</p>
@@ -204,6 +212,12 @@
         <li><a href="https://en.wikipedia.org/wiki/Moore%E2%80%93Penrose_inverse" target="_blank" rel="noopener">Moore–Penrose inverse</a><span>Wikipedia: the pseudoinverse, how the SVD builds it, and its smallest-solution property.</span></li>
         <li><a href="https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)" target="_blank" rel="noopener">Ceres (dwarf planet)</a><span>Wikipedia: its discovery, loss and recovery in 1801.</span></li>
       </ul>
+    </section>
+
+    <section id="exit" data-label="Before you go" class="block">
+      <h2>Before you go</h2>
+      <p class="lead">Two questions about you, not about the maths. Your answers stay in this browser.</p>
+      <div id="ticket"></div>
     </section>
 
     <section id="next" data-label="Next" class="block"></section>

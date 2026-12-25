@@ -1,8 +1,10 @@
 // Eigenvectors: drag v until Av stays on v's line; apply the matrix again and again (power
 // iteration). Maths: pkg/lilavati.js (linalg); drawing: ../la.js.
-import init, { eig2, det2 } from '../pkg/lilavati.js';
+import init, { eig2, det2, apply2 } from '../pkg/lilavati.js';
 import { Plane, COL, I2, MATRICES, apply, mul, fmt, vec, matrixToy, basis, figPlane, clearFig } from '../la.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -218,6 +220,55 @@ const TRY = [() => { st.set([2, 0, 0, 0.5], 4); v = [1.5, 0]; trail = []; draw(s
   () => { st.set([1, 1, 1, 0], PRESETS.length - 1); v = [0.4, 2]; trail = []; let k = 0; const id = setInterval(() => { $('again').click(); if (++k >= 8) clearInterval(id); }, 450); }];
 for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', () => { TRY[+b.dataset.try](); $('play').scrollIntoView({ behavior: 'smooth' }); });
 st.update();
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+{
+  // A guess before each "Try this": the result stays hidden until the reader has committed to one.
+  const GUESS = [
+    { prompt: 'This matrix doubles everything across and halves everything up and down. v lies along the x-axis. Av will…', options: [
+      { label: 'stay on the x-axis, twice as long', right: true, why: 'v has only an across part, and that is doubled. Nothing pulls it off its line.' },
+      { label: 'turn towards the y-axis', why: 'v has no up-and-down part to change. Only arrows between the axes get turned; this one stays on the x-axis, twice as long.' },
+      { label: 'stay exactly as it is', why: 'It keeps its line, but its length is doubled.' }] },
+    { prompt: 'A quarter turn moves every arrow round by 90°. How many directions keep their own line?', options: [
+      { label: 'None', right: true, why: 'Every arrow ends up at right angles to where it started, so not one stays on its line.' },
+      { label: 'One', why: 'A turn by 90° moves every direction off its line. There is none.' },
+      { label: 'Two', why: 'Two is the most a 2×2 matrix can have. A quarter turn moves every direction, so it has none.' }] },
+    { prompt: 'This matrix stretches the direction (1, 1) by 3 and leaves the direction (1, −1) as it is. Each press replaces v by Av. After five presses, v will…', options: [
+      { label: 'lie almost on the (1, 1) line', right: true, why: 'The part of v along (1, 1) is tripled at every press while the other part stays, so after five presses it is 243 times bigger.' },
+      { label: 'keep swinging round and round', why: 'Nothing turns it back. The part along (1, 1) triples every press, so v swings onto that line and stays.' },
+      { label: 'lie on the (1, −1) line', why: 'That direction is only kept, not stretched. The tripled direction, (1, 1), wins.' }] },
+    { prompt: 'The matrix [[1, 1], [1, 0]] turns (a, b) into (a + b, a): one step along the Fibonacci numbers 1, 1, 2, 3, 5, 8… Keep applying it. The ratio of the arrow’s two parts will…', options: [
+      { label: 'keep growing', why: 'Both parts grow, but at the same rate, so their ratio settles: 8 ÷ 5 = 1.6, 13 ÷ 8 = 1.625, closing in on 1.618….' },
+      { label: 'settle near 1.618', right: true, why: '8 ÷ 5 = 1.6, 13 ÷ 8 = 1.625, 21 ÷ 13 ≈ 1.615: closing in on the golden ratio.' },
+      { label: 'settle at 2', why: 'Each number is the sum of the two before it, which is less than double the last one. The ratio settles near 1.618.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. Every number comes from linalg.rs.
+  const n = x => String(Math.round(x * 1e4) / 1e4).replace('-', '−'), pt = q => `(${n(q[0])}, ${n(q[1])})`;
+  const A1 = [2, 1, 1, 2], A2 = [4, 1, 2, 3], A3 = [0, 2, 2, 3];
+  const e1 = eig2(...A1), a1 = apply2(...A1, 1, 1), e2 = eig2(...A2), off = apply2(...A2, 1, 2), a2 = apply2(...A2, 1, 1), e3 = eig2(...A3), a3 = apply2(...A3, 2, -1);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'Is v = (1, 1) an eigenvector of the matrix with rows 2, 1 and 1, 2?', steps: [
+      { text: 'A v, first number: 2×1 + 1×1 =', answer: a1[0], explain: 'The top row times v.' },
+      { text: 'A v, second number: 1×1 + 2×1 =', answer: a1[1], explain: `So A v = ${pt(a1)}.` },
+      { text: `${pt(a1)} is the same multiple of (1, 1) in both numbers, so v keeps its line: it is an eigenvector. Its eigenvalue λ =`, answer: e1[0], explain: '3 ÷ 1 both times: v is made 3 times as long and not turned.' },
+      { text: 'The two eigenvalues add up to a + d = 2 + 2 = 4. So the other one is 4 − 3 =', answer: e1[1], explain: 'Check: they must multiply to the determinant, 2×2 − 1×1 = 3, and 3 × 1 = 3.' }] },
+    { kind: 'completion', title: 'The matrix with rows 4, 1 and 2, 3: first v = (1, 2), then v = (1, 1)', intro: 'The first arrow is checked for you. You check the second.', steps: [
+      { text: `With v = (1, 2): A v = (4×1 + 1×2, 2×1 + 3×2) = ${pt(off)}. But 6 ÷ 1 = 6 and 8 ÷ 2 = 4. Not the same multiple, so this v is turned off its line: not an eigenvector.`, given: true },
+      { text: 'Now v = (1, 1). A v, first number:', answer: a2[0], hint: 'The top row times v: 4×1 + 1×1.', explain: 'One number to go.' },
+      { text: 'A v, second number:', answer: a2[1], hint: 'The bottom row times v: 2×1 + 3×1.', explain: `A v = ${pt(a2)}: the same multiple of (1, 1) both times.` },
+      { text: 'So (1, 1) is an eigenvector. Its eigenvalue λ:', answer: e2[0], hint: 'What do you multiply (1, 1) by to get (5, 5)?', explain: 'v is made 5 times as long and stays on its line.' },
+      { text: 'The other eigenvalue:', answer: e2[1], hint: 'The two add up to a + d = 4 + 3.', explain: '7 − 5. Check: 5 × 2 = 10, and the determinant is 4×3 − 1×2 = 10.' }] },
+    { kind: 'independent', title: 'Is v = (2, −1) an eigenvector of the matrix with rows 0, 2 and 2, 3?', intro: 'All four moves are yours.', steps: [
+      { text: 'A v, first number:', answer: a3[0], hint: 'The top row times v: 0×2 + 2×(−1).', explain: 'Negative, where v’s first number was positive.' },
+      { text: 'A v, second number:', answer: a3[1], hint: 'The bottom row times v: 2×2 + 3×(−1).', explain: `A v = ${pt(a3)}.` },
+      { text: `What number times (2, −1) gives ${pt(a3)}? That is the eigenvalue λ:`, answer: e3[1], hint: 'Divide matching numbers: −2 ÷ 2, and 1 ÷ (−1). They should agree.', explain: 'Both give −1: v keeps its line but is flipped to point backwards.' },
+      { text: 'The other eigenvalue:', answer: e3[0], hint: 'The two add up to a + d = 0 + 3.', explain: '3 − (−1) = 4. Check: (−1) × 4 = −4, and the determinant is 0×3 − 2×2 = −4.' }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the matrix, the arrow v and its trail
 const m4 = v => (nums(v, 4)?.length === 4 ? [...v] : null), t01 = t => (Number.isFinite(t) ? Math.max(0, Math.min(1, t)) : 1);
