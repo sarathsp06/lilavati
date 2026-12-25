@@ -6,6 +6,8 @@
 import init, { chain_inner, chain_outer, chain_inner_rate, chain_outer_rate, chain_value, chain_rate, chain_wrong,
   chain_nudge, chain_third, chain_nudge3, chain_rates3, chain_gear } from '../pkg/lilavati.js';
 import { share } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -473,6 +475,52 @@ ideaText(); readout();
 for (const id in FIGS) FIGS[id](still ? 99 : 0);
 requestAnimationFrame(frame);
 new ResizeObserver(() => readout()).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'The inner link stretches by 3 and, at u = 4, the outer link by 8. As the nudge shrinks, the stretch of the whole chain settles on…', options: [
+    { label: '3', why: 'That is the inner link alone.' }, { label: '8', why: 'That is the outer link alone.' },
+    { label: '11', why: 'That adds them. The outer link stretches a change the inner link has already stretched.' }, { label: '24', right: true, why: '3 × 8: each link stretches what the one before handed it.' }] },
+  { prompt: 'Slide x from 1 down to 0. The inner rate stays 3 the whole way. The slope of the chain will…', options: [
+    { label: 'stay at 24', why: 'The inner rate stays, but you move along the outer curve, from u = 4 to u = 1.' },
+    { label: 'drop', right: true, why: 'At u = 1 the outer curve is far less steep: 2·u falls from 8 to 2.' }, { label: 'rise', why: 'The outer curve u² gets flatter as u falls towards 0.' }] },
+  { prompt: 'sin(x²) at x = 1.5. Move x up a little and u = x² goes up. Does y go up too?', options: [
+    { label: 'Yes, y follows u up', why: 'Only where the sine is climbing. At u = 2.25 it is past its peak and coming down.' },
+    { label: 'No, y goes down', right: true, why: 'At u = 2.25 the sine is falling, so its slope there is negative.' }, { label: 'y stays put', why: 'It would only stand still at the very top of the sine, near u = 1.57.' }] },
+  { prompt: 'sin(x²) at x = 0. The outer rate there is 1. What is the slope of the chain?', options: [
+    { label: '1', why: 'The outer link would pass a change on in full, but look at what the inner link gives it at x = 0.' },
+    { label: '0', right: true, why: 'x² is flat at 0, so the inner rate is 0, and 1 × 0 = 0.' }, { label: 'It cannot be worked out', why: 'It can: both rates exist there, and they multiply.' }] },
+  { prompt: 'The bicycle’s two links are straight lines. As the nudge shrinks, the three ratios will…', options: [
+    { label: 'settle slowly, as before', why: 'Curved links need a small nudge. A straight line has the same steepness over any stretch.' },
+    { label: 'be the same for every nudge', right: true, why: 'A straight link has one rate everywhere, so the size of the nudge does not matter.' }, { label: 'keep growing', why: 'A ratio of changes along a straight line never changes.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from chain.rs.
+const r4 = v => Math.round(v * 1e4) / 1e4;
+{
+  const u1 = chain_inner(1, 1.5), o1 = chain_outer_rate(1, u1), u3 = chain_inner(3, 1), o3 = chain_outer_rate(3, u3);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The slope of y = (3·x + 1)² at x = 1', steps: [
+      { text: 'Name the inside: u = 3·x + 1. At x = 1, u =', answer: chain_inner(0, 1), explain: 'The outside is then y = u².' },
+      { text: 'Slope of the inside, 3·x + 1, at x = 1:', answer: chain_inner_rate(0, 1), explain: 'A straight line a·x + b has slope a everywhere.' },
+      { text: 'Slope of the outside, u², read at u = 4: 2·u =', answer: chain_outer_rate(0, chain_inner(0, 1)), explain: 'Read at u = 4, where you stand on the outer curve. Not at x = 1.' },
+      { text: 'Multiply: 3 × 8 =', answer: chain_rate(0, 1), explain: 'For each 1 that x moves, y moves about 24.' }] },
+    { kind: 'completion', title: 'The slope of y = sin(x²) at x = 1.5', intro: 'The first two moves are done. You make the last two. A calculator is fine (in radians).', steps: [
+      { text: 'Name the inside: u = x². At x = 1.5, u =', answer: r4(u1), given: true },
+      { text: 'Slope of the inside, x², at x = 1.5: 2·x =', answer: chain_inner_rate(1, 1.5), given: true },
+      { text: 'Slope of the outside, sin u, read at u = 2.25: cos(2.25) =', answer: r4(o1), tol: 0.01, hint: 'The slope of sin u is cos u. Put in u = 2.25, not x = 1.5. It comes out negative.', explain: 'The sine is already coming down at u = 2.25.' },
+      { text: 'Multiply the two slopes:', answer: r4(chain_rate(1, 1.5)), tol: 0.03, hint: 'Inner slope 3 times the outer slope you just found.', explain: 'y falls about 1.9 for each 1 that x rises, even though u is rising.' }] },
+    { kind: 'independent', title: 'The slope of y = 1 ÷ (1 + x²) at x = 1', intro: 'All four moves are yours. You will need: the slope of 1 ÷ u is −1 ÷ u².', steps: [
+      { text: 'The inside is u = 1 + x². At x = 1, u =', answer: u3, hint: 'Put x = 1 into 1 + x².', explain: 'So the outside is y = 1 ÷ u.' },
+      { text: 'Slope of the inside at x = 1:', answer: chain_inner_rate(3, 1), hint: 'The slope of 1 + x² is 2·x.', explain: 'The 1 adds nothing to the slope.' },
+      { text: 'Slope of the outside at that u:', answer: o3, tol: 0.005, hint: '−1 ÷ u², with the u you found, not with x.', explain: 'Read at u = 2: −1 ÷ 4.' },
+      { text: 'Slope of the chain at x = 1:', answer: chain_rate(3, 1), tol: 0.005, hint: 'Multiply the two slopes.', explain: 'Pick this chain in the picture above and set x = 1 to see the tangent with this slope.' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the chain, x, the nudge, the gears and the third link are controls; whether
 // the nudge is shrinking by itself lives here

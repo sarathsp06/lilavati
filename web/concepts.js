@@ -126,7 +126,7 @@ export const CONCEPTS = [
     idea: 'The limit of f(x) as x approaches a is L when, for every tolerance ε around L, some window around a keeps f(x) inside it, whatever happens at a itself.',
     blurb: 'Shrink a tolerance band around a height and watch the page find a window that keeps the curve inside it, or fail to: a gap, a jump, a wobble, Zeno’s halfway walk, and the slope at a single point.',
     related: ['derivatives', 'riemann-sums', 'taylor-series'] },
-  { slug: 'chain-rule', kind: 'theory', hook: 'How bicycle gears multiply your pedalling', tagline: 'When one thing drives a second and the second drives a third, their rates multiply.', name: 'The chain rule', status: 'live', topic: 'Calculus', level: 'Starter', color: '#5b21b6', series: CALC, previewFile: true,
+  { slug: 'chain-rule', bank: true, kind: 'theory', hook: 'How bicycle gears multiply your pedalling', tagline: 'When one thing drives a second and the second drives a third, their rates multiply.', name: 'The chain rule', status: 'live', topic: 'Calculus', level: 'Starter', color: '#5b21b6', series: CALC, previewFile: true,
     idea: 'When y depends on u and u depends on x, the rate of y against x is the two rates multiplied, the outer one read at u = g(x): dy/dx = dy/du · du/dx.',
     blurb: 'Turn a bicycle’s gears, follow a nudge through two linked curves, watch the two stretches multiply and settle as the nudge shrinks, and work out the slope of sin(x²) yourself.',
     related: ['derivatives', 'gradient-descent', 'limits'] },

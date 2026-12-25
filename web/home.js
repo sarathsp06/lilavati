@@ -160,3 +160,12 @@ if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) for (con
   box.addEventListener('mouseenter', () => { playing = cv; start = performance.now(); requestAnimationFrame(play); });
   box.addEventListener('mouseleave', () => { if (playing === cv) { playing = null; drawCard(cv, STILL_AT); } });
 }
+
+// Recall questions that are due today (web/learn/learn.js). Only someone who has finished a page and filled in
+// its exit ticket sees this; for everyone else the home page is unchanged. It is a still box: nothing animates.
+import('./learn/learn.js').then(async L => {
+  const slugs = [...new Set(Object.values(L.store.read().chapters).map(c => c?.slug).filter(s => typeof s === 'string' && /^[a-z0-9-]+(\/[a-z0-9-]+){0,3}$/.test(s)))];
+  if (!slugs.length) return;
+  const banks = (await Promise.allSettled(slugs.map(s => import(`./${s}/bank.js`).then(m => Object.assign(m.BANK, { slug: s }))))).filter(r => r.status === 'fulfilled').map(r => r.value);
+  L.spacedReviewBanner(document.getElementById('recall'), banks, { quiet: true });
+}).catch(e => console.warn('recall', e));

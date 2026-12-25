@@ -1,0 +1,105 @@
+/* The shared learning pieces (learn.js), used by concept pages and the NCERT Class 10 lessons. Colours here carry no subject meaning: each chapter
+   keeps its own signal colours (voltage, current, ...) in its page.css. "Right" is green with a tick word,
+   "not yet" is a calm amber, never red: these checks are practice, not marks. */
+.nk { --ok: #166534; --ok-bg: #f0fdf4; --ny: #92400e; --ny-bg: #fffbeb; }
+.nk-tag { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 .4rem; }
+.nk-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.nk-say { margin: .6rem 0 0; font-size: .92rem; min-height: 1.2em; }
+.nk-say.right { color: var(--ok); background: var(--ok-bg); border-left: 4px solid var(--ok); padding: .5rem .7rem; border-radius: 0 8px 8px 0; }
+.nk-say.notyet { color: var(--ny); background: var(--ny-bg); border-left: 4px solid #d97706; padding: .5rem .7rem; border-radius: 0 8px 8px 0; }
+.nk-say.shown { background: color-mix(in srgb, var(--accent) 7%, white); border-left: 4px solid var(--accent); padding: .5rem .7rem; border-radius: 0 8px 8px 0; }
+.nk-again { display: block; font-size: .85rem; opacity: .85; margin-top: .2rem; }
+
+/* Confident mode hides every hint on the page */
+body[data-mode="confident"] .hint { display: none; }
+.hint { font-size: .88rem; color: var(--ink-2); }
+
+.nk-mode { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: .6rem 0; }
+.nk-mode fieldset { display: inline-flex; align-items: center; gap: .2rem; margin: 0; padding: .15rem; border: 1px solid var(--line); border-radius: 99px; background: #fff; }
+.nk-mode legend { float: left; padding: 0 .5rem 0 .6rem; margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.nk-mode label { margin: 0; padding: .25rem .7rem; border-radius: 99px; font-size: .85rem; cursor: pointer; }
+.nk-mode label:has(input:checked) { background: var(--accent); color: #fff; }
+.nk-mode label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nk-mode input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.nk-mode .nk-note { font-size: .82rem; color: var(--ink-2); }
+
+.nk-check, .nk-pause, .nk-exit, .nk-banner, .nk-stage { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem; margin: 1rem 0; }
+.nk-pause { border-left: 4px solid var(--accent); }
+.nk-q + .nk-q { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--line); }
+.nk-prompt { font-weight: 600; margin: 0 0 .6rem; }
+.nk-options { display: flex; flex-wrap: wrap; gap: .5rem; }
+.nk-opt { margin: 0; padding: .5rem .9rem; min-height: 44px; font-size: .92rem; text-align: left; background: #fff; color: inherit; border: 1.5px solid var(--line); border-radius: 10px; }
+.nk-opt:hover:not(:disabled) { border-color: var(--accent); background: #fff; color: inherit; }
+.nk-opt.picked { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, white); }
+.nk-opt.picked.right { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+.nk-opt.picked.right::before { content: "✓ "; }
+.nk-opt.picked.notyet { border-color: #d97706; background: var(--ny-bg); color: var(--ny); }
+.nk-opt:disabled { opacity: 1; cursor: default; }
+.nk-opt:disabled:not(.picked) { opacity: .55; }
+
+.nk-faded { display: grid; gap: 1rem; }
+.nk-stage { margin: 0; }
+.nk-stage.locked > :not(.nk-tag):not(.nk-skip) { display: none; }
+.nk-stage.locked { opacity: .75; background: transparent; border-style: dashed; }
+.nk-stage.finished { border-color: color-mix(in srgb, var(--ok) 40%, white); }
+.nk-n { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--accent); color: #fff; }
+.nk-sub { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-2); margin-left: .4rem; }
+.nk-steps { padding-left: 1.2rem; margin: .4rem 0; }
+.nk-steps li { margin-bottom: .8rem; }
+.nk-explain { font-size: .9rem; color: var(--ink-2); margin: .2rem 0 0; }
+.nk-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: .4rem; }
+.nk-row input { width: 7rem; margin: 0; height: 44px; padding: .3rem .6rem; }
+.nk-row button, .nk-next, .nk-skip, .nk-save { margin: 0; padding: .45rem .9rem; min-height: 44px; font-size: .9rem; width: auto; }
+.nk-unit { font-weight: 600; }
+.nk-hint { margin: .3rem 0 0; }
+
+.nk-tray, .nk-slots { display: flex; flex-wrap: wrap; gap: .5rem; }
+.nk-tray { min-height: 52px; padding: .5rem; border: 1px dashed var(--line); border-radius: 12px; background: var(--paper); margin-bottom: .8rem; }
+.nk-card { margin: 0; padding: .45rem .8rem; min-height: 44px; font-size: .9rem; background: #fff; color: inherit; border: 1.5px solid var(--ink-2); border-radius: 10px; cursor: grab; touch-action: none; width: auto; }
+.nk-card:hover:not(:disabled) { background: #fff; color: inherit; border-color: var(--accent); }
+.nk-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.nk-card.dragging { position: relative; z-index: 30; cursor: grabbing; box-shadow: 0 8px 20px -8px rgba(0,0,0,.4); }
+.nk-card.right { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); opacity: 1; cursor: default; }
+.nk-slot { flex: 1 1 9rem; min-height: 84px; padding: .5rem .6rem; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; display: flex; flex-direction: column; gap: .4rem; }
+.nk-slot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nk-match.holding .nk-slot { border-color: var(--accent); border-style: dashed; cursor: pointer; }
+.nk-slot-name { font-size: .82rem; font-weight: 600; }
+.nk-drop { display: flex; flex-wrap: wrap; gap: .3rem; }
+
+/* labels on a picture */
+.nk-diagram { position: relative; }
+.nk-labels { position: absolute; inset: 0; pointer-events: none; }
+.nk-label { position: absolute; transform: translate(-50%, -50%); --c: var(--ink-1, #1c1917); color: var(--c); font: 600 .78rem/1.2 var(--pico-font-family); background: rgba(255,255,255,.92); padding: .1rem .35rem; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--c) 35%, white); white-space: nowrap; }
+.nk-label[data-align="left"] { transform: translate(0, -50%); }
+.nk-label[data-align="right"] { transform: translate(-100%, -50%); }
+
+.nk-exit .nk-step { margin: .8rem 0; border: 0; padding: 0; }
+.nk-exit fieldset label { display: block; margin: .3rem 0; }
+.nk-exit output { display: block; font-weight: 600; color: var(--accent); }
+.nk-exit input[type=range] { margin: .4rem 0 .2rem; }
+.nk-banner.due { border-left: 6px solid var(--accent); }
+.nk-banner .nk-check { border: 0; padding: 0; margin: 1rem 0 0; }
+.nk-back { font-size: .88rem; margin: .8rem 0 0; }
+.nk-why { margin: 1rem 0; }
+.nk-dialog h4 { margin: 1.1rem 0 .2rem; font-size: 1rem; }
+.nk-dialog p { margin: 0 0 .3rem; }
+.nk-src { font-size: .8rem; color: var(--ink-2); }
+
+/* a lesson's parts ("segments"): a text column beside its picture, the picture staying in view on wide screens */
+.seg-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem; align-items: start; }
+.seg-grid > .seg-pic { position: sticky; top: 4.2rem; }
+.beat { padding: .9rem 0; border-top: 1px solid var(--line); }
+.beat:first-child { border-top: 0; }
+.beat h3 { font-size: 1.15rem; margin-bottom: .4rem; }
+.beat p { margin-bottom: .4rem; }
+@media (max-width: 800px) {
+  .seg-grid { grid-template-columns: 1fr; gap: 1rem; }
+  /* on phones the picture and its controls stay at the top while the text scrolls under them */
+  .seg-grid > .seg-pic { order: -1; top: 3.2rem; z-index: 5; background: var(--paper); }
+  .nk-slot { flex-basis: 45%; }
+}
+
+/* a guess before a "Try this" */
+.nk-gate { margin: .6rem 0; padding: .7rem .8rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; background: #fff; }
+.nk-gate .nk-skip { margin-top: .5rem; border: 0; padding: .2rem 0; min-height: 0; text-decoration: underline; background: none; color: var(--ink-2); }
+ol.try li > [hidden] { display: none; }
