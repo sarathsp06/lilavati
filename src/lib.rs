@@ -31,6 +31,7 @@
 //! - `ftc`: the fundamental theorem of calculus: the area so far, the squeezed sliver, F(b) − F(a).
 //! - `growth`: e and exponential growth: compounding n times a year, (1 + 1 ÷ n)ⁿ → e, slope = height, doubling times.
 //! - `diffeq`: differential equations: a rule for the rate of change, slope fields, Euler's steps, equilibria.
+//! - `circuits`: electricity: Ohm's law, R = ρ·l ÷ A, series and parallel resistors, power, Joule heating, kWh.
 pub mod fourier;
 pub mod motion;
 pub mod orbit;
@@ -66,3 +67,4 @@ pub mod chain;
 pub mod ftc;
 pub mod growth;
 pub mod diffeq;
+pub mod circuits;

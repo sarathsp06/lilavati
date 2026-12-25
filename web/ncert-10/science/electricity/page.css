@@ -1,0 +1,57 @@
+/* Electricity (NCERT Class 10). One colour, one meaning, for the whole lesson, in the pictures and in the text.
+   Each is checked against white (WCAG AA wants 4.5:1 for text, 3:1 for shapes):
+     --volt  potential difference V (the push)   amber   #a16207  4.9:1
+     --amp   current I (the flow)                cyan    #0e7490  5.4:1
+     --ohm   resistance R (the squeeze)          coral   #be123c  6.3:1
+     --watt  power P and energy (H, kWh)         violet  #6d28d9  7.1:1 */
+:root { --volt: #a16207; --amp: #0e7490; --ohm: #be123c; --watt: #6d28d9; }
+.cV { color: var(--volt); font-weight: 600; } .cI { color: var(--amp); font-weight: 600; }
+.cR { color: var(--ohm); font-weight: 600; } .cP { color: var(--watt); font-weight: 600; }
+
+.block > h2 .n { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--accent); color: #fff; font-family: var(--pico-font-family); font-size: .7em; margin-right: .45em; vertical-align: .12em; }
+.block h3.sub { margin-top: 2.2rem; font-size: 1.25rem; }
+.lead { margin-bottom: 1rem; }
+
+/* a picture with its controls right under it */
+.seg-pic figure { margin: 0; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+.seg-pic figcaption { font-size: .84rem; color: var(--ink-2); padding: .4rem .8rem; border-top: 1px solid var(--line); min-height: 2.4em; }
+.ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .3rem .9rem; align-items: end; padding: .5rem .2rem 0; }
+.ctl label { margin: 0; font-size: .86rem; min-height: 44px; display: flex; flex-direction: column; justify-content: flex-end; }
+.ctl label b { font-family: var(--pico-font-family-monospace); }
+.ctl label.box { flex-direction: row; align-items: center; justify-content: flex-start; gap: .4rem; }
+.ctl input[type=range] { margin: .1rem 0 .3rem; }
+.ctl input[type=checkbox] { margin: 0; flex: none; }
+.ctl select, .ctl input[type=number] { margin: .1rem 0 0; height: 44px; padding: .2rem 2rem .2rem .6rem; font-size: .88rem; }
+.ctl input[type=number] { padding-right: .6rem; }
+.ctl button { margin: 0; min-height: 44px; padding: .3rem .8rem; font-size: .88rem; }
+.ctl :focus-visible, .seg-pic :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* the working written out under a picture, in the lesson's colours */
+.work { margin: .5rem .2rem 0; font-size: .9rem; line-height: 1.5; }
+.work p { margin: 0 0 .25rem; }
+.work .big { font-weight: 700; }
+.formula small { display: block; font-family: var(--pico-font-family-sans-serif); color: var(--ink-2); margin-top: .3rem; font-size: .85rem; }
+.beat .formula { white-space: normal; }
+.goal { font-size: .9rem; margin: .4rem 0 0; }
+.goal b.got { color: #166534; }
+
+/* the circuit symbols on their cards */
+.nk-card svg { display: block; width: 76px; height: 40px; color: var(--ink-1); }
+#symbols .nk-slot { flex-basis: 10rem; }
+#deal { width: auto; margin: .6rem 0 0; min-height: 44px; }
+
+@media (max-width: 800px) {
+  .ctl { grid-template-columns: repeat(auto-fit, minmax(6.2rem, 1fr)); gap: .1rem .6rem; padding-bottom: .3rem; }
+  .ctl label { font-size: .78rem; }
+  .seg-pic figcaption { font-size: .76rem; padding: .25rem .6rem; }
+  .work { font-size: .8rem; line-height: 1.35; }
+  .seg-grid > .seg-pic { border-bottom: 1px solid var(--line); padding-bottom: .2rem; }
+  #symbols .nk-slot { flex-basis: 45%; }
+}
+
+/* The site's style.css has an older .hint (a grey note laid over a canvas: absolute, centred). The track's hints
+   are ordinary paragraphs, so put them back in the flow. Confident mode's "display: none" in kit.css still wins. */
+p.hint { position: static; inset: auto; display: block; place-items: initial; text-align: left; pointer-events: auto; color: var(--ink-2); margin: .3rem 0 .4rem; }
+/* matchBoard's slots carry role="button", which Pico paints with white text; on their white cards the names vanish. */
+.nk-match .nk-slot { color: var(--ink-1); text-align: left; font-weight: 400; }
+.nk-match .nk-slot:hover, .nk-match .nk-slot:focus { color: var(--ink-1); background: #fff; }
