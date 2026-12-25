@@ -4,6 +4,8 @@
 // subtraction, the area so far going down below the axis, and the start sliding to show the "+ C".
 import init, { ftc_f, ftc_anti, ftc_area, ftc_domain, ftc_heights, ftc_area_curve, ftc_sum, ftc_sums_doubling, ftc_sliver, ftc_squeeze, ftc_slope_of_area, ftc_zeros, ftc_signed } from '../pkg/lilavati.js';
 import { share } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -500,6 +502,56 @@ for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener(
 useKind(0); setAuto(auto);
 readout();
 requestAnimationFrame(frame);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+{
+  const GUESS = [
+    { prompt: 'The flow into the bath is highest at the start, and then the tap is slowly turned down. The water in the bath (the lower graph) will climb…', options: [
+      { label: 'fastest at the start', right: true, why: 'The water rises exactly as fast as the flow is high, and the flow is highest at the start.' },
+      { label: 'at a steady pace', why: 'Only a steady flow would do that. This flow keeps dropping, so the climb keeps easing off.' },
+      { label: 'fastest later, when more water is in', why: 'How much is already in does not matter. The climb at each moment is set by the flow at that moment.' }] },
+    { prompt: 'At x = 3.81 the flow is exactly 0: the tap just keeps up with the open plug. At that moment the water in the bath is…', options: [
+      { label: 'at 0: the bath is empty', why: 'It is the flow that is 0, not the water. Everything that ran in before is still there.' },
+      { label: 'at its highest', right: true, why: 'Up to here the flow was above 0 and added water. After it the flow is below 0 and takes water away.' },
+      { label: 'at its lowest', why: 'The flow was above 0 all the way to this moment, so the water has been rising, not falling.' }] },
+    { prompt: 'Under the line y = x from 0 to 3 there is a triangle, 3 wide and 3 tall. Its area is…', options: [
+      { label: '3', why: 'That is the height of the line at x = 3, which is the slope of the area there. The area is half of 3 · 3.' },
+      { label: '4.5', right: true, why: 'Half of base times height: ½ · 3 · 3.' },
+      { label: '9', why: 'That is the whole 3 by 3 square. The triangle is half of it.' }] },
+    { prompt: 'Slide the start a to the left under the parabola, so that more area is counted at every x. The slope of the lower graph at x will…', options: [
+      { label: 'get steeper', why: 'The lower graph gets higher, not steeper. Its slope at x is the height of the curve at x, and that has not moved.' },
+      { label: 'stay exactly the same', right: true, why: 'A new start adds the same extra area at every x: a constant. The slope at x is still the curve’s height there.' },
+      { label: 'get flatter', why: 'The slope at x is the height of the curve at x, wherever the area starts.' }] },
+    { prompt: 'Nobody can write a formula in ordinary functions for the area under the bell curve. Is the slope of its area so far still the height of the bell?', options: [
+      { label: 'Yes, at every x', right: true, why: 'The theorem is about the area, not about a formula for it. The area so far exists, and it grows as fast as the bell is high.' },
+      { label: 'No: without a formula there is no area function', why: 'The area is there whether or not anyone can write it down. The page measures it by adding up.' },
+      { label: 'Only near the middle', why: 'It holds at every x. Out in the tails the bell is low, so the area grows slowly there, as the theorem says.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. The numbers come from ftc.rs.
+  const r4 = v => Math.round(v * 1e4) / 1e4;
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'The area under y = x·x from 1 to 2', steps: [
+      { text: 'A function whose slope is x·x is F(x) = x·x·x ÷ 3. At the far end, F(2) = 8 ÷ 3 =', answer: r4(ftc_anti(2, 2)), explain: 'Step 4 of this page names this F for the parabola.' },
+      { text: 'At the start, F(1) = 1 ÷ 3 =', answer: r4(ftc_anti(2, 1)), explain: 'Two values of F are all the theorem needs.' },
+      { text: 'Subtract: F(2) − F(1) =', answer: r4(ftc_area(2, 1, 2)), explain: 'That is the exact area, 7 ÷ 3.' },
+      { text: 'Check the slow way: 4 rectangles, each as tall as the curve at its middle, add up to', answer: r4(ftc_sum(2, 1, 2, 4)), explain: 'Close already, and more rectangles creep closer. The subtraction was exact at once.' }] },
+    { kind: 'completion', title: 'The area under the line y = x from 1 to 4', intro: 'The value at the far end is done. You find the value at the start and subtract.', steps: [
+      { text: 'A function whose slope is x is F(x) = x·x ÷ 2. At the far end, F(4) = 16 ÷ 2 =', answer: ftc_anti(1, 4), given: true },
+      { text: 'At the start, F(1) =', answer: ftc_anti(1, 1), hint: 'Put x = 1 into x·x ÷ 2.', explain: '1·1 ÷ 2.' },
+      { text: 'The area, F(4) − F(1) =', answer: ftc_area(1, 1, 4), hint: '8 take away the value you just found.', explain: 'The shape is a trapezoid, 3 wide, 1 tall at one end and 4 at the other: 3 × (1 + 4) ÷ 2 gives the same.' },
+      { text: 'Check: 3 rectangles, 1 wide, as tall as the line at 1.5, 2.5 and 3.5, add up to', answer: ftc_sum(1, 1, 4, 3), given: true, explain: 'For a straight line the middle rectangles are exact.' }] },
+    { kind: 'independent', title: 'The area under the wave y = sin x from 0 to π', intro: 'You will need: a function whose slope is sin x is F(x) = −cos x. Also cos(π) = −1 and cos(0) = 1. Mind the minus signs.', steps: [
+      { text: 'At the far end, F(π) = −cos(π) =', answer: r4(ftc_anti(3, Math.PI)), hint: 'cos(π) = −1, and F has a minus in front.', explain: 'Minus (−1) is +1.' },
+      { text: 'At the start, F(0) = −cos(0) =', answer: r4(ftc_anti(3, 0)), hint: 'cos(0) = 1, and F has a minus in front.', explain: 'F does not have to be 0 at the start. Only the difference matters.' },
+      { text: 'The area, F(π) − F(0) =', answer: r4(ftc_area(3, 0, Math.PI)), hint: 'Taking away −1 is adding 1.', explain: '1 − (−1). One whole hump of the sine wave has area exactly 2.' },
+      { text: 'Check: 4 middle rectangles add up to', answer: r4(ftc_sum(3, 0, Math.PI, 4)), given: true, explain: `With 1,024 rectangles the sum is ${ftc_sum(3, 0, Math.PI, 1024).toFixed(6)}. The subtraction gave 2 at once.` }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the curve, the edge slider and the two step sliders are controls; the start,
 // the exact edge and whether the edge is sweeping by itself live here

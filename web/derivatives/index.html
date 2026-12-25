@@ -32,6 +32,7 @@
   <!-- /share -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../learn/learn.css">
   <link rel="stylesheet" href="page.css">
   <style>
     .pick { display: flex; align-items: center; gap: .7rem; margin: 0 0 .6rem; font-weight: 600; }
@@ -176,6 +177,13 @@
       </div>
     </section>
 
+    <section id="practice" data-label="Your turn" class="block">
+      <h2>Your turn</h2>
+      <p class="lead">Watching the line swing round is not the same as working out a slope. Here is the shrinking step three times: done for you, half done, then yours. Nothing is scored.</p>
+      <div id="mode"></div>
+      <div id="faded"></div>
+    </section>
+
     <section id="symbols" data-label="In symbols" class="block reveal">
       <h2>In symbols</h2>
       <p class="lead">Reading the symbols: <strong>s(t)</strong> is the position at time t, <strong>v</strong> speed, <strong>a</strong> acceleration. <strong>h</strong> is a short stretch of time. <strong>ds/dt</strong> is read "the rate of change of s with t" (not s divided by d·t); <strong>d²s/dt²</strong> is the rate of change of that rate. <strong>∫₀ᵀ … dt</strong> means "add up, from time 0 to time T".</p>
@@ -217,6 +225,12 @@
         <li><strong>Not:</strong> "Negative acceleration means slowing down." <strong>But:</strong> it means the velocity is going down. If you're already going backwards, that makes you go backwards faster.</li>
         <li><strong>Not:</strong> "The graph shows the path." <strong>But:</strong> a position-time graph shows where along a line, against time. A curve going up and down is moving forwards and backwards, not over a hill.</li>
       </ul>
+    </section>
+
+    <section id="exit" data-label="Before you go" class="block">
+      <h2>Before you go</h2>
+      <p class="lead">Two questions about you, not about the maths. Your answers stay in this browser.</p>
+      <div id="ticket"></div>
     </section>
 
     <section id="next" data-label="Next" class="block"></section>

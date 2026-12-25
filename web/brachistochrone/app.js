@@ -3,6 +3,8 @@
 // (src/brachistochrone.rs): positions in metres, x to the right and y *down* from A.
 import init, { speed_at_depth, cycloid_params, cycloid_points, line_points, arc_points, slide_time, slide_segment_times, slide_speeds, slide_position, slide_resample, snell_path } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, lowStakesCheck, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 
@@ -407,6 +409,60 @@ function frame(now) {
 }
 build();
 requestAnimationFrame(frame);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+{
+  const GUESS = [
+    { prompt: 'Three tracks from A to B: a straight line, a circular arc that starts straight down, and the cycloid. Which ball is the quickest in the first moments of the race?', options: [
+      { label: 'The straight one', why: 'It is the shortest track, but its gentle slope builds speed slowly.' },
+      { label: 'The arc', right: true, why: 'It starts straight down, the steepest start of the three. But its track is the longest, and it still arrives after the cycloid.' },
+      { label: 'The cycloid', why: 'It arrives first, but here the arc dives even more steeply at the start.' }] },
+    { prompt: 'B is now far to the right and only a little below A. The cycloid from A to B will…', options: [
+      { label: 'run almost straight to B', why: 'A nearly level track would leave the ball crawling. The cycloid goes down for speed first.' },
+      { label: 'dip well below B and climb back up', right: true, why: 'The dip buys speed for the long way across. It is much longer than the straight line, and it still wins.' },
+      { label: 'lose to the straight line this time', why: 'The cycloid is the fastest track for every A and B, even when it is much the longer one.' }] },
+    { prompt: 'Your track starts almost level and saves its drop for the end. Against the straight line, your ball will…', options: [
+      { label: 'win, thanks to its fast finish', why: 'The finish is fast but short. Most of the time goes on the level start, with almost no speed.' },
+      { label: 'tie: same drop, same time', why: 'The same drop gives the same speed at B, not the same time. What matters is when the speed is earned.' },
+      { label: 'lose badly', right: true, why: 'It crawls along the level start. Speed earned early is used for the whole trip; this track earns it last.' }] },
+    { prompt: 'This track drops straight down, curves round and runs level to B, so the ball has full speed as early as possible. Will it beat the cycloid?', options: [
+      { label: 'Yes, nothing gets speed sooner', why: 'It does get speed soonest, but its path is a full drop plus the whole way across: too long.' },
+      { label: 'No, its path is too long', right: true, why: 'Every part is fast; there is just too much of it. The cycloid balances early speed against length better.' },
+      { label: 'They tie', why: 'Only one track is the fastest, and it is the cycloid.' }] },
+    { prompt: 'Gravity on the Moon is about 6 times weaker than on Earth. The order in which the balls arrive will…', options: [
+      { label: 'stay the same', right: true, why: 'Every time grows by the same factor, about 2.5. The fastest track is a matter of shape, not of gravity.' },
+      { label: 'reverse', why: 'Weaker gravity slows every ball by the same factor, so nobody overtakes.' },
+      { label: 'become a tie', why: 'Every time is multiplied by the same number, so the gaps grow too. They do not close.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Your turn: the idea used on cases the page has not shown.
+  lowStakesCheck($('check1'), {
+    prompt: 'Two tracks join the same A and B and are equally long. One drops steeply and then runs nearly level. The other is its mirror image: nearly level first, then the steep drop. Which ball arrives first?', options: [
+      { label: 'The one that drops first', right: true, why: 'It is deeper, and so faster, along the whole way.' },
+      { label: 'The one that drops last', why: 'It spends the long level part with almost no speed.' },
+      { label: 'Neither: same length, same drop, same time', why: 'They do reach B at the same speed. But time is length ÷ speed piece by piece, and the two balls are not equally fast along the way.' }],
+    justify: { prompt: 'And why?', options: [
+      { label: 'Its track is shorter', why: 'The two tracks are equally long.' },
+      { label: 'It is going faster when it reaches B', why: 'Both balls have dropped the same height at B, so they arrive at the same speed.' },
+      { label: 'It gets its speed early and uses it on all the rest of the track', right: true, why: 'Speed depends on depth. The ball that drops first is deep, and fast, for almost the whole trip.' }] } });
+  lowStakesCheck($('check2'), {
+    prompt: 'Now B is straight below A. Which track gets the ball there soonest?', options: [
+      { label: 'A curve that swings out to one side and comes back', why: 'Swinging sideways only adds length. Nothing gains speed sooner than a straight fall.' },
+      { label: 'The straight drop', right: true, why: 'Here the shortest track is also the steepest possible start, so there is nothing to trade. The cycloid from A to B flattens into this straight line.' },
+      { label: 'Any smooth track: they all tie', why: 'They all arrive at the same speed, but not at the same time. A longer way round takes longer.' }] });
+  lowStakesCheck($('check3'), {
+    prompt: 'A track is cut into two pieces, each 1 metre long. On the first piece the ball averages 1 m/s, on the second 4 m/s. Each piece takes its length ÷ its average speed. Which piece takes longer?', options: [
+      { label: 'The first, 4 times as long', right: true, why: '1 ÷ 1 = 1 second against 1 ÷ 4 = 0.25 seconds.' },
+      { label: 'The second, 4 times as long', why: 'The faster piece is over sooner: 1 ÷ 4 = 0.25 seconds, against 1 second for the first.' },
+      { label: 'Neither: the pieces are equally long', why: 'Equal lengths, but time is length ÷ speed, and the speeds differ by 4.' }],
+    justify: { prompt: 'So what should a fast track do about its slow start?', options: [
+      { label: 'Stay level at first, to keep the track short', why: 'Level means no drop, and no drop means no speed: the slow part would last longer.' },
+      { label: 'Drop steeply at once, so the slow stretch is short', right: true, why: 'The pieces near the start cost the most, so the track should get through them quickly by gaining depth fast.' },
+      { label: 'Nothing: the slow start costs the same on every track', why: 'Every track starts from rest, but a steep start leaves the slow speeds behind much sooner.' }] } });
+  exitTicket($('ticket'), BANK);
+}
 
 // people exploring together see the same A, B and drawn track (gravity and the buttons are shared by Together itself)
 share(() => ({ A, B, mine }), s => {

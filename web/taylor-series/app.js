@@ -5,6 +5,8 @@
 // either side of the radius, and the error against the first term left out.
 import init, { tcurve, coefficients, terms, taylor, radius, good_range } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -475,6 +477,59 @@ for (const id in FIGS) FIGS[id](still ? 1e3 : 0);
 requestAnimationFrame(frame);
 new ResizeObserver(() => readout()).observe(cv);
 drawIdea(); new ResizeObserver(drawIdea).observe($('ideaCanvas'));
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+{
+  const GUESS = [
+    { prompt: 'The terms of sin x are added one at a time. The green band, where the polynomial is within 0.01 of the curve, will…', options: [
+      { label: 'grow wider', right: true, why: 'Each new term bends the polynomial back towards the curve a little further out.' },
+      { label: 'stay as wide, with a tighter fit inside', why: 'The fit does tighten near a, and the stretch where it is good also reaches further out.' },
+      { label: 'shrink', why: 'For sin x more terms always help: the series works for every x.' }] },
+    { prompt: 'x = 0.6458 is 37° in radians. How many terms of the series does it take to get sin(37°) right to seven decimal places?', options: [
+      { label: '4', right: true, why: 'The terms shrink fast: 0.64577, then 0.044883, 0.00093587, 0.0000092923.' },
+      { label: 'About 20', why: 'Far fewer. Each term has a higher power of 0.6458 on top and a much bigger factorial underneath.' },
+      { label: 'About 100', why: 'Far fewer. By the fourth term the size is already below 0.00001.' }] },
+    { prompt: 'eˣ at x = 1 is 1 + 1 + 1/2 + 1/6 + 1/24 + … As terms are added, the total will…', options: [
+      { label: 'stop at 2.5', why: 'That is the total after three terms. 1/6, 1/24 and the rest still add a little.' },
+      { label: 'close in on 2.71828', right: true, why: 'eˣ at x = 1 is the number e, and the terms shrink so fast that the total settles on it.' },
+      { label: 'grow without end', why: 'There is no end to the terms, but the factorials make them shrink so fast that the total settles.' }] },
+    { prompt: 'With terms up to power 24, the series of ln(1 + x) around 0 is excellent up to x = 1. At x = 1.5 it will be…', options: [
+      { label: 'nearly as good', why: 'Past x = 1 the terms stop shrinking and start to grow.' },
+      { label: 'a little off', why: 'Much worse than that: past 1 each term is bigger than the one before.' },
+      { label: 'wildly off', right: true, why: 'It gives −412.9 instead of 0.916. Past x = 1 the terms grow, and adding more makes it worse.' }] },
+    { prompt: 'arctan x is a smooth curve everywhere. Will its series around a = 0 work at x = 1.5?', options: [
+      { label: 'Yes: a smooth curve’s series works everywhere', why: 'Not this one. It has a trouble spot off the number line, at distance 1 from 0.' },
+      { label: 'No, it fails past 1', right: true, why: 'Around 0 the series only works within a distance of 1, although nothing on the curve looks wrong there.' },
+      { label: 'Only with more terms', why: 'Past distance 1 more terms make it worse, not better.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. The numbers come from taylor.rs.
+  const r4 = v => Math.round(v * 1e4) / 1e4, r6 = v => (Math.round(v * 1e6) / 1e6).toFixed(6);
+  const te = terms(2, 0, 3, 0.2), tc = terms(1, 0, 6, 0.5), tl = terms(3, 0, 4, 0.2);   // eˣ, cos x and ln(1 + x) around 0
+  const pe = taylor(2, 0, 2, 0.2), pc = taylor(1, 0, 4, 0.5), pl = taylor(3, 0, 3, 0.2);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'Estimate e to the power 0.2 with three terms: 1 + x + x²/2', steps: [
+      { text: 'The first term is 1, the height at 0. The second is x itself:', answer: r4(te[1]), explain: 'The slope of eˣ at 0 is 1, so this term is 1·x.' },
+      { text: 'The third term, x²/2 = 0.04 ÷ 2 =', answer: r4(te[2]), explain: 'Already ten times smaller than the second.' },
+      { text: 'Add the three: 1 + 0.2 + 0.02 =', answer: r4(pe), explain: 'Only adding and multiplying were needed.' },
+      { text: 'The true value is 1.2214. The estimate misses by', answer: r4(tcurve(2, 0.2) - pe), explain: `About the size of the first term left out, x³/6 = ${r4(te[3])}.` }] },
+    { kind: 'completion', title: 'Estimate cos(0.5) with three terms: 1 − x²/2 + x⁴/24', intro: 'cos has only even powers. The first two terms are done. You work out the third and add up.', steps: [
+      { text: 'The first term, the height at 0:', answer: tc[0], given: true },
+      { text: 'The second term, −x²/2 = −0.25 ÷ 2 =', answer: r4(tc[2]), given: true },
+      { text: 'The third term, x⁴/24 =', answer: r4(tc[4]), tol: 0.0002, hint: 'x⁴ = 0.5·0.5·0.5·0.5 = 0.0625. Divide by 24.', explain: 'About 48 times smaller than the second term.' },
+      { text: 'Add the three:', answer: r4(pc), tol: 0.0005, hint: '1 − 0.125 + the term you just found.', explain: 'Three terms, four decimal places.' },
+      { text: `The true cos(0.5) is ${r6(tcurve(1, 0.5))}. The three terms give ${r6(pc)}, a miss of ${r6(pc - tcurve(1, 0.5))}.`, explain: `Again about the size of the first term left out, x⁶/720 = ${r6(-tc[6])}.` }] },
+    { kind: 'independent', title: 'Estimate ln(1.2) with three terms', intro: 'You will need: the series of ln(1 + x) around 0 starts x − x²/2 + x³/3, and ln(1.2) is ln(1 + x) at x = 0.2.', steps: [
+      { text: 'The first term is x = 0.2. The second term, −x²/2 =', answer: r4(tl[2]), tol: 0.0005, hint: 'x² = 0.04. Halve it, and keep the minus sign.', explain: '−0.04 ÷ 2.' },
+      { text: 'The third term, x³/3 =', answer: r4(tl[3]), tol: 0.0002, hint: 'x³ = 0.008. Divide by 3.', explain: 'Here the bottoms are 2, 3, 4, … and not factorials, so these terms shrink more slowly than those of eˣ.' },
+      { text: 'Add the three:', answer: r4(pl), tol: 0.0005, hint: '0.2 − 0.02 + the term you just found.', explain: '0.2 − 0.02 + 0.0027.' },
+      { text: 'The true value is 0.1823. The estimate misses by about', answer: r4(pl - tcurve(3, 0.2)), tol: 0.00015, hint: 'Take 0.1823 away from your total.', explain: `About the size of the next term, x⁴/4 = ${r4(-tl[4])}. This series only works for x up to 1; at 0.2 you are well inside.` }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the curve and the number of terms are controls; a, x and whether the
 // terms are being added by themselves live here

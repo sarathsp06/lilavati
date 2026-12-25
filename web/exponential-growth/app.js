@@ -6,6 +6,8 @@
 import init, { e_number, compound, balance_at, balances, simple, power, secant_slope, ratio_h, slope_ratio, slope,
   time_to_reach, doubling_time, doubling_time_paid, rule_of_70, overtake, power_factor, exp_factor, factor_turn, race_logs, doublings } from '../pkg/lilavati.js';
 import { share } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -392,6 +394,57 @@ for (const id in FIGS) FIGS[id](still ? 1e3 : 0);
 requestAnimationFrame(frame);
 new ResizeObserver(() => readout()).observe(cv);
 drawIdea(); new ResizeObserver(drawIdea).observe($('ideaCanvas'));
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+{
+  const GUESS = [
+    { prompt: '£1 at 100% a year. Paid once, at the end, you have £2. Pay the same 100% in more and more, smaller and smaller pieces. The year-end total will…', options: [
+      { label: 'stay at £2', why: 'It grows a little: interest paid early starts earning interest itself.' },
+      { label: 'grow, but settle below £3', right: true, why: 'Each extra split gains less than the one before, and the totals settle on £2.71828.' },
+      { label: 'keep growing without end', why: 'Each extra split gains less than the last. The totals never pass £2.71828.' }] },
+    { prompt: 'At 7% a year, about what does £1 become in 10 years?', options: [
+      { label: '£1.70', why: 'That adds 7p ten times, with no interest on the interest. Each year’s 7% is taken of a bigger balance.' },
+      { label: 'about £2', right: true, why: 'It has about doubled: £1.9672 paid yearly, £2.0138 paid every instant.' },
+      { label: 'about £7', why: 'The 7 is a percent a year, not a multiplier. Ten years at 7% about doubles the £1.' }] },
+    { prompt: 'Paid every instant, 100% for 1 year turns £1 into £2.71828. Half the rate for twice the time, 50% for 2 years, gives…', options: [
+      { label: 'less', why: 'Paid every instant, a slower rate over a longer time comes to the same thing.' },
+      { label: 'the same £2.71828', right: true, why: 'Only the rate times the time matters: 1 × 1 = 0.5 × 2.' },
+      { label: 'more', why: 'The extra year is paid for by the halved rate, exactly.' }] },
+    { prompt: '100% a year for 10 years, paid once a year: the £1 doubles every year. It ends at…', options: [
+      { label: '£11', why: 'That adds £1 a year: the straight line. Doubling multiplies by 2 each year.' },
+      { label: '£20', why: 'That is 2 × 10. Ten doublings are 2 multiplied by itself 10 times.' },
+      { label: '£1,024', right: true, why: '2 multiplied by itself 10 times.' }] },
+    { prompt: 'At −50% a year, taken off every instant, £1 halves about every 1.39 years. Will it ever reach £0?', options: [
+      { label: 'Yes, after 2 years', why: 'Only if 50p were taken each year. Each moment takes a share of what is left, and that keeps shrinking.' },
+      { label: 'Yes, after 2.78 years', why: 'That is two halvings, which leaves a quarter: 25p.' },
+      { label: 'No, never quite', right: true, why: 'Half of something is never nothing: 50p, 25p, 12.5p, and so on.' }] },
+  ];
+  document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+  // Worked example → you finish it → on your own. The numbers come from growth.rs.
+  const r4 = v => Math.round(v * 1e4) / 1e4, r2 = v => Math.round(v * 100) / 100;
+  const d5 = doubling_time(0.05), d2 = doubling_time(0.02), h10 = doubling_time(-0.1);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'Savings grow at 5% a year, added every instant. How long until they double?', steps: [
+      { text: 'The quick way, the rule of 70: 70 ÷ 5 =', answer: rule_of_70(5), unit: 'years', explain: 'Divide 70 by the percent a year.' },
+      { text: 'More exactly: 5% is r = 0.05, and the doubling time is 0.693 ÷ r = 0.693 ÷ 0.05 =', answer: r2(d5), unit: 'years', explain: 'The rule of 70 is this, with 69.3 rounded up.' },
+      { text: 'Check: £1 after 13.86 years is e^(0.05 × 13.86) =', answer: r4(compound(0.05, 0, d5)), explain: 'It has doubled.' },
+      { text: 'The next doubling takes just as long. After 2 × 13.86 = 27.73 years, £1 has become', answer: r4(compound(0.05, 0, 2 * d5)), explain: 'Every doubling takes the same time, whether from £1 to £2 or from £2 to £4.' }] },
+    { kind: 'completion', title: 'A town grows by 2% a year. When is it twice as big, and when four times?', intro: 'The quick rule is done. You find the more exact time, then the time to four times the size.', steps: [
+      { text: 'The rule of 70: 70 ÷ 2 =', answer: rule_of_70(2), unit: 'years', given: true },
+      { text: 'More exactly, with r = 0.02: 0.693 ÷ 0.02 =', answer: r2(d2), unit: 'years', tol: 0.1, hint: 'Dividing by 0.02 is the same as multiplying by 50.', explain: 'A little under the rule’s 35.' },
+      { text: 'Four times as big is two doublings. That takes', answer: r2(2 * d2), unit: 'years', tol: 0.2, hint: 'Twice the doubling time you just found.', explain: 'Not four times as long: twice as long. Each doubling takes the same time.' },
+      { text: 'Check: e^(0.02 × 69.31) =', answer: r4(compound(0.02, 0, 2 * d2)), given: true, explain: 'Four times the size.' }] },
+    { kind: 'independent', title: 'A sum shrinks at 10% a year (rate −10%), taken off every instant. How long is its half-life?', intro: 'A negative rate halves where a positive one doubles, in the same length of time. All four numbers are yours.', steps: [
+      { text: 'The rule of 70 gives a half-life of about', answer: rule_of_70(-10), unit: 'years', tol: 0.15, hint: '70 ÷ the percent a year. Leave the minus sign out.', explain: '70 ÷ 10.' },
+      { text: 'More exactly, 0.693 ÷ 0.10 =', answer: r2(h10), unit: 'years', tol: 0.02, hint: 'Dividing by 0.10 is multiplying by 10.', explain: 'After this long, half is left.' },
+      { text: 'After two half-lives (13.86 years), the fraction of the sum still left is', answer: r4(compound(-0.1, 0, 2 * h10)), tol: 0.005, hint: 'Half, then half of that. Write it as a decimal.', explain: 'A half of a half: one quarter.' },
+      { text: 'Only an eighth is left after how many years?', answer: r2(3 * h10), unit: 'years', tol: 0.25, hint: 'An eighth is a half of a half of a half: three half-lives.', explain: `Three half-lives. Check: e^(−0.10 × ${r2(3 * h10)}) = ${r4(compound(-0.1, 0, 3 * h10))}.` }] },
+  ] });
+  exitTicket($('ticket'), BANK);
+}
 
 // Together (together/share.js): the sliders and buttons are controls and are shared as they are; whether the
 // payments are being stepped through by themselves, and how far that has got, live here
