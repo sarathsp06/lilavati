@@ -149,7 +149,7 @@ export function pausePredict(host, spec) {
 // A stage opens when the one before it is finished (or straight away with "Skip ahead").
 const STAGE = { worked: ['1', 'Worked example', 'Read each step. Nothing to fill in yet.'], completion: ['2', 'You finish it', 'The first steps are done. You do the rest.'], independent: ['3', 'On your own', 'Same kind of problem, no scaffolding.'] };
 const close = (v, a, tol) => Number.isFinite(v) && Math.abs(v - a) <= (tol ?? Math.max(Math.abs(a) * 0.02, 0.005));
-const show = (a, unit) => `${+Number(a).toFixed(4)}${unit ? ' ' + unit : ''}`;
+const show = (a, unit) => `${String(+Number(a).toFixed(4)).replace('-', '−')}${unit ? ' ' + unit : ''}`;
 export function fadedProblem(host, spec, done) {
   own(host).classList.add('nk-faded');
   host.innerHTML = '';
@@ -177,7 +177,7 @@ export function fadedProblem(host, spec, done) {
         let misses = 0;
         const settle = text => { input.disabled = btn.disabled = true; say.className = 'nk-say right'; say.innerHTML = text; finish(); };
         const check = () => {
-          const v = parseFloat(input.value.replace(',', '.'));
+          const v = parseFloat(input.value.replace(',', '.').replace(/[−–]/g, '-'));
           if (!Number.isFinite(v)) { say.className = 'nk-say'; say.textContent = 'Type a number first.'; return; }
           if (close(v, s.answer, s.tol)) return settle(`<strong>Yes: ${show(s.answer, s.unit)}.</strong> ${s.explain || ''}`);
           misses++;
