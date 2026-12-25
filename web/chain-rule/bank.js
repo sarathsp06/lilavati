@@ -3,6 +3,11 @@
 const q = (id, sub, prompt, ...options) => ({ id, sub, prompt, options: options.map(([label, why, right]) => ({ label, why, right: !!right })) });
 export const BANK = {
   id: 'chain-rule', name: 'The chain rule', slug: 'chain-rule',
+  // for the mixed set at the end of the Calculus chapter: situations that do not name the idea
+  mix: [
+    { prompt: 'A balloon’s volume depends on its radius, and its radius depends on how long you have been blowing. You want how fast the volume grows per second.', why: 'One quantity depends on a second, which depends on a third: multiply the two rates, the outer one read at the current radius.' },
+    { prompt: 'A gearbox turns the engine’s spin into the shaft’s, and the axle turns the shaft’s into the wheels’. You want wheel turns per engine turn.', why: 'Rates through linked stages multiply.' },
+  ],
   subs: [
     { id: 'multiply', name: 'Why the rates multiply' },
     { id: 'place', name: 'Reading the outer slope at u, not at x' },

@@ -103,3 +103,7 @@ body[data-mode="confident"] .hint { display: none; }
 .nk-gate { margin: .6rem 0; padding: .7rem .8rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; background: #fff; }
 .nk-gate .nk-skip { margin-top: .5rem; border: 0; padding: .2rem 0; min-height: 0; text-decoration: underline; background: none; color: var(--ink-2); }
 ol.try li > [hidden] { display: none; }
+
+/* the mixed set at the end of a chapter */
+.nk-mix .nk-check { margin: .8rem 0; }
+.nk-mix .nk-n { font-size: .8rem; margin-right: .3rem; }

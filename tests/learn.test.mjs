@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { schedule } from '../web/learn/learn.js';
 import { BANK } from '../web/chain-rule/bank.js';
+import { readdirSync, existsSync } from 'node:fs';
 
 const DAY = 864e5;
 test('three sittings at 1, 3 and 7 days, three questions each', () => {
@@ -22,10 +23,22 @@ test('a small bank still fills every sitting', () => {
   const small = { ...BANK, questions: BANK.questions.slice(0, 4) };
   for (const p of schedule(small, 'multiply', 0)) assert.equal(p.ids.length, 3);
 });
-test('every question has exactly one right answer and a reason on every option', () => {
-  for (const q of BANK.questions) {
-    assert.equal(q.options.filter(o => o.right).length, 1, q.id);
-    for (const o of q.options) assert.ok(o.why && o.why.length > 10, q.id);
-    assert.ok(BANK.subs.some(s => s.id === q.sub), q.id);
+// every bank on the site: web/<slug>/bank.js and the NCERT lessons under web/ncert-10/
+const web = new URL('../web/', import.meta.url).pathname, slugs = [];
+for (const d of readdirSync(web)) if (existsSync(`${web}${d}/bank.js`)) slugs.push(d);
+for (const sub of ['science', 'social-studies']) if (existsSync(`${web}ncert-10/${sub}`)) for (const d of readdirSync(`${web}ncert-10/${sub}`)) if (existsSync(`${web}ncert-10/${sub}/${d}/bank.js`)) slugs.push(`ncert-10/${sub}/${d}`);
+for (const slug of slugs) test(`${slug}: its question bank is well formed`, async () => {
+  const { BANK: b } = await import(`${web}${slug}/bank.js`);
+  assert.equal(b.slug || `ncert-10/${b.path}`, slug, 'slug is the page folder');
+  assert.ok(b.id && b.name && b.subs.length >= 3 && b.subs.length <= 6, 'id, name, 3 to 6 parts');
+  assert.ok(b.questions.length >= 12, `at least 12 questions (${b.questions.length})`);
+  assert.equal(new Set(b.questions.map(q => q.id)).size, b.questions.length, 'question ids are unique');
+  for (const sub of b.subs) assert.ok(b.questions.filter(q => q.sub === sub.id).length >= 3, `at least 3 questions on ${sub.id}`);
+  for (const q of b.questions) {
+    assert.ok(b.subs.some(s => s.id === q.sub), `${q.id}: its part exists`);
+    assert.ok(q.options.length >= 3 && q.options.length <= 4, `${q.id}: 3 or 4 options`);
+    assert.equal(q.options.filter(o => o.right).length, 1, `${q.id}: exactly one right answer`);
+    for (const o of q.options) assert.ok(o.why && o.why.length > 10, `${q.id}: a reason on every option`);
   }
+  for (const m of b.mix || []) assert.ok(m.prompt && m.why && !m.prompt.toLowerCase().includes(b.name.toLowerCase()), 'a mixed-set situation does not name its own idea');
 });

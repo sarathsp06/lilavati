@@ -91,5 +91,9 @@ Notes for anyone (person or AI agent) adding to or changing this site.
   or a red "wrong"; a learner's answers and progress stay in `localStorage` and are `data-local`. Everything else in
   this file still applies (plain words, phones, Together, link previews, no scroll-driven animation, facts checked
   against the NCERT text).
+- **Learning pieces (the person's go-ahead, 2026-12-25):** every concept page asks for a guess before each "Try
+  this", has a **Your turn** section and a **Before you go** exit ticket, and a `bank.js` of recall questions that the
+  home page brings back after 1, 3 and 7 days. The pieces are in `web/learn/`; see "Learning pieces" in
+  docs/CONCEPT_PAGE.md and copy the chain rule page.
 - **Checks:** `./build.sh` runs `cargo test` for the maths and `node --test tests/*.test.mjs` for Together; open every changed page in a browser at desktop and phone
   width before deploying. Deploy steps are in [docs/DEPLOY.md](docs/DEPLOY.md).

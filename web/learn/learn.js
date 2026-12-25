@@ -9,6 +9,7 @@
 //   fadedProblem(host, spec)            worked example → you finish it → on your own
 //   matchBoard(host, spec)              put cards into slots, by drag, tap-tap or keyboard
 //   spatialDiagram(host, labels)        labels placed on a picture, next to the part they name
+//   synthesis(host, banks)             end of a chapter: which page's idea fits this situation?
 //   exitTicket(host, bank)              how sure are you + what to be asked about next; schedules the recall
 //   spacedReviewBanner(host, banks)     on the hub: the questions that are due today
 //   whyModal(host)                      "Why we teach it this way"
@@ -285,7 +286,7 @@ export function spatialDiagram(host, labels) {
 
 // ---- spaced recall -------------------------------------------------------------------------------------------
 // A bank is what a chapter exports from its bank.js:
-//   { id, name, slug (the page, from the top of the site), subs: [{ id, name }], questions: [{ id, sub, prompt, options: [{ label, right?, why }] }] }
+//   { id, name, slug (the page, from the top of the site), mix?: [{ prompt, why }] (see synthesis), subs: [{ id, name }], questions: [{ id, sub, prompt, options: [{ label, right?, why }] }] }
 // Finishing a chapter plans three short sittings, 1, 3 and 7 days later, of three questions each. The sub-topic
 // the learner asked for comes first; no question repeats until the bank runs out.
 const GAPS = [1, 3, 7];
@@ -365,6 +366,28 @@ export function spacedReviewBanner(host, banks, { root = '', quiet = false } = {
     host.append(el('p', 'nk-back', `<a href="${root}${bank.slug}/">Open ${bank.name} again</a>`));
   };
   draw();
+}
+
+// ---- the mixed set at the end of a chapter --------------------------------------------------------------------
+// banks: the banks of a chapter's pages, each with mix: [{ prompt, why }]: short situations that do NOT name
+// their idea. The learner's job is the one a single page never asks for: decide which page's idea applies.
+// Shows n situations in a shuffled order, each with four page names to choose from. No score.
+export function synthesis(host, banks, { n = 6, root = '../' } = {}) {
+  own(host).classList.add('nk-mix');
+  const rnd = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+  const deal = () => {
+    host.innerHTML = '';
+    const pool = rnd(banks.flatMap(b => (b.mix || []).map(m => ({ ...m, bank: b })))).slice(0, n);
+    pool.forEach((m, i) => {
+      const others = rnd(banks.filter(b => b !== m.bank)).slice(0, 3);
+      const box = el('div'); host.append(box);
+      lowStakesCheck(box, { prompt: `<span class="nk-n">${i + 1}</span> ${m.prompt}`, options: rnd([m.bank, ...others]).map(b => ({
+        label: b.name, right: b === m.bank,
+        why: b === m.bank ? `${m.why} <a href="${root}${b.slug}/">Open ${b.name}</a>` : (m.not?.[b.id] || `Ask what ${b.name} is for: does this situation need that?`) })) });
+    });
+    const again = el('button', 'nk-next secondary', 'Deal six more'); again.type = 'button'; again.addEventListener('click', deal); host.append(again);
+  };
+  deal();
 }
 
 // ---- why we teach it this way --------------------------------------------------------------------------------
