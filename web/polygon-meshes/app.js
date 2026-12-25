@@ -5,6 +5,8 @@
 // shrinking four times, triangles added up into the area, and normals blended across faces.
 import init, { mesh_points, mesh_triangles, corner_normals, measures, exact_measures, circle_polygons } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, lowStakesCheck, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 import { render, turn, shade, norm, cross, dot, LIGHT, AMBIENT, DIFFUSE } from './render.js';
 
 await init();
@@ -421,6 +423,60 @@ for (const id in FIGS) FIGS[id](still ? 30 : 0);
 drawStage();
 requestAnimationFrame(frame);
 new ResizeObserver(() => { idea(); readout(); }).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'A ball made of only 20 flat triangles, its corners on the true ball. Compared with the true ball, its area will be…', options: [
+    { label: 'a little more', why: 'The corners sit on the ball and the flat faces cut inside it, so nothing sticks out.' },
+    { label: 'exactly the same', why: 'A flat face is a short cut across the curve, so each one covers less than the curved piece it replaces.' },
+    { label: 'well short', right: true, why: 'Every flat face cuts inside the curve. With only 20 of them, the shortfall is large.' }] },
+  { prompt: 'Switch the same 20 triangles to smooth shading. The outline of the ball will…', options: [
+    { label: 'become round', why: 'Smooth shading blends the light across the faces. It moves no corner.' },
+    { label: 'still have corners', right: true, why: 'The outline is the real shape of the mesh, and shading does not change the shape.' },
+    { label: 'fade away', why: 'The outline stays exactly where it was: the shape has not changed.' }] },
+  { prompt: 'At 1,280 triangles, with one flat shade per triangle, the ball will look…', options: [
+    { label: 'like a cut gem still', why: 'The triangles are now so small that their gaps to the true ball are about one pixel.' },
+    { label: 'round', right: true, why: 'The deepest gap is about one pixel on your screen, too small to see.' },
+    { label: 'round only with smooth shading', why: 'It looks round with flat shading too, because the facets are now smaller than you can see.' }] },
+  { prompt: 'Corners − edges + triangles is 2 for the ball, however many triangles. For the doughnut it will be…', options: [
+    { label: '2 as well', why: 'The doughnut has a hole through it, and this count notices holes.' },
+    { label: '0, however many triangles', right: true, why: 'The hole takes 2 off the count, and cutting triangles smaller never changes it.' },
+    { label: 'different at every level', why: 'Corners, edges and triangles all grow, but this combination stays put.' }] },
+  { prompt: 'Each step makes 4 times as many triangles, each half as wide. The area’s shortfall will be cut to about…', options: [
+    { label: 'a half', why: 'The gap shrinks faster than the width: with its square.' },
+    { label: 'a quarter', right: true, why: 'Half the width leaves about a quarter of the error, step after step.' },
+    { label: 'a sixteenth', why: 'That would take two steps: a quarter, then a quarter of that.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Your turn: the idea used on cases the page has not shown
+lowStakesCheck($('check1'), {
+  prompt: '<strong>1.</strong> A film studio cuts every triangle of a mesh into four, and then into four again. There are now 16 times as many triangles, each a quarter as wide. The deepest gap to the true surface becomes about…',
+  options: [
+    { label: 'a quarter of what it was', why: 'That is one cut. Each cut quarters the gap, and there were two.' },
+    { label: 'a sixteenth of what it was', right: true, why: 'A quarter of a quarter: each halving of the width quarters the gap.' },
+    { label: 'half of what it was', why: 'The gap shrinks faster than the width, and the width went down to a quarter.' }],
+  justify: { prompt: 'And why does half the width give a quarter of the gap, not half?', options: [
+    { label: 'The gap goes with the square of the width', right: true, why: 'The gap under a chord is 1 − cos(θ/2). For small pieces that shrinks like the width times itself: half the width, a quarter of the gap.' },
+    { label: 'Because there are four times as many triangles', why: 'The number of triangles is what the cut produces, not the reason. Look at one chord: its middle moves four times closer to the circle.' },
+    { label: 'Because smooth shading hides the rest', why: 'Shading changes only the light. The gap is a real distance between the mesh and the surface.' }] },
+});
+lowStakesCheck($('check2'), {
+  prompt: '<strong>2.</strong> A game draws a far-away planet with 80 triangles and smooth shading. Where could you still tell that it is made of flat pieces?',
+  options: [
+    { label: 'Along its outline against the sky', right: true, why: 'Smooth shading blends the light across the faces, but the outline is the mesh’s real shape, and that still has corners.' },
+    { label: 'In the middle of its face', why: 'That is where smooth shading works best: the brightness changes smoothly there.' },
+    { label: 'Nowhere', why: 'The light is smoothed but the shape is not. Look at the edge.' }],
+});
+lowStakesCheck($('check3'), {
+  prompt: '<strong>3.</strong> A mesh of a swimming ring (a doughnut shape) has 5,000 corners and 15,000 edges. How many triangles must it have?',
+  options: [
+    { label: '10,000', right: true, why: 'For a doughnut, corners − edges + triangles = 0. So 5,000 − 15,000 + triangles = 0.' },
+    { label: '10,002', why: 'That would make the count 2, which is a ball. A doughnut gives 0.' },
+    { label: '20,000', why: 'Then corners − edges + triangles would be 10,000. For a doughnut it is 0.' }],
+});
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the shape, the number of triangles, the shading and the edges are
 // controls; the way the shape is turned and the circle's number of pieces live here
