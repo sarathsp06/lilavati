@@ -5,6 +5,8 @@
 // illness is, and a second and third test with the last answer as the next prior.
 import init, { bayes_posterior, bayes_negative, bayes_counts, bayes_after_tests, bayes_curve, bayes_crowd, bayes_sweets } from '../pkg/lilavati.js';
 import { share } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -384,6 +386,58 @@ for (const btn of document.querySelectorAll('[data-try]')) btn.addEventListener(
 read(); panel(); drawAll();
 requestAnimationFrame(frame);
 new ResizeObserver(() => drawAll()).observe(cv);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this": the result stays hidden until the reader has committed to one.
+const GUESS = [
+  { prompt: 'Test all 1000 people. The positives move into the box on the right. Most of the people in that box will be…', options: [
+    { label: 'ill', why: 'Only 10 of the 1000 are ill, so at most 10 ill people can be in the box. The healthy crowd sends far more.' },
+    { label: 'healthy', right: true, why: '9 % of 990 healthy people is 89 false alarms, against 9 ill people caught.' },
+    { label: 'about half ill, half healthy', why: 'There are 99 healthy people for every ill one, so even a 9 % slip among them outnumbers the ill.' }] },
+  { prompt: 'Same test, but now 30 people in 100 are ill. A positive result means a chance of being ill of about…', options: [
+    { label: '9 %, as before', why: 'The test is the same but the crowd is not: with 300 ill in 1000 there are many more true positives and fewer false alarms.' },
+    { label: '30 %', why: 'That is the chance before the test. A positive result raises it.' },
+    { label: '81 %', right: true, why: 'Of 1000 people, 270 of the 300 ill test positive, against 63 of the 700 healthy: 270 out of 333.' }] },
+  { prompt: 'Back to 1 in 100 ill. Improve the test so that it catches every ill person, 100 % and not 90 %. The 9 % for a positive becomes about…', options: [
+    { label: '10 %', right: true, why: '10 ill positives in place of 9, against the same 89 false alarms.' },
+    { label: '50 %', why: 'Only one more ill person is caught, 10 in place of 9. The 89 false alarms are untouched.' },
+    { label: '100 %', why: 'Catching every ill person does nothing about the healthy people who are flagged by mistake.' }] },
+  { prompt: 'Now leave "ill caught" at 90 % and cut the false alarms from 9 % of healthy people to 1 %. A positive means about…', options: [
+    { label: '10 %', why: 'That is what catching more ill people gave. Cutting false alarms from 89 people to 10 does far more.' },
+    { label: 'nearly half', right: true, why: '9 ill positives against only 10 false alarms: 9 out of 19.' },
+    { label: '90 %', why: 'Even 1 % of 990 healthy people is 10 false alarms, about as many as the 9 ill people caught.' }] },
+  { prompt: 'Set "How common" to 10 %, with the starting test (90 % caught, 9 % flagged). A positive now means about…', options: [
+    { label: '18 %', why: 'It does not just double. Of 1000 people, 90 ill and 81 healthy test positive.' },
+    { label: '53 %', right: true, why: 'Of 1000 people, 90 of the 100 ill test positive and 81 of the 900 healthy: 90 out of 171.' },
+    { label: '90 %', why: 'That is the share of ill people the test catches, not the share of positives who are ill.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own. The numbers come from bayes.rs.
+{
+  // out of 1000: [with the cause, of those flagged, without the cause, of those flagged, all flagged, chance in %]
+  const sort = (prior, sens, fpr) => { const c = bayes_counts(1000, prior, sens, fpr); return { ill: c[0], hit: c[1], well: c[3], alarm: c[4], pos: c[1] + c[4], p: Math.round(bayes_posterior(prior, sens, fpr) * 1e4) / 100 }; };
+  const A = sort(0.02, 0.9, 0.1), B = sort(0.2, 0.95, 0.05), C = sort(0.05, 0.8, 0.1);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'An illness that 2 people in 100 have. The test is positive for 90 % of ill people and for 10 % of healthy people. You test positive.', steps: [
+      { text: 'Picture 1000 people. Ill: 1000 × 2 % =', answer: A.ill, explain: `That leaves ${A.well} healthy people.` },
+      { text: 'Ill people who test positive: 20 × 90 % =', answer: A.hit, explain: 'The test misses the other 2.' },
+      { text: 'Healthy people who test positive anyway: 980 × 10 % =', answer: A.alarm, explain: 'The false alarms. There are more of them than ill positives, because the healthy crowd is so big.' },
+      { text: `Throw away everyone who tested negative. Of the ${A.hit} + ${A.alarm} = ${A.pos} positives, the share who are ill is 18 ÷ 116 =`, answer: A.p, unit: '%', explain: 'Before the test your chance was 2 %. The positive raised it almost eightfold, but it is nowhere near 90 %.' }] },
+    { kind: 'completion', title: 'A mail filter. 20 % of your mail is junk. The filter flags 95 % of junk and, by mistake, 5 % of real mail. It flags a message.', intro: 'The same sum with messages for people. The junk is counted for you; you count the real mail and divide.', steps: [
+      { text: 'Picture 1000 messages. Junk: 1000 × 20 % =', answer: B.ill, given: true },
+      { text: 'Junk that is flagged: 200 × 95 % =', answer: B.hit, given: true },
+      { text: 'Real messages that are flagged by mistake:', answer: B.alarm, hint: `There are ${B.well} real messages, and 5 % of them are flagged.`, explain: `${B.well} × 5 %.` },
+      { text: 'The chance that a flagged message is junk:', answer: B.p, unit: '%', tol: 0.2, hint: 'Flagged junk ÷ everything flagged.', explain: `${B.hit} ÷ (${B.hit} + ${B.alarm}) = ${B.hit} ÷ ${B.pos}. Junk is common here, so most flagged messages really are junk.` }] },
+    { kind: 'independent', title: 'An illness that 5 people in 100 have. The test is positive for 80 % of ill people and for 10 % of healthy people. You test positive.', intro: 'All four answers are yours. Picture 1000 people.', steps: [
+      { text: 'Ill people out of the 1000:', answer: C.ill, hint: '5 % of 1000.', explain: `That leaves ${C.well} healthy.` },
+      { text: 'Ill people who test positive:', answer: C.hit, hint: '80 % of the ill.', explain: '50 × 80 %.' },
+      { text: 'Healthy people who test positive anyway:', answer: C.alarm, hint: '10 % of the healthy people. First work out how many are healthy.', explain: `${C.well} × 10 %.` },
+      { text: 'Your chance of being ill:', answer: C.p, unit: '%', tol: 0.2, hint: 'Ill positives ÷ all positives.', explain: `${C.hit} ÷ (${C.hit} + ${C.alarm}) = ${C.hit} ÷ ${C.pos}. Up from 5 % before the test, and still more likely healthy than ill.` }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): everything on this page is a slider, shared as a control; the animation clock is each
 // person's own
