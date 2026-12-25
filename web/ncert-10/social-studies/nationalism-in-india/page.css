@@ -1,0 +1,108 @@
+/* Nationalism in India. One colour, one meaning, for the whole lesson (contrast against white in brackets):
+     --press  what pressed down on people: taxes, laws, rents, force            #1e3a8a (10.4:1)
+     --hard   hardship nobody ordered: prices, failed crops, epidemic            #854d0e (6.9:1)
+     --move   what people did in answer: satyagraha, boycott, march, session     #c2410c (5.2:1)
+     --mean   what Swaraj meant to one group                                     #6b21a8 (9.0:1)
+   The flags in part 4 are pictures of flags and keep the flags' own red, green, white and yellow. */
+:root { --press: #1e3a8a; --hard: #854d0e; --move: #c2410c; --mean: #6b21a8; }
+.c-press { color: var(--press); } .c-hard { color: var(--hard); } .c-move { color: var(--move); } .c-mean { color: var(--mean); font-weight: 600; }
+
+/* style.css has an older .hint (a message laid over a canvas, position: absolute) that kit.css does not undo;
+   in a lesson a hint is ordinary text. Confident mode still hides it (kit.css, a more specific rule). */
+main .hint { position: static; inset: auto; display: block; text-align: left; pointer-events: auto; color: var(--ink-2); }
+.seg-pic { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: .8rem; }
+.beat.sober { border-left: 3px solid var(--ink-2); padding-left: .9rem; }
+.cap { margin: .5rem 0 0; font-size: .92rem; min-height: 4.2em; }
+.mapnote { margin: .3rem 0 0; font-size: .78rem; color: var(--ink-2); }
+h3.sub { margin-top: 2.2rem; }
+main button:focus-visible, main input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* the sketch map */
+.map svg, .rmap svg, .pic svg, .scene svg, .elect svg { display: block; width: 100%; height: auto; }
+.land { fill: #f3efe6; stroke: #57534e; stroke-width: 1.6; stroke-linejoin: round; }
+.nk-label { font-size: .72rem; }
+
+.nk-mode fieldset { width: auto; }
+
+/* 1. the year, the pile of weights, the map */
+.yr { display: flex; align-items: center; gap: .7rem; margin: 0 0 .5rem; font-weight: 600; }
+.yr b { font-size: 1.5rem; font-family: var(--serif); min-width: 3.2rem; }
+.yr input { margin: 0; flex: 1; min-height: 44px; }
+.war-fig { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: .6rem; align-items: end; }
+.stack-wrap { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100%; }
+.stack { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 3px; }
+.stack li { list-style: none; margin: 0; padding: .22rem .45rem; font-size: .76rem; font-weight: 600; line-height: 1.2; color: #fff; border-radius: 5px; }
+.stack li.press { background: var(--press); }
+.stack li.hard { background: var(--hard); }
+.base { margin: 4px 0 0; padding: .3rem .45rem; font-size: .76rem; font-weight: 700; text-align: center; border-top: 3px solid var(--ink-1); color: var(--ink-1); }
+
+/* 2. four lives; the same button rows are used for the groups and the symbols */
+.who { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+.who button, .turns button, .opts button { margin: 0; width: auto; min-height: 44px; padding: .4rem .75rem; font-size: .88rem; background: #fff; color: var(--ink-1); border: 1.5px solid var(--ink-2); border-radius: 10px; }
+.who button:hover, .turns button:hover, .opts button:hover { background: color-mix(in srgb, var(--accent) 8%, white); color: var(--ink-1); border-color: var(--accent); }
+.who button[aria-pressed="true"], .turns button[aria-pressed="true"], .who button[aria-pressed="true"]:hover, .turns button[aria-pressed="true"]:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.scene { border: 1px solid var(--line); border-radius: 10px; }
+.means { margin: 0; padding: .35rem .6rem; border-top: 1px solid var(--line); text-align: center; font-size: .86rem; font-weight: 700; color: var(--mean); }
+.scene .nk-label, .pic .nk-label, .elect .nk-label { white-space: normal; text-align: center; max-width: 11rem; width: max-content; }
+.turns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; margin: .6rem 0; }
+.turns button { display: flex; flex-direction: column; align-items: center; padding: .3rem .2rem; line-height: 1.15; }
+.turns button span { font-size: .68rem; font-weight: 500; }
+.turns button.seen:not([aria-pressed="true"]) { border-style: double; border-width: 4px; }
+.node p { margin: 0 0 .5rem; font-size: .92rem; }
+.node .ask { font-weight: 700; }
+.opts { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+.opts button { flex: 1 1 10rem; text-align: left; }
+.opts button[aria-pressed="true"] { border-color: var(--move); box-shadow: inset 0 0 0 2px var(--move); color: var(--move); font-weight: 600; }
+.out { min-height: 1rem; }
+.out .outh { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: .2rem; }
+.out .mean { color: var(--mean); border-left: 4px solid var(--mean); padding-left: .6rem; }
+.out .onward { font-size: .82rem; color: var(--ink-2); }
+
+/* 3. plain panels */
+.gwho { margin: 0 0 .6rem; font-size: .92rem; }
+.gbox { border-left: 4px solid var(--ink-2); padding: .1rem 0 .1rem .7rem; margin: 0 0 .7rem; }
+.gbox.mean { border-color: var(--mean); } .gbox.move { border-color: var(--move); }
+.gbox h4 { margin: 0 0 .15rem; font: 700 .72rem/1.3 var(--pico-font-family); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.gbox.mean h4 { color: var(--mean); } .gbox.move h4 { color: var(--move); }
+.gbox p { margin: 0; font-size: .9rem; }
+.elect { border: 1px solid var(--line); border-radius: 10px; margin-top: .3rem; }
+.elect .nk-label { max-width: 9.5rem; }
+
+/* 4. the symbols */
+.flagpick.off { visibility: hidden; }
+.frame { border: 1px solid var(--line); border-radius: 10px; background: #fcfbf8; padding: .4rem; }
+.pic { max-width: 420px; margin: 0 auto; }
+.pic1 { max-width: 330px; } .pic2 { max-width: 340px; }
+.speak { margin: .5rem 0 0; width: auto; min-height: 44px; padding: .4rem .8rem; font-size: .88rem; }
+
+/* 5. the chain and the map recall */
+ol.chain { margin: .4rem 0; padding: 0; }
+ol.chain li { list-style: none; margin: 0; padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 8px; }
+ol.chain li + li { margin-top: 1.5rem; position: relative; }
+ol.chain li + li::before { content: "↓ so"; position: absolute; top: -1.4rem; left: .7rem; font-size: .76rem; font-weight: 700; color: var(--ink-2); }
+/* the kit's slots are role="button", which Pico paints with white, centred text: put the slot names back */
+.nk-slot { color: var(--ink-1); text-align: left; }
+#seg5 .nk-stage { margin: 1rem 0; }
+#seg5 .nk-slot { flex-basis: 100%; min-height: 64px; }
+#compare .nk-slot { flex-basis: 45%; min-height: 120px; }
+#seg5 .nk-card { text-align: left; white-space: normal; }
+.recall { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem; }
+.rmap { max-width: 440px; }
+.rmap .dot { cursor: pointer; }
+.nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: .4rem; max-width: 22rem; }
+.nums .nk-opt { text-align: center; font-weight: 700; padding: .4rem; }
+
+@media (max-height: 880px) { #seg2 .seg-pic, #seg3 .seg-pic { position: static; } }
+@media (max-width: 800px) {
+  /* the life stories and the panels are long: on a phone they scroll with the page instead of staying on top */
+  #seg2 .seg-pic, #seg3 .seg-pic, #seg4 .seg-pic { position: static; }
+  .seg-pic { padding: .55rem; }
+  .cap { min-height: 5.6em; font-size: .86rem; }
+  .yr b { font-size: 1.25rem; }
+  .stack li, .base { font-size: .68rem; padding: .16rem .35rem; }
+  #map1 .nk-label { font-size: .62rem; padding: 0 .2rem; }
+  .war-fig { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .recall { grid-template-columns: 1fr; }
+  .scene .nk-label, .elect .nk-label { font-size: .64rem; max-width: 8.6rem; }
+  #compare .nk-slot { flex-basis: 100%; min-height: 84px; }
+}
