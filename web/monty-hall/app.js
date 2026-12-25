@@ -3,6 +3,8 @@
 // (n − 1)/n and 1/2 on screen by drawing every possible world and crossing out the ones ruled out.
 import init, { deal, kept_door, opened_doors, car_shown, simulate, chances, surviving_worlds } from '../pkg/lilavati.js';
 import { share, nums } from '../together/share.js';
+import { predictGate, fadedProblem, modeToggle, exitTicket } from '../learn/learn.js';
+import { BANK } from './bank.js';
 
 await init();
 const $ = id => document.getElementById(id);
@@ -325,6 +327,51 @@ for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('cli
 
 newGame(false); panel();
 requestAnimationFrame(frame);
+
+// ---- learning pieces (web/learn/learn.js) ----------------------------------------------------------------------
+// A guess before each "Try this". The game is already one guess per round, so these ask about the long run.
+const GUESS = [
+  { prompt: 'After hundreds of games, how often will staying have won, and how often switching?', options: [
+    { label: 'About half each', why: 'Two closed doors look like 50/50, but they did not get there the same way.' },
+    { label: 'Staying 1/3, switching 2/3', right: true, why: 'Staying wins only when the first pick was right, 1 time in 3. Switching wins the rest.' },
+    { label: 'Staying 2/3, switching 1/3', why: 'It is the other way round: your first pick is right only 1 time in 3.' }] },
+  { prompt: 'Ten games always staying, then ten always switching. Which ten should win more cars?', options: [
+    { label: 'About the same', why: 'Staying wins about 1 game in 3 and switching about 2 in 3.' },
+    { label: 'Switching: about seven against three', right: true, why: 'Roughly 2 in 3 against 1 in 3. With only ten games the numbers will wobble.' },
+    { label: 'Staying: about seven against three', why: 'Staying keeps a first pick that is right only 1 time in 3.' }] },
+  { prompt: 'With 100 doors the host opens 98 goats and leaves one other door shut. Over many games, switching wins…', options: [
+    { label: '1 time in 2', why: 'Two doors are left, but yours was picked blind out of 100.' },
+    { label: '2 times in 3', why: 'That is the three-door answer. With more doors your first pick is right even less often.' },
+    { label: '99 times in 100', right: true, why: 'Your first pick is right 1 time in 100. Every other time, the door he leaves shut hides the car.' }] },
+  { prompt: 'The host now opens doors at random. Among the games that count (he showed only goats), switching wins…', options: [
+    { label: 'still 2 times in 3', why: 'That needed a host who steers round the car. A goat shown by luck tells you less.' },
+    { label: 'about 1 time in 2', right: true, why: 'The two worlds that survive are the same size, so neither door is favoured.' },
+    { label: 'about 1 time in 3', why: 'Neither door is favoured now: staying and switching come out level.' }] },
+];
+document.querySelectorAll('#try ol.try > li').forEach((li, i) => { if (GUESS[i]) predictGate(li, GUESS[i]); });
+
+// Worked example → you finish it → on your own, with door counts the page has not shown. Numbers: monty.rs.
+{
+  const r4 = v => Math.round(v * 1e4) / 1e4;
+  const c4 = chances(4, true), c7 = chances(7, true), g4 = chances(4, false), w4 = surviving_worlds(4, false);
+  modeToggle($('mode'));
+  fadedProblem($('faded'), { stages: [
+    { kind: 'worked', title: 'Four doors, and a host who knows', intro: 'You pick one door. The host opens two goat doors and leaves one other door shut.', steps: [
+      { text: 'Chance that your first pick is right: 1/4 =', answer: c4[0], explain: 'The car is equally likely to be behind each of the four doors, and you picked one.' },
+      { text: 'Chance that your first pick missed: 1 − 0.25 =', answer: 1 - c4[0], explain: 'In three worlds out of four the car is behind another door.' },
+      { text: 'Chance that switching wins:', answer: c4[1], explain: 'Whenever your first pick missed, the host is forced to leave the car’s door shut. So switching wins exactly when the first pick missed.' },
+      { text: 'In 1000 games, switching wins about', answer: Math.round(1000 * c4[1]), unit: 'games', explain: 'And staying about 250: switching wins three times as often here, not twice.' }] },
+    { kind: 'completion', title: 'Seven doors, and a host who knows', intro: 'You pick one door. The host opens five goat doors and leaves one other door shut. The first move is done.', steps: [
+      { text: 'Chance that your first pick is right: 1/7 =', answer: r4(c7[0]), given: true },
+      { text: 'Chance that switching wins:', answer: r4(c7[1]), tol: 0.006, hint: 'Switching wins exactly when your first pick missed: 1 − 0.1429, which is 6/7.', explain: 'In six worlds out of seven the car is behind another door, and in each of them he must leave it shut.' },
+      { text: 'Switching wins how many times as often as staying?', answer: Math.round(c7[1] / c7[0]), hint: 'Divide the chance for switching by the chance for staying: 6 parts against 1 part.', explain: 'With n doors it is n − 1 parts to 1. Here, 6 to 1.' }] },
+    { kind: 'independent', title: 'Four doors, and a host who opens two at random', intro: 'He does not know where the car is. He opens two of the other three doors, and both happen to show goats. Say you picked door 1 and he left door 2 shut. Weigh the two worlds that are still possible, as steps 3 and 5 do.', steps: [
+      { text: 'World A: the car is behind your door (chance 1/4) and he leaves door 2 shut, one choice out of three (chance 1/3). Its weight is 1/4 × 1/3 = 1 divided by', answer: Math.round(1 / w4[0]), hint: 'Multiply the bottoms: 4 × 3.', explain: '1/12, about 0.083.' },
+      { text: 'World B: the car is behind door 2 (chance 1/4) and he happens to leave door 2 shut (chance 1/3, because he is guessing). Its weight is 1 divided by', answer: Math.round(1 / w4[1]), hint: 'A host who knows would be forced to leave door 2 shut here: chance 1. A host who guesses leaves each of the three doors shut equally often.', explain: 'The same as world A. With a host who knows it would be 1/4, three times as big.' },
+      { text: 'Share 100% between the two worlds. Chance that switching wins:', answer: r4(g4[1]), tol: 0.006, hint: 'Two pieces of the same size share the whole equally.', explain: 'Same doors, same goats on show, but 1/2 instead of 3/4. What the host knew was the information.' }] },
+  ] });
+}
+exitTicket($('ticket'), BANK);
 
 // Together (together/share.js): the games, the tallies and the game on screen
 const PHASES = ['pick', 'opening', 'decide', 'reveal', 'done'];
