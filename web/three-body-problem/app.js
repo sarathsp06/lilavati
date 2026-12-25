@@ -394,7 +394,7 @@ function fig4(now) {
   g.restore();
   text(g, `Body ${b + 1} from your starting setup, time 0 to ${(upto / (N - 1) * T).toFixed(1)}`, 12, 16, '#333', '600 13px system-ui');
   hs.forEach((hh, n) => text(g, `▬ h = ${hh}:  ends ${miss[n] > 100 || !Number.isFinite(miss[n]) ? 'lost' : nice(miss[n], 2)} from the grey path`, 12, h - 62 + 18 * n, cols[n]));
-  text(g, '▬ tiny adaptive steps (the toy): the grey path', 12, h - 62 + 54, '#999');
+  text(g, '▬ tiny adaptive steps (this page): the grey path', 12, h - 62 + 54, '#999');
 }
 function prep5() {
   const T = SETUPS[setup].Tg, stride = T / 500;

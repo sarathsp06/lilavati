@@ -106,7 +106,7 @@
 
     <section id="steps" data-label="Step by step" class="block">
       <h2>From one pull to chaos, step by step</h2>
-      <p class="lead">These pictures follow what is in the toy above: the bodies, masses and starting setup you have there now.</p>
+      <p class="lead">These pictures follow what is in the picture above: the bodies, masses and starting setup you have there now.</p>
 
       <div class="step reveal">
         <div>
@@ -118,7 +118,7 @@
             <button class="outline on" data-f1="0">body 1</button><button class="outline" data-f1="1">body 2</button><button class="outline" data-f1="2">body 3</button>
           </div>
         </div>
-        <figure><canvas id="ex1" width="600" height="420"></canvas><figcaption id="cap1">The two pulls on one body, from the toy as it is now, added tip to tail.</figcaption></figure>
+        <figure><canvas id="ex1" width="600" height="420"></canvas><figcaption id="cap1">The two pulls on one body, from the picture as it is now, added tip to tail.</figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -127,7 +127,7 @@
           <p>Take away the third body and the problem can be solved on paper, as Newton did in 1687. Both bodies swing round their shared centre of mass on ellipses (or, if they are fast enough, on open curves and never meet again). From the start alone, the formula gives the ellipse's size and shape and the time for one lap.</p>
           <p>The dashed curves here come from that formula. The solid lines are the computer's step-by-step paths for the same two bodies. They land on the dashed curves and stay there, lap after lap. This is what a "solved" problem looks like, and it is exactly what three bodies don't have.</p>
         </div>
-        <figure><canvas id="ex2" width="600" height="420"></canvas><figcaption id="cap2">Bodies 1 and 2 from the toy, with body 3 taken away.</figcaption></figure>
+        <figure><canvas id="ex2" width="600" height="420"></canvas><figcaption id="cap2">Bodies 1 and 2 from the picture, with body 3 taken away.</figcaption></figure>
       </div>
 
       <div class="step reveal">
@@ -140,14 +140,14 @@
             <button class="outline" data-h="0.1">0.1</button><button class="outline on" data-h="0.3">0.3</button><button class="outline" data-h="0.6">0.6</button>
           </div>
         </div>
-        <figure><canvas id="ex3" width="600" height="420"></canvas><figcaption id="cap3">Steps of one body, starting from the toy as it is now.</figcaption></figure>
+        <figure><canvas id="ex3" width="600" height="420"></canvas><figcaption id="cap3">Steps of one body, starting from the picture as it is now.</figcaption></figure>
       </div>
 
       <div class="step reveal">
         <div>
           <h3><span class="num">4</span>Smaller steps, smaller errors</h3>
           <p>Every step makes a small error, and the errors add up. Halve a step that is already small and the error drops to about a quarter (the numbers under the picture show it), but you need twice as many steps. Run your setup with three fixed step sizes and the paths fan out; the biggest step is the first to go wrong, usually at a close pass, where the pull changes fastest.</p>
-          <p>That is why the toy uses <em>adaptive</em> steps: very short when two bodies are close, longer when they are far apart. Even so, every computed path is an approximation, and step 5 shows why that matters so much for three bodies.</p>
+          <p>That is why this page uses <em>adaptive</em> steps: very short when two bodies are close, longer when they are far apart. Even so, every computed path is an approximation, and step 5 shows why that matters so much for three bodies.</p>
         </div>
         <figure><canvas id="ex4" width="600" height="420"></canvas><figcaption id="cap4">Body 1 from your starting setup, computed with three fixed step sizes.</figcaption></figure>
       </div>
@@ -194,7 +194,7 @@
       <h2>Where you meet it</h2>
       <ul class="uses">
         <li><strong>Space telescopes parked in the sky.</strong> The James Webb Space Telescope circles a point about 1.5 million km beyond the Earth, where the Sun's and the Earth's pulls balance its motion: a Lagrange point, a special solution of the three-body problem.</li>
-        <li><strong>Getting to other planets.</strong> Spacecraft steal speed from a planet by swinging close past it (a gravity assist). Mission planners compute these paths step by step, exactly like the toy.</li>
+        <li><strong>Getting to other planets.</strong> Spacecraft steal speed from a planet by swinging close past it (a gravity assist). Mission planners compute these paths step by step, exactly like this page.</li>
         <li><strong>Asteroids that share Jupiter's orbit.</strong> Thousands of Trojan asteroids gather 60° ahead of and behind Jupiter, at the corners of the Sun–Jupiter triangle. NASA's Lucy spacecraft is on its way to visit some of them.</li>
         <li><strong>Eclipses and the Moon's wobbles.</strong> The Moon is pulled by the Earth and by the Sun. Its path is not a fixed ellipse, and predicting eclipses to the minute means following the Sun's pull on it too.</li>
         <li><strong>Planets with two suns.</strong> Telescopes have found planets circling pairs of stars, like Tatooine in Star Wars. Whether such a planet can stay for billions of years is a three-body question, answered by computation.</li>
@@ -207,7 +207,7 @@
         <article><h4>The prize that had to be pulped</h4><p>In 1889 Henri Poincaré won King Oscar II of Sweden's prize for work on the three-body problem. Then the editor's assistant, Lars Edvard Phragmén, found a gap, and Poincaré found a serious error. The printed copies were destroyed; Poincaré paid for the printing, over 3,500 crowns, more than the 2,500 crowns he had won. The corrected version (1890) contained the first glimpse of chaos.</p></article>
         <article><h4>A formula that is useless</h4><p>In 1912 Karl Sundman found an infinite series that does solve the three-body problem. But it adds up so slowly that, by Beloriszky's 1930 estimate, astronomers would need about 10<sup>8,000,000</sup> terms for useful accuracy.</p></article>
         <article><h4>Newton's headache</h4><p>Newton worked out the two-body problem in 1687, but the Moon, pulled by both the Earth and the Sun, defeated him. John Conduitt recorded John Machin's report that Newton said "his head never ached but with his studies on the moon".</p></article>
-        <article><h4>The figure eight</h4><p>The figure-eight orbit in the toy was found by computer by Cris Moore in 1993. Alain Chenciner and Richard Montgomery proved in 2000 that it really exists: three equal masses chasing each other round one curve, for ever.</p></article>
+        <article><h4>The figure eight</h4><p>The figure-eight orbit in the picture was found by computer by Cris Moore in 1993. Alain Chenciner and Richard Montgomery proved in 2000 that it really exists: three equal masses chasing each other round one curve, for ever.</p></article>
         <article><h4>The Pythagorean problem</h4><p>Carl Burrau posed it in 1913: masses 3, 4 and 5 let go at rest on a 3-4-5 right triangle. Only in 1967 could Victor Szebehely and Frederick Peters compute the ending: the lightest body is thrown out, and the other two leave the other way as a pair.</p></article>
         <article><h4>Thousands of new loops</h4><p>Closed, repeating three-body orbits are rare. In 2013 Milovan Šuvakov and Veljko Dmitrašinović found 13 new ones. By 2017 Xiaoming Li and Shijun Liao, searching with a supercomputer, had catalogued 695 families of them, more than 600 of them new.</p></article>
       </div>
@@ -216,7 +216,7 @@
     <section id="mixups" data-label="Common mix-ups" class="block reveal">
       <h2>Common mix-ups</h2>
       <ul class="mixups">
-        <li><strong>Not:</strong> "Chaotic means random." <strong>But:</strong> the toy has no randomness at all. The same start always gives the same future; it's just that almost the same start gives a completely different one.</li>
+        <li><strong>Not:</strong> "Chaotic means random." <strong>But:</strong> the picture has no randomness at all. The same start always gives the same future; it's just that almost the same start gives a completely different one.</li>
         <li><strong>Not:</strong> "Nobody can solve the three-body problem, so we can't fly to the Moon." <strong>But:</strong> "no formula" isn't "no answer". Computers follow the paths step by step very accurately, for as long as the errors stay small enough.</li>
         <li><strong>Not:</strong> "Three bodies are always chaotic." <strong>But:</strong> some setups are orderly for a very long time, like the figure eight, a sun with a small planet and moon, or the Earth, Moon and Sun. Chaos takes over when the bodies come close to each other.</li>
         <li><strong>Not:</strong> "A better computer would fix it." <strong>But:</strong> in a chaotic setup each extra stretch of prediction needs many times more precision in the start, and real measurements are never exact.</li>
