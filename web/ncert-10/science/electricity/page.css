@@ -58,3 +58,19 @@ p.hint { position: static; inset: auto; display: block; place-items: initial; te
 
 /* a reading and its unit stay on one line ("3 Ω" never splits) */
 #v1o, #r1o { white-space: nowrap; }
+
+/* the blank circuit in part 3 */
+.build { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.2rem; margin: 1rem 0; }
+.build .tray, .build .acts { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0; }
+.build .tray button, .build .acts button, .build .nk-next { width: auto; margin: 0; min-height: 44px; padding: .4rem .9rem; font-size: .92rem; }
+.build .tray button { flex: none; min-width: 64px; border-radius: 8px; }
+.build .part { background: #fff; color: var(--ohm); border: 2px solid var(--ohm); font-weight: 700; }
+.build .part[aria-pressed=true] { background: var(--ohm); color: #fff; }
+.build .part:disabled { opacity: .35; }
+.build .bench { position: relative; max-width: 440px; }
+.build .bench svg { display: block; width: 100%; height: auto; }
+.build .place { position: absolute; transform: translate(-50%, -50%); width: 17%; min-width: 50px; height: 44px; margin: 0; padding: 0; font-size: .88rem; font-weight: 700; background: #fff; color: var(--ink-2); border: 2px dashed #a8a29e; border-radius: 8px; }
+.build .place.full { border: 2px solid var(--ohm); color: var(--ohm); }
+.build :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.build .nk-next { margin-top: .5rem; }
+[hidden] { display: none !important; }

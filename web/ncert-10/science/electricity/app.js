@@ -9,7 +9,7 @@
 // kit, ../../kit.js, where the research behind them is listed (Sweller, van Merriënboer & Paas 1998; Renkl &
 // Atkinson 2003; Kalyuga et al. 2003; Mayer 2009; Roediger & Butler 2011; Cepeda et al. 2006; Flavell 1979).
 import init, * as R from '../../../pkg/lilavati.js';
-import { modeToggle, lowStakesCheck, pausePredict, fadedProblem, matchBoard, exitTicket, whyModal } from '../../kit.js';
+import { modeToggle, lowStakesCheck, pausePredict, fadedProblem, matchBoard, exitTicket, whyModal, guessFirst, noteStep } from '../../kit.js';
 import { share, nums } from '../../../together/share.js';
 import { BANK } from './bank.js';
 
@@ -41,10 +41,13 @@ const V_ = s => `<span class="cV">${s}</span>`, I_ = s => `<span class="cI">${s}
 function setup(id, W, H) {
   const cv = $(id); cv.width = W * 2; cv.height = H * 2;
   const c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
+  // how many screen pixels one drawing unit takes: on a phone about 0.6, so text() enlarges the labels to stay readable
+  const fit = () => { cv.unit = (cv.clientWidth || W) / W; }; fit(); addEventListener('resize', fit);
   return { cv, c, W, H };
 }
 function text(c, s, x, y, color = INK, o = {}) {
-  c.font = `${o.w || 600} ${o.s || 14}px system-ui, sans-serif`; c.textAlign = o.a || 'center'; c.textBaseline = 'middle';
+  const size = Math.max(o.s || 14, 11.5 / (c.canvas.unit || 1));   // never under 11.5 px on the screen
+  c.font = `${o.w || 600} ${size}px system-ui, sans-serif`; c.textAlign = o.a || 'center'; c.textBaseline = 'middle';
   c.lineWidth = 4; c.strokeStyle = '#fff'; c.lineJoin = 'round'; c.strokeText(s, x, y);
   c.fillStyle = color; c.fillText(s, x, y);
 }
@@ -156,6 +159,14 @@ function say1() {
 }
 for (const id of ['v1', 'r1', 'key1']) $(id).addEventListener('input', () => { say1(); draw1(T); });
 say1(); animate(s1, draw1);
+guessFirst($('guess1'), {
+  prompt: 'The battery stays at 6 V. You double the squeeze, from 3 Ω to 6 Ω. What happens to the flow, now 2 A?',
+  options: ['It doubles', 'It stays the same', 'It halves'],
+  ctl: $('v1').closest('.ctl'), hides: [$('told1')],
+  todo: 'drag Squeeze to 6 Ω and read I on the picture.',
+  seen: () => +$('v1').value === 6 && +$('r1').value === 6 && !$('key1').checked,
+  reveal: 'It halves: 2 A has become 1 A. The tap is further shut and the push has not changed, so less gets through.',
+});
 
 // ---- the circuit symbols, drawn as in the textbook's table ----
 const sym = (label, body) => `<svg viewBox="0 0 76 40" role="img" aria-label="${label}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${body}</svg>`;
@@ -235,7 +246,7 @@ function draw2() {
     if (vs.length >= 2) {
       const slope = R.vi_slope(vs, is), iEnd = Math.min(IM, 12.3 / slope);
       poly(c, [[X(0), Y(0)], [X(iEnd), Y(iEnd * slope)]], k === cur ? INK : '#a8a29e', k === cur ? 2 : 1.5);
-      text(c, `${k}: R = ${num(slope)} Ω`, X(iEnd) + (k === 'X' ? -8 : 8), Y(iEnd * slope) - 2 + (k === 'X' ? 16 : 0), OHM, { a: k === 'X' ? 'right' : 'left', s: 13 });
+      text(c, `${k}: R = ${num(slope)} Ω`, X(iEnd) + (k === 'X' ? -8 : 8), Y(iEnd * slope) - 2 + (k === 'X' ? -14 : 0), OHM, { a: k === 'X' ? 'right' : 'left', s: 13 });
     }
     vs.forEach((x, j) => {
       const px = X(is[j]), py = Y(x); c.fillStyle = k === cur ? INK : '#a8a29e'; c.beginPath();
@@ -269,6 +280,14 @@ function read2() {
 $('v2').addEventListener('input', read2); $('comp').addEventListener('input', read2);
 $('clear2').addEventListener('click', () => { pts = { X: [], Y: [], Z: [] }; read2(); });
 read2();
+guessFirst($('guess2'), {
+  prompt: 'You add cells one at a time and plot each pair of readings. What shape will the points make?',
+  options: ['A curve that gets steeper', 'A straight line through zero', 'A flat line'],
+  ctl: $('v2').closest('.ctl'), hides: [$('told2'), $('told2x')],
+  todo: 'raise the battery cell by cell until you have at least four points.',
+  seen: () => pts[$('comp').value].length >= 4,
+  reveal: 'They lie on a straight line through zero: each extra 1.5 V adds the same extra current.',
+});
 
 // ---- the wire workbench: R = ρ·l ÷ A ----
 const MAT = ['copper', 'nichrome', 'tungsten', 'hard rubber'], TINT = ['#e7e5e4', '#a8a29e', '#d6d3d1', '#57534e'];
@@ -304,6 +323,14 @@ function say2b() {
 }
 for (const id of ['len', 'area', 'mat', 'rule']) $(id).addEventListener('input', () => { say2b(); draw2b(); });
 say2b(); draw2b();
+guessFirst($('guess2b'), {
+  prompt: 'You swap the 1 m wire for one twice as long: same metal, same thickness. Its resistance will…',
+  options: ['Halve', 'Stay the same', 'Double'],
+  ctl: $('len').closest('.ctl'), hides: [$('told2b')],
+  todo: 'drag Length to 2 m, leave Area at 1 mm², and compare R.',
+  seen: () => +$('len').value === 2 && +$('area').value === 1,
+  reveal: 'It doubles: the charge has twice as far to push through. Now try the area.',
+});
 
 lowStakesCheck($('check2'), {
   prompt: 'You pull a wire through a die so that it becomes twice as long, and it gets thinner as it stretches. What happens to its resistance?',
@@ -366,6 +393,14 @@ function say3() {
 }
 for (const id of ['mode3s', 'amAt', 'vmAt', 'r31', 'r32', 'r33']) $(id).addEventListener('input', () => { say3(); draw3(T); });
 say3(); animate(s3, draw3);
+guessFirst($('guess3'), {
+  prompt: 'In series, the ammeter in the main wire reads 1 A. You move it along to sit beside R3, after the charge has been through R1 and R2. It will read…',
+  options: ['Less than 1 A: some is used up', 'Exactly 1 A', 'More than 1 A'],
+  ctl: $('mode3s').closest('.ctl'), hides: [$('told3'), $('told3x')],
+  todo: 'keep it in series and set the ammeter to "beside R3".',
+  seen: () => $('mode3s').value === 's' && $('amAt').value === '3',
+  reveal: 'It reads the same as in the main wire. Current is not used up on the way round: there is one path, so whatever enters it must come out. What each resistor takes a share of is the voltage.',
+});
 
 // worked → completion → on your own, each computed by the same Rust functions as the board
 const showBtn = (mode, r, what = 'this') => `<button type="button" class="secondary outline" data-board="${mode}:${r.join(',')}">Show ${what} on the board</button>`;
@@ -383,35 +418,104 @@ fadedProblem($('faded3'), { stages: [
         { text: `The one resistor that would draw the same current: ${R_('Rp')} = ${V_('V')} ÷ ${I_('I')} = 12 V ÷ 11 A =`, answer: r2(R.parallel_total(r)), unit: 'Ω', explain: 'The same as 1 ÷ Rp = 1 ÷ 2 + 1 ÷ 4 + 1 ÷ 6 = 11 ÷ 12. It is less than 2 Ω, the smallest branch: every extra branch is one more road for the current.' },
       ];
     } },
-  { kind: 'completion', title: 'A 12 V battery with 4 Ω, 6 Ω and 12 Ω in parallel', intro: `Two branch currents are done. Find the third, and then the single resistance Rp. ${showBtn('p', [4, 6, 12])}`,
+  { kind: 'completion', title: 'Finish two: one in series, one in parallel', intro: `First 1 Ω, 2 Ω and 3 Ω in series, then 4 Ω, 6 Ω and 12 Ω in parallel, each on 12 V. ${showBtn('s', [1, 2, 3], 'the series one')} ${showBtn('p', [4, 6, 12], 'the parallel one')}`,
     steps: () => {
-      const r = [4, 6, 12], ib = r.map((_, k) => R.board_current(true, 12, r, k + 1)), It = R.board_current(true, 12, r, 0);
+      const q = [1, 2, 3], r = [4, 6, 12], ib = r.map((_, k) => R.board_current(true, 12, r, k + 1)), It = R.board_current(true, 12, r, 0);
       return [
-        { text: `Through the 4 Ω branch: ${I_('I')} = 12 V ÷ 4 Ω =`, answer: ib[0], unit: 'A', given: true },
+        { text: `<strong>Series.</strong> ${R_('Rs')} = 1 Ω + 2 Ω + 3 Ω =`, answer: R.series_total(q), unit: 'Ω', given: true },
+        { text: 'The one current everywhere:', answer: R.board_current(false, 12, q, 0), unit: 'A', hint: 'Ohm\'s law, with the total resistance.', explain: 'I = 12 V ÷ 6 Ω = 2 A.',
+          slips: [[72, 'You multiplied. V = I·R, so I = V ÷ R.'], [0.5, 'That is R ÷ V, upside down. I = V ÷ R.'], [22, 'That adds branch currents, as in parallel. In series there is one path.']] },
+        { text: 'The voltage across the 3 Ω resistor:', answer: R.board_voltage(false, 12, q, 3), unit: 'V', hint: 'V = I·R, using this resistor and the current you just found.', explain: '2 A × 3 Ω = 6 V. The other two get 2 V and 4 V, and the three add up to 12 V.',
+          slips: [[12, 'That is the whole battery. In series the resistors share it.'], [4, 'That shares 12 V equally. The share goes with the resistance, so the 3 Ω gets the most.']] },
+        { text: `<strong>Parallel.</strong> Through the 4 Ω branch: ${I_('I')} = 12 V ÷ 4 Ω =`, answer: ib[0], unit: 'A', given: true },
         { text: `Through the 6 Ω branch: ${I_('I')} = 12 V ÷ 6 Ω =`, answer: ib[1], unit: 'A', given: true },
-        { text: 'Through the 12 Ω branch:', answer: ib[2], unit: 'A', hint: 'This branch also has the full 12 V across it. Use I = V ÷ R.', explain: '12 V ÷ 12 Ω = 1 A.' },
+        { text: 'Through the 12 Ω branch:', answer: ib[2], unit: 'A', hint: 'This branch also has the full 12 V across it. Use I = V ÷ R.', explain: '12 V ÷ 12 Ω = 1 A.',
+          slips: [[144, 'You multiplied. I = V ÷ R.'], [12, 'That is the voltage. Divide it by the resistance of this branch.']] },
         { text: `Total current in the main wire: 3 A + 2 A + 1 A =`, answer: It, unit: 'A', given: true },
-        { text: `The single resistance ${R_('Rp')} that could replace all three:`, answer: R.parallel_total(r), unit: 'Ω', hint: 'What one resistor would draw 6 A from 12 V? Or add up 1 ÷ 4 + 1 ÷ 6 + 1 ÷ 12 and turn it over.', explain: 'Rp = 12 V ÷ 6 A = 2 Ω. Check: 1 ÷ 4 + 1 ÷ 6 + 1 ÷ 12 = 6 ÷ 12 = 1 ÷ 2.' },
+        { text: `The single resistance ${R_('Rp')} that could replace all three:`, answer: R.parallel_total(r), unit: 'Ω', hint: 'What one resistor would draw 6 A from 12 V? Or add up 1 ÷ 4 + 1 ÷ 6 + 1 ÷ 12 and turn it over.', explain: 'Rp = 12 V ÷ 6 A = 2 Ω. Check: 1 ÷ 4 + 1 ÷ 6 + 1 ÷ 12 = 6 ÷ 12 = 1 ÷ 2.',
+          slips: [[22, 'You added them, which is the series rule. In parallel the total is less than the smallest branch.'], [0.5, 'That is 1 ÷ Rp. Turn it over.'], [72, 'You multiplied. R = V ÷ I.']] },
       ];
     } },
-  { kind: 'independent', title: 'A 12 V battery with 2 Ω, 3 Ω and 6 Ω', intro: 'A blank board. Work each answer out on paper first, then set the board above to check yourself.',
+  { kind: 'independent', title: 'A 12 V battery with 2 Ω, 3 Ω and 6 Ω', intro: 'Nothing is filled in. Work each answer out on paper first, then set the board above to check yourself.',
     steps: () => {
       const r = [2, 3, 6];
       return [
-        { text: 'Joined in series: the total resistance Rs.', answer: R.series_total(r), unit: 'Ω', hint: 'One path: add them.', explain: '2 Ω + 3 Ω + 6 Ω = 11 Ω.' },
-        { text: 'In series: the current from the battery.', answer: r2(R.board_current(false, 12, r, 0)), unit: 'A', tol: 0.02, hint: 'Ohm\'s law with the total resistance.', explain: 'I = 12 V ÷ 11 Ω = 1.09 A.' },
-        { text: 'In series: the potential difference across the 6 Ω resistor.', answer: r2(R.board_voltage(false, 12, r, 3)), unit: 'V', tol: 0.1, hint: 'The same current flows through every resistor. V = I·R for this one.', explain: 'V = 1.09 A × 6 Ω = 6.55 V, the biggest share for the biggest resistor.' },
-        { text: 'Now joined in parallel: the total current from the battery.', answer: R.board_current(true, 12, r, 0), unit: 'A', hint: 'Each branch has 12 V. Find the three branch currents and add.', explain: '12 ÷ 2 + 12 ÷ 3 + 12 ÷ 6 = 6 A + 4 A + 2 A = 12 A.' },
-        { text: 'In parallel: the single resistance Rp.', answer: R.parallel_total(r), unit: 'Ω', hint: 'Rp = V ÷ total current.', explain: 'Rp = 12 V ÷ 12 A = 1 Ω, less than the smallest branch.' },
+        { text: 'Joined in series: the total resistance Rs.', answer: R.series_total(r), unit: 'Ω', hint: 'One path: add them.', explain: '2 Ω + 3 Ω + 6 Ω = 11 Ω.', slips: [[1, 'That is the parallel total. In series the resistances simply add.'], [36, 'You multiplied them. In series they add.']] },
+        { text: 'In series: the current from the battery.', answer: r2(R.board_current(false, 12, r, 0)), unit: 'A', tol: 0.02, hint: 'Ohm\'s law with the total resistance.', explain: 'I = 12 V ÷ 11 Ω = 1.09 A.', slips: [[132, 'You multiplied. I = V ÷ R.'], [11 / 12, 'That is R ÷ V, upside down.'], [12, 'That is the current in parallel. In series there is one path, through all 11 Ω.']] },
+        { text: 'In series: the potential difference across the 6 Ω resistor.', answer: r2(R.board_voltage(false, 12, r, 3)), unit: 'V', tol: 0.1, hint: 'The same current flows through every resistor. V = I·R for this one.', explain: 'V = 1.09 A × 6 Ω = 6.55 V, the biggest share for the biggest resistor.', slips: [[12, 'That is the whole battery. In series it is shared.'], [4, 'That shares 12 V equally. The share goes with the resistance.']] },
+        { text: 'Now joined in parallel: the total current from the battery.', answer: R.board_current(true, 12, r, 0), unit: 'A', hint: 'Each branch has 12 V. Find the three branch currents and add.', explain: '12 ÷ 2 + 12 ÷ 3 + 12 ÷ 6 = 6 A + 4 A + 2 A = 12 A.', slips: [[r2(12 / 11), 'That is the series current. In parallel each branch gets the full 12 V.'], [132, 'You added the resistances and multiplied. Find each branch current first.']] },
+        { text: 'In parallel: the single resistance Rp.', answer: R.parallel_total(r), unit: 'Ω', hint: 'Rp = V ÷ total current.', explain: 'Rp = 12 V ÷ 12 A = 1 Ω, less than the smallest branch.', slips: [[11, 'That is the series total. In parallel it must be less than the smallest branch, 2 Ω.'], [144, 'You multiplied. R = V ÷ I.']] },
       ];
     } },
-] });
+], onStep: (_, right) => noteStep(BANK, 'sp', right) });
 $('faded3').addEventListener('click', e => {
   const b = e.target.closest('[data-board]'); if (!b) return;
   const [mode, list] = b.dataset.board.split(':');
   $('mode3s').value = mode; list.split(',').forEach((v, k) => { $(`r3${k + 1}`).value = v; });
   say3(); draw3(T); $('c3').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
 });
+// ---- the blank circuit: three resistors to place, in the main wire or on branches ----
+{
+  const host = $('build'); host.setAttribute('data-local', ''); host.className = 'nk build';
+  // places: two in the main wire (empty = plain wire) and three branches (empty = a gap)
+  const PLACES = { m1: [92, 34, 'main wire, top'], m2: [92, 206, 'main wire, bottom'], b1: [176, 120, 'branch 1'], b2: [246, 120, 'branch 2'], b3: [316, 120, 'branch 3'] };
+  const PARTS = [2, 3, 6];
+  const TASKS = [
+    { ask: 'Use all three so that the battery gives the <strong>smallest</strong> current it can.', want: R.board_current(false, 12, PARTS, 0),
+      say: 'All three one after another: 2 Ω + 3 Ω + 6 Ω = 11 Ω, so 12 V drives only 1.09 A.', hint: 'Smallest current means largest resistance. How do resistances add up to the most?', low: '', high: 'A smaller current is possible: some of the charge still has a choice of roads.' },
+    { ask: 'Use all three so that <strong>each one</strong> gets the full 12 V.', want: R.board_current(true, 12, PARTS, 0),
+      say: 'Three branches, each straight across the battery: 6 A + 4 A + 2 A = 12 A.', hint: 'Anything in the main wire takes a share of the voltage before the branches get theirs.', low: 'At least one of them is sharing the 12 V with another.', high: '' },
+    { ask: 'Use all three so that the battery gives <strong>exactly 3 A</strong>.', want: 3,
+      say: '3 Ω and 6 Ω side by side act as 2 Ω. With the 2 Ω in the main wire that makes 4 Ω, and 12 V ÷ 4 Ω = 3 A.', hint: '3 A from 12 V needs 4 Ω in all. Work out what a side-by-side pair amounts to, then add the one in the main wire.', low: 'Too little current: the total resistance has to come down to 4 Ω.', high: 'Too much current: the total resistance has to go up to 4 Ω.' },
+  ];
+  let task = 0, at = {}, held = null;
+  host.innerHTML = `<p class="nk-prompt" id="bask"></p><p class="hint" id="bhint"></p>
+    <div class="tray" role="group" aria-label="Resistors to place"></div>
+    <div class="bench"><svg viewBox="0 0 360 240" aria-hidden="true" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"></svg>
+      ${Object.entries(PLACES).map(([k, [x, y]]) => `<button type="button" class="place" data-place="${k}" style="left:${x / 3.6}%;top:${y / 2.4}%"></button>`).join('')}</div>
+    <div class="acts"><button type="button" id="btest">Close the key and test</button> <button type="button" id="bclear" class="secondary outline">Clear</button></div>
+    <p class="nk-say" id="bsay" aria-live="polite"></p>`;
+  const tray = host.querySelector('.tray'), svg = host.querySelector('svg'), say = $('bsay');
+  const branches = () => ['b1', 'b2', 'b3'].filter(k => at[k]), mains = () => ['m1', 'm2'].filter(k => at[k]);
+  const note = (cls, html) => { say.className = 'nk-say ' + cls; say.innerHTML = html; };
+  function drawBuild() {
+    const T = TASKS[task], wire = (d, x = '') => `<path d="${d}" ${x}/>`;
+    $('bask').innerHTML = `Task ${task + 1} of ${TASKS.length}. ${T.ask}`; $('bhint').innerHTML = `<strong>Hint:</strong> ${T.hint}`;
+    svg.innerHTML = wire('M30 98V34H316M30 142V206H316')
+      + ['b1', 'b2', 'b3'].map(k => { const x = PLACES[k][0]; return at[k] ? wire(`M${x} 34V206`) : wire(`M${x} 34V206`, 'stroke="#a8a29e" stroke-dasharray="3 7"'); }).join('')
+      + `<g stroke="${VOLT}">${[102, 114, 126].map(y => `<path d="M18 ${y}H42"/><path d="M24 ${y + 6}H36" stroke-width="5"/>`).join('')}</g>
+        <text x="50" y="126" fill="${VOLT}" stroke="none" font-size="16" font-weight="700">12 V</text>`;
+    const used = Object.values(at);
+    tray.innerHTML = PARTS.map(r => `<button type="button" class="part" data-part="${r}" aria-pressed="${held === r}" ${used.includes(r) ? 'disabled' : ''}>${r} Ω</button>`).join('');
+    for (const b of host.querySelectorAll('.place')) {
+      const k = b.dataset.place; b.textContent = at[k] ? `${at[k]} Ω` : held ? 'here?' : ''; b.classList.toggle('full', !!at[k]);
+      b.setAttribute('aria-label', `${PLACES[k][2]}: ${at[k] ? at[k] + ' ohms, press to take it out' : 'empty'}`);
+    }
+  }
+  function test() {
+    const T = TASKS[task], left = PARTS.length - Object.keys(at).length;
+    if (left) return note('notyet', `<strong>Not yet.</strong> ${left === 1 ? 'One resistor is' : `${left} resistors are`} still on the bench. This task uses all three.`);
+    // two parts always fit in the main wire, so with all three placed there is at least one branch and the path is complete
+    const total = R.series_total([...mains().map(k => at[k]), R.parallel_total(branches().map(k => at[k]))]), I = R.circuit_current(12, total);
+    if (Math.abs(I - T.want) < 1e-6) {
+      note('right', `<strong>Yes: ${num(I)} A.</strong> ${T.say}`);
+      if (task < TASKS.length - 1) { const n = document.createElement('button'); n.type = 'button'; n.className = 'nk-next'; n.textContent = 'Next task →'; n.addEventListener('click', () => { task++; at = {}; held = null; note('', ''); drawBuild(); tray.querySelector('button').focus(); }); say.append(document.createElement('br'), n); }
+      return;
+    }
+    note('notyet', `<strong>Not yet.</strong> Your circuit acts as ${num(total)} Ω, so the battery gives ${num(I)} A. ${I < T.want ? T.low : T.high}`);
+  }
+  host.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'btest') return test();
+    if (b.id === 'bclear') { at = {}; held = null; }
+    else if (b.dataset.part) held = held === +b.dataset.part ? null : +b.dataset.part;
+    else if (b.dataset.place) { const k = b.dataset.place; if (at[k]) delete at[k]; else if (held) { at[k] = held; held = null; } else return note('', 'Pick a resistor first, then a place for it.'); }
+    else return;
+    const again = b.dataset.part; note('', ''); drawBuild();
+    if (again) tray.querySelector(`[data-part="${again}"]`)?.focus();
+  });
+  drawBuild();
+}
 pausePredict($('pp3'), {
   prompt: 'A bulb, a fan and an iron are wired in series in a house. The bulb\'s filament breaks. What does the fan do?',
   options: ['Keeps running as before', 'Stops', 'Runs faster'],
@@ -491,11 +595,11 @@ fadedProblem($('faded4'), { stages: [
       return [
         { text: `Bulb: ${I_('I')} = ${P_('P')} ÷ ${V_('V')} = 60 W ÷ 220 V =`, answer: +i[0].toFixed(3), unit: 'A', given: true },
         { text: `Fan: ${I_('I')} = 80 W ÷ 220 V =`, answer: +i[1].toFixed(3), unit: 'A', given: true },
-        { text: 'Iron, 1000 W:', answer: r2(i[2]), unit: 'A', tol: 0.06, hint: 'The same step again: watts ÷ volts.', explain: 'I = 1000 W ÷ 220 V = 4.55 A. The iron alone draws far more than the other two together.' },
-        { text: 'The whole house, in the main wire:', answer: r2(i[0] + i[1] + i[2]), unit: 'A', tol: 0.06, hint: 'In parallel the branch currents add.', explain: '0.273 A + 0.364 A + 4.545 A = 5.18 A. The same as the total power over the voltage: 1140 W ÷ 220 V.' },
+        { text: 'Iron, 1000 W:', answer: r2(i[2]), unit: 'A', tol: 0.06, hint: 'The same step again: watts ÷ volts.', explain: 'I = 1000 W ÷ 220 V = 4.55 A. The iron alone draws far more than the other two together.', slips: [[0.22, 'That is V ÷ P, upside down. I = P ÷ V.'], [220000, 'You multiplied. P = V·I, so I = P ÷ V.']] },
+        { text: 'The whole house, in the main wire:', answer: r2(i[0] + i[1] + i[2]), unit: 'A', tol: 0.06, hint: 'In parallel the branch currents add.', explain: '0.273 A + 0.364 A + 4.545 A = 5.18 A. The same as the total power over the voltage: 1140 W ÷ 220 V.', slips: [[r2(i[0] + i[1]), 'That is the bulb and the fan. The iron runs through the main wire too.']] },
       ];
     } },
-] });
+], onStep: (_, right) => noteStep(BANK, 'power', right) });
 
 // ---- the fuse and the bill ----
 const s4b = setup('c4b', 560, 172);
@@ -540,6 +644,14 @@ function sayFuse() {
 }
 for (const id of ['fuse', 'hours', 'price', 'on1', 'on2', 'on3']) $(id).addEventListener('input', sayFuse);
 say4(); animate(s4, draw4); sayFuse();
+guessFirst($('guess4'), {
+  prompt: 'With all three switched on in series, the main wire carries about 0.15 A. You rewire the same three in parallel. The current in the main wire will be…',
+  options: ['Smaller: it is shared out', 'The same: same appliances', 'Much bigger'],
+  ctl: $('wire4').closest('.ctl'), hides: [$('told4')],
+  todo: 'leave everything on and change Wired in to parallel.',
+  seen: () => $('wire4').value === 'p' && [1, 2, 3].every(k => $(`on${k}`).checked),
+  reveal: () => `Much bigger: ${num(house(true).total)} A. Each appliance now has the full 220 V and its own path, and the main wire carries all three currents added together.`,
+});
 
 lowStakesCheck($('check4'), {
   prompt: 'A heater coil and the copper wire leading to it carry exactly the same current. Why does only the coil glow?',
@@ -555,39 +667,56 @@ lowStakesCheck($('check4'), {
 // =====================================================================================================
 const POOL = [
   { k: 'flow', text: 'A current of 0.5 A flows through a lamp for 2 minutes. How much charge passes through it?', answer: () => R.circuit_charge(0.5, 120), unit: 'C',
-    hint: 'What is current, in words? Mind the minutes.', explain: 'Charge = current × time: Q = I·t = 0.5 A × 120 s = 60 C.' },
+    hint: 'What is current, in words? Mind the minutes.', explain: 'Charge = current × time: Q = I·t = 0.5 A × 120 s = 60 C.',
+    slips: [[1, 'You used 2 minutes. An ampere is a coulomb each second, so the time must be in seconds.'], [240, 'You divided. Current is charge per second, so over more seconds more charge passes: multiply.']] },
   { k: 'flow', text: 'How much work is done in moving 4 C of charge across a potential difference of 9 V?', answer: () => R.circuit_work(9, 4), unit: 'J',
-    hint: 'A volt is a joule for each coulomb.', explain: 'V = W ÷ Q, so W = V·Q = 9 V × 4 C = 36 J.' },
+    hint: 'A volt is a joule for each coulomb.', explain: 'V = W ÷ Q, so W = V·Q = 9 V × 4 C = 36 J.',
+    slips: [[2.25, 'You divided. Each coulomb is given 9 J, and there are 4 of them.'], [13, 'Volts and coulombs do not add. Each coulomb is given 9 J.']] },
   { k: 'ohm', text: 'A torch bulb draws 0.5 A from a 3 V battery. What is the resistance of its filament?', answer: () => R.circuit_resistance(3, 0.5), unit: 'Ω',
-    hint: 'You know the push and the flow. Which rule ties them to the squeeze?', explain: 'Ohm\'s law, V = I·R, turned round: R = V ÷ I = 3 V ÷ 0.5 A = 6 Ω.' },
+    hint: 'You know the push and the flow. Which rule ties them to the squeeze?', explain: 'Ohm\'s law, V = I·R, turned round: R = V ÷ I = 3 V ÷ 0.5 A = 6 Ω.',
+    slips: [[1.5, 'You multiplied. V = I·R, so R = V ÷ I.'], [1 / 6, 'That is I ÷ V, upside down. R = V ÷ I.']] },
   { k: 'ohm', text: 'A heater coil of resistance 44 Ω is connected to the 220 V mains. What current does it draw?', answer: () => R.circuit_current(220, 44), unit: 'A',
-    hint: 'Push and squeeze are given. Find the flow.', explain: 'I = V ÷ R = 220 V ÷ 44 Ω = 5 A.' },
+    hint: 'Push and squeeze are given. Find the flow.', explain: 'I = V ÷ R = 220 V ÷ 44 Ω = 5 A.',
+    slips: [[9680, 'You multiplied. V = I·R, so I = V ÷ R.'], [0.2, 'That is R ÷ V, upside down. I = V ÷ R.']] },
   { k: 'ohm', text: 'A current of 0.2 A flows through a 15 Ω resistor. What is the potential difference across it?', answer: () => R.circuit_voltage(0.2, 15), unit: 'V',
-    hint: 'Flow and squeeze are given. Find the push.', explain: 'V = I·R = 0.2 A × 15 Ω = 3 V.' },
+    hint: 'Flow and squeeze are given. Find the push.', explain: 'V = I·R = 0.2 A × 15 Ω = 3 V.',
+    slips: [[75, 'You divided. V = I·R: multiply the current by the resistance.']] },
   { k: 'rho', text: 'A wire has a resistance of 6 Ω. It is replaced by a wire of the same metal and the same thickness, but twice as long. What is the new resistance?', answer: () => R.wire_resistance(1, 2, 1) / R.wire_resistance(1, 1, 1) * 6, unit: 'Ω',
-    hint: 'Think of the workbench: what did stretching the wire do?', explain: 'R = ρ·l ÷ A: with ρ and A unchanged, R goes with l. Twice the length gives 2 × 6 Ω = 12 Ω.' },
+    hint: 'Think of the workbench: what did stretching the wire do?', explain: 'R = ρ·l ÷ A: with ρ and A unchanged, R goes with l. Twice the length gives 2 × 6 Ω = 12 Ω.',
+    slips: [[3, 'You halved it. A longer wire is harder to get through, not easier.'], [6, 'The metal is the same, but the length is not, and R depends on length.'], [24, 'That is four times. Only the length doubled; the thickness did not change.']] },
   { k: 'rho', text: 'A 10 Ω wire is swapped for one of the same metal and length, with twice the area of cross-section. What is the new resistance?', answer: () => R.wire_resistance(1, 1, 2) / R.wire_resistance(1, 1, 1) * 10, unit: 'Ω',
-    hint: 'Think of the workbench: what did a fatter wire do?', explain: 'R = ρ·l ÷ A: with ρ and l unchanged, twice the area halves R. 10 Ω ÷ 2 = 5 Ω.' },
+    hint: 'Think of the workbench: what did a fatter wire do?', explain: 'R = ρ·l ÷ A: with ρ and l unchanged, twice the area halves R. 10 Ω ÷ 2 = 5 Ω.',
+    slips: [[20, 'You doubled it. A fatter wire is a wider road, so it is easier to get through.'], [10, 'The metal is the same, but the thickness is not, and R depends on the area.'], [2.5, 'That halves it twice. It is the area that doubled, not the width.']] },
   { k: 'rho', text: `A copper wire is 2 m long with a cross-section of 1 mm², which is ${pow10(-6)} m². The resistivity of copper is 1.62 × ${pow10(-8)} Ω·m. What is its resistance?`, answer: () => R.wire_resistance(R.wire_resistivity(0), 2, 1), unit: 'Ω', tol: 0.0007,
-    hint: 'Material, length and area are given. One rule uses exactly those three.', explain: `R = ρ·l ÷ A = 1.62 × ${pow10(-8)} Ω·m × 2 m ÷ ${pow10(-6)} m² = 0.0324 Ω.` },
+    hint: 'Material, length and area are given. One rule uses exactly those three.', explain: `R = ρ·l ÷ A = 1.62 × ${pow10(-8)} Ω·m × 2 m ÷ ${pow10(-6)} m² = 0.0324 Ω.`,
+    slips: [[0.0081, 'You divided by the length. A longer wire has more resistance: multiply by l, divide by A.'], [0.0162, 'That is for 1 m. The wire is 2 m long.']] },
   { k: 'sp', text: 'Resistors of 2 Ω, 3 Ω and 5 Ω are joined one after another across a 6 V battery. What current flows?', answer: () => R.board_current(false, 6, [2, 3, 5], 0), unit: 'A',
-    hint: 'One path. First find what the three amount to together.', explain: 'In series they add: Rs = 2 + 3 + 5 = 10 Ω. Then I = V ÷ Rs = 6 V ÷ 10 Ω = 0.6 A.' },
+    hint: 'One path. First find what the three amount to together.', explain: 'In series they add: Rs = 2 + 3 + 5 = 10 Ω. Then I = V ÷ Rs = 6 V ÷ 10 Ω = 0.6 A.',
+    slips: [[10, 'That is the total resistance. Now use Ohm\'s law to find the current.'], [6.2, 'That adds three separate branch currents, as in parallel. One after another means one path.'], [60, 'You multiplied. I = V ÷ R.']] },
   { k: 'sp', text: 'A 6 Ω resistor and a 3 Ω resistor are connected side by side, each straight across a 6 V battery. What total current leaves the battery?', answer: () => R.board_current(true, 6, [6, 3], 0), unit: 'A',
-    hint: 'Each branch gets the whole 6 V. Find each branch current.', explain: 'Parallel: 6 V ÷ 6 Ω = 1 A and 6 V ÷ 3 Ω = 2 A. The currents add: 3 A.' },
+    hint: 'Each branch gets the whole 6 V. Find each branch current.', explain: 'Parallel: 6 V ÷ 6 Ω = 1 A and 6 V ÷ 3 Ω = 2 A. The currents add: 3 A.',
+    slips: [[2 / 3, 'You added the resistances, which is the series rule. Side by side, each gets the full 6 V.'], [1, 'That is one branch only. The battery feeds both.'], [2, 'That is one branch only, or the combined resistance. The question asks for the total current.']] },
   { k: 'sp', text: 'Two 10 Ω resistors are connected in parallel. What single resistance could replace them?', answer: () => R.parallel_total([10, 10]), unit: 'Ω',
-    hint: 'Two equal roads side by side. Is the pair harder or easier to get through than one?', explain: '1 ÷ Rp = 1 ÷ 10 + 1 ÷ 10 = 2 ÷ 10, so Rp = 5 Ω: half of one of them.' },
+    hint: 'Two equal roads side by side. Is the pair harder or easier to get through than one?', explain: '1 ÷ Rp = 1 ÷ 10 + 1 ÷ 10 = 2 ÷ 10, so Rp = 5 Ω: half of one of them.',
+    slips: [[20, 'You added them, which is the series rule. A second road makes it easier, so the total is less than 10 Ω.'], [0.2, 'That is 1 ÷ Rp. Turn it over.'], [10, 'That is one of them alone. A second road makes it easier.']] },
   { k: 'heat', text: 'A current of 4 A flows through a 10 Ω heating coil for 20 seconds. How much heat is produced?', answer: () => R.joule_heat(4, 10, 20), unit: 'J',
-    hint: 'Heating depends on the current (twice over), the resistance and the time.', explain: 'Joule\'s law: H = I²·R·t = (4 A)² × 10 Ω × 20 s = 16 × 10 × 20 = 3200 J.' },
+    hint: 'Heating depends on the current (twice over), the resistance and the time.', explain: 'Joule\'s law: H = I²·R·t = (4 A)² × 10 Ω × 20 s = 16 × 10 × 20 = 3200 J.',
+    slips: [[800, 'The current is not squared yet: use 4 × 4 = 16.'], [160, 'That is the heat in one second. It ran for 20.'], [8000, 'You squared the resistance. It is the current that is squared.'], [1600, 'You doubled the current. Squared means 4 × 4 = 16.']] },
   { k: 'heat', text: 'The current through a heater is doubled. Its resistance and the time stay the same. The heat produced becomes how many times as much?', answer: () => R.joule_heat(2, 1, 1) / R.joule_heat(1, 1, 1), unit: 'times',
-    hint: 'In the law of heating, the current appears squared.', explain: 'H = I²·R·t: doubling I multiplies I² by 2 × 2 = 4. Four times the heat.' },
+    hint: 'In the law of heating, the current appears squared.', explain: 'H = I²·R·t: doubling I multiplies I² by 2 × 2 = 4. Four times the heat.',
+    slips: [[2, 'That would be right if heat went as I. It goes as I squared.']] },
   { k: 'power', text: 'A lamp on the 220 V mains draws 0.5 A. What is its power?', answer: () => R.power_vi(220, 0.5), unit: 'W',
-    hint: 'Push times flow.', explain: 'P = V·I = 220 V × 0.5 A = 110 W.' },
+    hint: 'Push times flow.', explain: 'P = V·I = 220 V × 0.5 A = 110 W.',
+    slips: [[440, 'You divided. P = V·I: multiply.']] },
   { k: 'power', text: 'A geyser is rated 1100 W at 220 V. What current does it draw?', answer: () => R.circuit_current(220, R.rated_resistance(220, 1100)), unit: 'A',
-    hint: 'Power and voltage are given. Turn P = V·I round.', explain: 'I = P ÷ V = 1100 W ÷ 220 V = 5 A.' },
+    hint: 'Power and voltage are given. Turn P = V·I round.', explain: 'I = P ÷ V = 1100 W ÷ 220 V = 5 A.',
+    slips: [[242000, 'You multiplied. P = V·I, so I = P ÷ V.'], [0.2, 'That is V ÷ P, upside down. I = P ÷ V.']] },
   { k: 'power', text: 'A 2 kW room heater runs for 3 hours. How many units (kW h) of energy does it use?', answer: () => R.energy_kwh(2000, 3), unit: 'kW h',
-    hint: 'Energy is power × time. Keep the power in kilowatts and the time in hours.', explain: 'Energy = 2 kW × 3 h = 6 kW h, which is 6 units on the meter.' },
+    hint: 'Energy is power × time. Keep the power in kilowatts and the time in hours.', explain: 'Energy = 2 kW × 3 h = 6 kW h, which is 6 units on the meter.',
+    slips: [[6000, 'That is in watt hours. A unit is 1000 of them.'], [1.5, 'You divided. Energy = power × time.'], [2 / 3, 'You divided. Energy = power × time.']] },
   { k: 'power', text: 'A 400 W fridge runs 10 hours a day. At ₹7 per unit, what does it cost to run for 30 days, in rupees?', answer: () => R.energy_kwh(400, 300) * 7, unit: 'rupees',
-    hint: 'First the units: kilowatts × hours. Then the price.', explain: 'Energy = 0.4 kW × 10 h × 30 = 120 kW h. Cost = 120 × ₹7 = ₹840.' },
+    hint: 'First the units: kilowatts × hours. Then the price.', explain: 'Energy = 0.4 kW × 10 h × 30 = 120 kW h. Cost = 120 × ₹7 = ₹840.',
+    slips: [[120, 'That is the number of units. Each costs ₹7.'], [28, 'That is one day. The question asks for 30.'], [840000, 'You used watts. A unit is a kilowatt hour, so 400 W is 0.4 kW.']] },
 ];
 const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 let lastDeal = [];
@@ -599,7 +728,8 @@ function deal() {
   for (let n = 0; n < 20 && six.some((q, i) => i && q.k === six[i - 1].k); n++) six = mix(picked);
   lastDeal = six;
   fadedProblem($('clinic'), { stages: [{ kind: 'independent', title: 'Six from the whole chapter', intro: 'Type each answer and press Check. The reason comes straight away, and a miss costs nothing.',
-    steps: six.map(q => ({ text: q.text, answer: q.answer(), unit: q.unit, tol: q.tol, hint: q.hint, explain: q.explain })) }] });
+    steps: six.map(q => ({ text: q.text, answer: q.answer(), unit: q.unit, tol: q.tol, hint: q.hint, explain: q.explain, slips: q.slips, part: q.k === 'rho' ? 'ohm' : q.k })) }],
+    onStep: (s, right) => noteStep(BANK, s.part, right) });
 }
 deal();
 $('deal').addEventListener('click', () => { deal(); $('clinic').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); });
@@ -610,7 +740,7 @@ exitTicket($('ticket'), BANK);
 whyModal($('why'));
 
 requestAnimationFrame(frame);
-addEventListener('resize', () => { draw2(); draw2b(); drawFuse(); });
+addEventListener('resize', () => { draw1(T); draw2(); draw2b(); draw3(T); draw4(T); drawFuse(); });
 
 // Together: the sliders, selects and tick boxes are shared by the site. The readings plotted in part 2 live only
 // here, so they are handed over; what arrives from another browser is checked before it is used.

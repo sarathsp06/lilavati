@@ -117,3 +117,8 @@ ol.try li > [hidden] { display: none; }
 
 .nk-mode fieldset { width: auto; }
 .nk-slot { text-align: left; font-weight: 400; }
+
+/* guess before you drag: the controls wait, visibly, until a guess is made or skipped */
+.nk-wait { opacity: .45; }
+.nk-guess .nk-skip { margin-top: .6rem; border: 0; padding: .2rem 0; text-decoration: underline; background: none; color: var(--ink-2); }
+.nk-tip { font-size: .92rem; color: var(--ink-2); margin: .2rem 0 .5rem; }

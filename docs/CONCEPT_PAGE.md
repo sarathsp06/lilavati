@@ -62,6 +62,11 @@ concept page uses four of them; the chain rule page is the model.
   one right, a reason on every option, answerable from memory in a few seconds. A chapter page also gives
   `mix`: two short situations that do not name the idea, for the mixed set at the end of the chapter (`synthesis`).
   `tests/learn.test.mjs` checks every bank.
+- For a picture with sliders, `guessFirst` keeps the controls and the giveaway text waiting for a guess; the reader then
+  finds the answer by dragging (the Electricity lesson uses it).
+- Number answers: give a step `slips: [[the wrong number, what it means], …]` for the likely mistakes. Without them the
+  reader is told whether the answer is too big, too small or a power of ten off. `onStep` with `noteStep` lets the exit
+  ticket suggest the part missed most.
 - Checks give the reason straight away and never a score. Nothing says "wrong": the pieces say "Not yet" or "Not
   quite". Do not tell readers things about their brain.
 - A reader's answers stay in `localStorage` and are not shared in a Together session (the pieces mark themselves

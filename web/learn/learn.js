@@ -71,6 +71,43 @@ export function predictGate(item, spec) {
   (notice || go || item.lastChild).before(box);
 }
 
+// ---- guess before you drag -----------------------------------------------------------------------------------
+// For a picture with sliders. spec: { prompt, options: [label, ...], ctl: the element holding the controls,
+//   todo: what to move to find out, seen: () => true once the picture shows the answer, reveal: text or
+//   (index) => text, hides: [elements that give the answer away] }.
+// The controls wait until a guess is made (or skipped); the learner then finds the answer by moving them, and only
+// then are the reason and the explanation in the text shown.
+export function guessFirst(host, spec) {
+  own(host).classList.add('nk-pause', 'nk-guess');
+  host.innerHTML = `<p class="nk-tag">Guess before you drag</p><p class="nk-prompt">${spec.prompt}</p>`;
+  const list = el('div', 'nk-options'), say = el('p', 'nk-say'), hides = spec.hides || []; say.setAttribute('aria-live', 'polite');
+  let guess = -1, over = false;
+  spec.ctl.inert = true; spec.ctl.classList.add('nk-wait');
+  for (const h of hides) h.hidden = true;
+  const free = () => { spec.ctl.inert = false; spec.ctl.classList.remove('nk-wait'); };
+  const end = () => { over = true; free(); skip.remove(); for (const h of hides) h.hidden = false; };
+  const look = () => {
+    if (over || !spec.seen()) return;
+    if (guess >= 0) { say.className = 'nk-say shown'; say.innerHTML = `<strong>You said:</strong> ${spec.options[guess]}. ${typeof spec.reveal === 'function' ? spec.reveal(guess) : spec.reveal}`; }
+    end();
+  };
+  spec.options.forEach((label, i) => {
+    const b = el('button', 'nk-opt', label); b.type = 'button';
+    b.addEventListener('click', () => {
+      for (const x of list.children) x.disabled = true;
+      b.classList.add('picked'); guess = i; free();
+      say.className = 'nk-say shown'; say.innerHTML = `Now find out: ${spec.todo}`;
+      skip.textContent = 'Show me the explanation';
+    });
+    list.append(b);
+  });
+  const skip = el('button', 'nk-skip secondary outline', 'Skip the guess'); skip.type = 'button';
+  skip.addEventListener('click', () => { for (const x of list.children) x.disabled = true; if (guess >= 0) { say.innerHTML = `<strong>You said:</strong> ${spec.options[guess]}. ${typeof spec.reveal === 'function' ? spec.reveal(guess) : spec.reveal}`; } end(); });
+  // the page's own listeners redraw the picture first; this one only looks at the result
+  spec.ctl.addEventListener('input', () => queueMicrotask(look));
+  host.append(list, say, skip);
+}
+
 // ---- Novice | Confident -------------------------------------------------------------------------------------
 export function modeToggle(host) {
   own(host).classList.add('nk-mode');
@@ -82,7 +119,7 @@ export function modeToggle(host) {
   const apply = m => {
     document.body.dataset.mode = m;
     for (const r of document.querySelectorAll('.nk-mode input')) r.checked = r.value === m;
-    for (const n of document.querySelectorAll('.nk-mode .nk-note')) n.textContent = m === 'novice' ? 'Hints and step guides are showing.' : 'Hints are hidden. Switch back any time.';
+    for (const n of document.querySelectorAll('.nk-mode .nk-note')) n.textContent = m === 'novice' ? 'Hints and step guides are showing.' : 'Hints are hidden and every step is open. Switch back any time.';
     document.dispatchEvent(new CustomEvent('nk-mode', { detail: m }));
   };
   host.addEventListener('change', e => { if (e.target.name === name) apply(store.write(s => { s.mode = e.target.value; }).mode); });
@@ -150,6 +187,18 @@ export function pausePredict(host, spec) {
 const STAGE = { worked: ['1', 'Worked example', 'Read each step. Nothing to fill in yet.'], completion: ['2', 'You finish it', 'The first steps are done. You do the rest.'], independent: ['3', 'On your own', 'Same kind of problem, no scaffolding.'] };
 const close = (v, a, tol) => Number.isFinite(v) && Math.abs(v - a) <= (tol ?? Math.max(Math.abs(a) * 0.02, 0.005));
 const show = (a, unit) => `${String(+Number(a).toFixed(4)).replace('-', '−')}${unit ? ' ' + unit : ''}`;
+// What a wrong number most likely means. step.slips: [[the number that slip gives, what to say], ...]; otherwise a
+// power of ten off, or too big / too small. Pure, so it can be tested.
+export function misread(v, step) {
+  const a = step.answer;
+  for (const [x, text] of step.slips || []) if (close(v, x, Math.abs(x) * 0.02)) return text;
+  if (a && v / a > 0) {
+    const k = Math.log10(v / a), n = Math.round(k);
+    if (n && Math.abs(k - n) < 0.005) return `The digits are right, but the size is ${10 ** Math.abs(n)} times too ${n > 0 ? 'big' : 'small'}. Check the units and the decimal point.`;
+  }
+  if (a && v === -a) return 'The size is right. Look at the sign again.';
+  return `That is too ${v > a ? 'big' : 'small'}.`;
+}
 export function fadedProblem(host, spec, done) {
   own(host).classList.add('nk-faded');
   host.innerHTML = '';
@@ -179,10 +228,12 @@ export function fadedProblem(host, spec, done) {
         const check = () => {
           const v = parseFloat(input.value.replace(',', '.').replace(/[−–]/g, '-'));
           if (!Number.isFinite(v)) { say.className = 'nk-say'; say.textContent = 'Type a number first.'; return; }
-          if (close(v, s.answer, s.tol)) return settle(`<strong>Yes: ${show(s.answer, s.unit)}.</strong> ${s.explain || ''}`);
-          misses++;
+          if (close(v, s.answer, s.tol)) return (misses || spec.onStep?.(s, true), settle(`<strong>Yes: ${show(s.answer, s.unit)}.</strong> ${s.explain || ''}`));
+          if (!misses++) spec.onStep?.(s, false);
           say.className = 'nk-say notyet';
-          say.innerHTML = `<strong>Not yet.</strong> ${s.hint && misses === 1 ? s.hint : 'Look at the step above and try once more.'}`;
+          // name the likely slip; give the hint only if it is not already on screen
+          const more = misses > 1 ? 'Try once more, or see this step worked out.' : s.hint ? (mode() === 'confident' ? s.hint : 'The hint above says where to start.') : 'Try once more.';
+          say.innerHTML = `<strong>Not yet.</strong> ${misread(v, s)} ${more}`;
           if (misses >= 2 && !row.querySelector('.nk-show')) {
             const b = el('button', 'nk-show secondary', 'Show this step'); b.type = 'button';
             b.addEventListener('click', () => { input.value = show(s.answer); b.remove(); settle(`<strong>${show(s.answer, s.unit)}.</strong> ${s.explain || ''} Try the next one yourself.`); });
@@ -200,6 +251,11 @@ export function fadedProblem(host, spec, done) {
     if (!left) { const go = el('button', 'nk-next', k < spec.stages.length - 1 ? 'I follow this. Next →' : 'Done'); go.type = 'button'; go.addEventListener('click', () => { go.remove(); left = 1; finish(); }); card.append(go); }
     host.append(card); cards.push(card);
   });
+  // someone who chose Confident does not have to unlock anything
+  if (cards.length > 1) {
+    const all = () => { if (mode() === 'confident') cards.forEach((_, k) => open(k)); };
+    all(); document.addEventListener('nk-mode', all);
+  }
 }
 
 // ---- cards into slots ----------------------------------------------------------------------------------------
@@ -303,6 +359,20 @@ export function schedule(bank, focus, t = now()) {
   }
   return sittings;
 }
+// Which parts a learner has been missing in a page's mixed problems: a miss adds one to that part, a first-time right
+// answer takes one away. Used only to suggest a part on the exit ticket; never shown as a number.
+export function noteStep(bank, sub, right) {
+  store.write(s => {
+    const all = s.slips && typeof s.slips === 'object' ? s.slips : (s.slips = {}), mine = all[bank.id] || (all[bank.id] = {});
+    mine[sub] = Math.max(0, Math.min(9, (Number(mine[sub]) || 0) + (right ? -1 : 1)));
+  });
+  document.dispatchEvent(new CustomEvent('nk-slip', { detail: bank.id }));
+}
+export function weakest(bank, slips = store.read().slips?.[bank.id]) {
+  let best = null, most = 0;
+  for (const s of bank.subs) { const n = Number(slips?.[s.id]) || 0; if (n > most) { most = n; best = s.id; } }
+  return best;
+}
 export function completeChapter(bank, { confidence, focus }) {
   return store.write(s => {
     s.chapters[bank.id] = { done: now(), confidence, focus, slug: bank.slug || (bank.path ? `ncert-10/${bank.path}` : bank.id) };
@@ -319,7 +389,7 @@ export function exitTicket(host, bank) {
   host.innerHTML = `<p class="nk-tag">Before you go</p>
     <div class="nk-step"><label for="${id}"><strong>1.</strong> How well could you explain this to a friend without looking?</label>
       <input type="range" id="${id}" min="1" max="5" step="1" value="${saved?.confidence || 3}"><output for="${id}"></output></div>
-    <fieldset class="nk-step"><legend><strong>2.</strong> Pick the one part you want your next questions to test you on.</legend>
+    <fieldset class="nk-step"><legend><strong>2.</strong> Pick the one part you want your next questions to test you on.</legend><p class="nk-tip" hidden></p>
       ${bank.subs.map((s, i) => `<label><input type="radio" name="${id}-sub" value="${s.id}"${(saved?.focus || bank.subs[0].id) === s.id ? ' checked' : ''}> ${s.name}</label>`).join('')}</fieldset>
     <button type="button" class="nk-save">Save, and bring me questions later</button>
     <p class="nk-say" aria-live="polite"></p>`;
@@ -331,6 +401,15 @@ export function exitTicket(host, bank) {
     told();
   });
   if (saved) told();
+  // suggest the part missed most in the page's problems, until the learner picks one
+  const tip = host.querySelector('.nk-tip'), radios = [...host.querySelectorAll('input[type=radio]')]; let chosen = false;
+  for (const r of radios) r.addEventListener('change', () => { chosen = true; });
+  const suggest = () => {
+    const w = weakest(bank); tip.hidden = !w; if (!w) return;
+    tip.textContent = `From the problems you tried on this page, this one looks most worth another go: ${bank.subs.find(x => x.id === w).name}.`;
+    if (!chosen) for (const r of radios) r.checked = r.value === w;
+  };
+  suggest(); document.addEventListener('nk-slip', e => { if (e.detail === bank.id) suggest(); });
 }
 
 // ---- the banner on the hub -----------------------------------------------------------------------------------

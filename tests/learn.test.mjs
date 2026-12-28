@@ -2,7 +2,7 @@
 // the part the learner asked for first, and no question twice while the bank has enough.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { schedule } from '../web/learn/learn.js';
+import { schedule, misread, weakest } from '../web/learn/learn.js';
 import { BANK } from '../web/chain-rule/bank.js';
 import { readdirSync, existsSync } from 'node:fs';
 
@@ -41,4 +41,19 @@ for (const slug of slugs) test(`${slug}: its question bank is well formed`, asyn
     for (const o of q.options) assert.ok(o.why && o.why.length > 10, `${q.id}: a reason on every option`);
   }
   for (const m of b.mix || []) assert.ok(m.prompt && m.why && !m.prompt.toLowerCase().includes(b.name.toLowerCase()), 'a mixed-set situation does not name its own idea');
+});
+
+test('a wrong number is read as its likeliest slip', () => {
+  const step = { answer: 0.0324, slips: [[0.0081, 'divided by the length']] };
+  assert.equal(misread(0.0081, step), 'divided by the length');
+  assert.match(misread(0.00324, step), /10 times too small/);       // not mistaken for the nearby slip
+  assert.match(misread(3000, { answer: 3 }), /1000 times too big/);
+  assert.match(misread(7, { answer: 3 }), /too big/);
+  assert.match(misread(-3, { answer: 3 }), /sign/);
+  assert.match(misread(1, { answer: 0 }), /too big/);
+});
+test('the exit ticket suggests the part missed most, and nothing without a miss', () => {
+  assert.equal(weakest(BANK, {}), null);
+  assert.equal(weakest(BANK, { [BANK.subs[1].id]: 2, [BANK.subs[0].id]: 1 }), BANK.subs[1].id);
+  assert.equal(weakest(BANK, { [BANK.subs[0].id]: 'junk' }), null);
 });
