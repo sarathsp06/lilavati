@@ -17,6 +17,8 @@ const browser = await chromium.launch(exe ? { executablePath: exe } : {});
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await page.goto(base + '/', { waitUntil: 'networkidle' });
 const live = await page.evaluate(async () => (await import('/concepts.js')).CONCEPTS.filter(c => c.status === 'live').map(c => c.slug));
+await page.waitForFunction(() => window.__lilavatiLoadPreviews, null, { timeout: 30000 });
+await page.evaluate(() => window.__lilavatiLoadPreviews());
 await page.waitForFunction(n => Object.keys(window.__lilavatiPreviews || {}).length >= n, live.length, { timeout: 30000 });
 
 // one card: the name or the everyday question big, the tagline, and the page's own home-card picture

@@ -152,14 +152,19 @@ const cards = [...document.querySelectorAll('canvas[data-preview]')];
 const STILL_AT = 3.3;
 const drawCard = (cv, sec) => { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); previews[cv.dataset.preview]?.(c, cv.width, cv.height, sec); };
 // newer pages keep their card preview in web/<slug>/preview.js (default export (c, w, h, sec) => void), loaded here
-const drawn = new Set();
-// a card is drawn when it comes near the screen, so opening the page doesn't draw every card at once
-const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { drawCard(e.target, STILL_AT); drawn.add(e.target); near.unobserve(e.target); } }, { rootMargin: '400px' });
+// Its picture code is fetched only when a card comes near the screen (most cards sit in a closed chapter, so the
+// home page no longer asks for every preview.js when it opens), and the card is drawn when the code arrives.
+const fromFile = new Set(CONCEPTS.filter(c => c.status === 'live' && c.previewFile).map(c => c.slug)), asked = new Map();
+const show = cv => {
+  const slug = cv.dataset.preview;
+  if (previews[slug] || !fromFile.has(slug)) return drawCard(cv, STILL_AT);
+  if (!asked.has(slug)) asked.set(slug, import(`./${slug}/preview.js`).then(m => { previews[slug] = m.default; }).catch(e => console.warn('preview', slug, e)));
+  asked.get(slug).then(() => drawCard(cv, STILL_AT));
+};
+// tools/og.mjs draws every link-preview picture from this page, so it asks for all the picture code at once
+window.__lilavatiLoadPreviews = () => Promise.all([...fromFile].map(slug => import(`./${slug}/preview.js`).then(m => { previews[slug] = m.default; })));
+const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { show(e.target); near.unobserve(e.target); } }, { rootMargin: '400px' });
 cards.forEach(cv => near.observe(cv));
-for (const c of CONCEPTS) if (c.status === 'live' && c.previewFile) import(`./${c.slug}/preview.js`).then(m => {
-  previews[c.slug] = m.default;
-  for (const cv of drawn) if (cv.dataset.preview === c.slug) drawCard(cv, STILL_AT);   // drawn before its picture code arrived
-}).catch(e => console.warn('preview', c.slug, e));
 
 // the hero: the heart, finished (the circles at the end of their turn)
 {
