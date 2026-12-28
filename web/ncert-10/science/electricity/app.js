@@ -112,10 +112,15 @@ function draw1(t) {
   const w = 13 - (Rr - 1) * 10 / 11;
   poly(c, [[230, 126], [230, 222]], '#cbd5e1', w);
   poly(c, [[230 - w / 2 - 4, 134], [230 - w / 2 - 4, 214]], OHM, 2.5); poly(c, [[230 + w / 2 + 4, 134], [230 + w / 2 + 4, 214]], OHM, 2.5);
-  flow(c, wl, I, t);
+  // an open key is a shut valve: the water is still in the pipe, but it stands still and the pump stalls
+  flow(c, wl, I, open ? 0 : t);
+  { const gy = open ? 274 : 250;   // the gate: down across the pipe when shut, lifted clear when open
+    poly(c, [[135, gy - 30], [135, gy - 12]], INK, 2.5); poly(c, [[125, gy - 30], [145, gy - 30]], INK, 3.5);
+    c.fillStyle = INK; c.fillRect(131, gy - 12, 8, 24); }
   disc(c, 40, 174, 20, '#fff', VOLT, 3);
-  for (let k = 0; k < 3; k++) { const a = t * V * 0.9 + k * 2.094; poly(c, [[40, 174], [40 + 15 * Math.cos(a), 174 + 15 * Math.sin(a)]], VOLT, 3); }
-  text(c, 'flow', 135, 50, AMP);
+  for (let k = 0; k < 3; k++) { const a = (open ? 0.5 : t * V * 0.9) + k * 2.094; poly(c, [[40, 174], [40 + 15 * Math.cos(a), 174 + 15 * Math.sin(a)]], VOLT, 3); }
+  text(c, open ? 'no flow' : 'flow', 135, 50, AMP);
+  text(c, open ? 'valve shut' : 'valve open', 135, 300, INK2, { s: 13 });
   text(c, 'push: pump', 68, 152, VOLT, { a: 'left' });
   text(c, 'squeeze', 212, 198, OHM, { a: 'right' });
   // the circuit: cells on the left, a resistor on the right, a key at the bottom
@@ -136,7 +141,7 @@ function say1() {
   const V = +$('v1').value, Rr = +$('r1').value, open = $('key1').checked, I = R.circuit_current(V, Rr);
   $('v1o').textContent = `${num(V)} V`; $('r1o').textContent = `${num(Rr)} Ω`;
   $('cap1').textContent = open
-    ? `The key is open, so the path is broken: no current anywhere in the wire, whatever the battery's ${num(V)} V.`
+    ? `The key is open, so the path is broken: no current anywhere in the wire, whatever the battery's ${num(V)} V. In the water picture that is a shut valve: the pipe is still full, but nothing moves.`
     : `${num(V)} V across ${num(Rr)} Ω drives ${num(I)} A: ${num(R.circuit_charge(I, 1))} coulombs pass any point each second, and each coulomb is given ${num(R.circuit_work(V, 1))} joules.`;
 }
 for (const id of ['v1', 'r1', 'key1']) $(id).addEventListener('input', () => { say1(); draw1(T); });

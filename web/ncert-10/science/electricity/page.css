@@ -55,3 +55,6 @@ p.hint { position: static; inset: auto; display: block; place-items: initial; te
 /* matchBoard's slots carry role="button", which Pico paints with white text; on their white cards the names vanish. */
 .nk-match .nk-slot { color: var(--ink-1); text-align: left; font-weight: 400; }
 .nk-match .nk-slot:hover, .nk-match .nk-slot:focus { color: var(--ink-1); background: #fff; }
+
+/* a reading and its unit stay on one line ("3 Ω" never splits) */
+#v1o, #r1o { white-space: nowrap; }
