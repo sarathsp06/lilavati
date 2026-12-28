@@ -99,30 +99,40 @@ function frame(now) {
 // =====================================================================================================
 // 1  Push, flow, squeeze
 // =====================================================================================================
-const s1 = setup('c1', 560, 330);
+const s1 = setup('c1', 560, 340);
 function draw1(t) {
   const { c, W, H } = s1; c.clearRect(0, 0, W, H);
   const V = +$('v1').value, Rr = +$('r1').value, open = $('key1').checked, I = R.circuit_current(V, Rr);
   text(c, 'Water', 135, 20, INK2); text(c, 'Electricity', 425, 20, INK2);
   poly(c, [[280, 10], [280, H - 10]], LINE, 1);
-  // the water loop: a pump on the left, a narrow stretch on the right
-  const wl = loop(40, 74, 230, 274);
-  poly(c, wl, '#cbd5e1', 16);
-  wipe(c, 220, 130, 20, 88);
-  const w = 13 - (Rr - 1) * 10 / 11;
-  poly(c, [[230, 126], [230, 222]], '#cbd5e1', w);
-  poly(c, [[230 - w / 2 - 4, 134], [230 - w / 2 - 4, 214]], OHM, 2.5); poly(c, [[230 + w / 2 + 4, 134], [230 + w / 2 + 4, 214]], OHM, 2.5);
-  // an open key is a shut valve: the water is still in the pipe, but it stands still and the pump stalls
+  // The water side. A pump lifts water to a tank, and how high the tank stands is the push (the person's request,
+  // 2026-12-28): 14 px for each volt. The water runs back down and along the ground through a tap (the squeeze,
+  // turned further shut as the resistance goes up) and a valve (the key).
+  const top = 262 - V * 14, wl = loop(40, top, 230, 262), PIPE = '#cbd5e1';
+  poly(c, wl, PIPE, 16);
+  c.fillStyle = PIPE; c.fillRect(93, top - 14, 84, 28); c.strokeStyle = '#94a3b8'; c.lineWidth = 2; c.setLineDash([]); c.strokeRect(93, top - 14, 84, 28);   // the tank
+  if (262 - top > 44) {                                                                  // its height above the ground pipe
+    poly(c, [[135, top + 20], [135, 248]], VOLT, 1.5);
+    poly(c, [[131, top + 26], [135, top + 20], [139, top + 26]], VOLT, 1.5); poly(c, [[131, 242], [135, 248], [139, 242]], VOLT, 1.5);
+  }
+  // an open key is a shut valve: the water is still in the pipes, but it stands still and the pump stops
   flow(c, wl, I, open ? 0 : t);
-  { const gy = open ? 274 : 250;   // the gate: down across the pipe when shut, lifted clear when open
-    poly(c, [[135, gy - 30], [135, gy - 12]], INK, 2.5); poly(c, [[125, gy - 30], [145, gy - 30]], INK, 3.5);
-    c.fillStyle = INK; c.fillRect(131, gy - 12, 8, 24); }
-  disc(c, 40, 174, 20, '#fff', VOLT, 3);
-  for (let k = 0; k < 3; k++) { const a = (open ? 0.5 : t * V * 0.9) + k * 2.094; poly(c, [[40, 174], [40 + 15 * Math.cos(a), 174 + 15 * Math.sin(a)]], VOLT, 3); }
-  text(c, open ? 'no flow' : 'flow', 135, 50, AMP);
-  text(c, open ? 'valve shut' : 'valve open', 135, 300, INK2, { s: 13 });
-  text(c, 'push: pump', 68, 152, VOLT, { a: 'left' });
-  text(c, 'squeeze', 212, 198, OHM, { a: 'right' });
+  { const gy = open ? 252 : 274;   // the valve's gate: up across the pipe when shut, dropped clear when open
+    c.fillStyle = INK; c.fillRect(76, gy, 8, 22);
+    poly(c, [[80, gy + 22], [80, gy + 31]], INK, 2.5); poly(c, [[70, gy + 31], [90, gy + 31]], INK, 3.5); }
+  { const d = 3 + (Rr - 1) * 10 / 11;   // how far the tap's gate reaches into the 16-wide pipe: 3 at 1 Ω, 13 at 12 Ω, never fully shut
+    c.fillStyle = OHM; c.fillRect(183, 270 - d, 24, d);
+    poly(c, [[195, 270], [195, 283]], OHM, 3);
+    // the tap's wheel: its spokes turn as the tap is closed
+    disc(c, 195, 292, 9, '#fff', OHM, 2.5);
+    for (let k = 0; k < 2; k++) { const a = Rr * 0.55 + k * Math.PI / 2; poly(c, [[195 - 9 * Math.cos(a), 292 - 9 * Math.sin(a)], [195 + 9 * Math.cos(a), 292 + 9 * Math.sin(a)]], OHM, 2); } }
+  disc(c, 40, 262, 16, '#fff', VOLT, 3);
+  for (let k = 0; k < 3; k++) { const a = (open ? 0.5 : t * V * 0.9) + k * 2.094; poly(c, [[40, 262], [40 + 12 * Math.cos(a), 262 + 12 * Math.sin(a)]], VOLT, 3); }
+  text(c, open ? 'no flow' : 'flow', 135, 46, AMP);
+  text(c, 'push: height', 135, top - 26, VOLT);
+  text(c, 'pump', 40, 290, VOLT, { s: 13 });
+  text(c, open ? 'valve shut' : 'valve open', 80, 324, INK2, { s: 13 });
+  text(c, 'squeeze: tap', 195, 324, OHM, { s: 13 });
   // the circuit: cells on the left, a resistor on the right, a key at the bottom
   const el = loop(330, 74, 520, 274);
   poly(c, el, INK, 2);
