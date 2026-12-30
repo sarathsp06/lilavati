@@ -40,57 +40,39 @@
     <header id="hero" class="hero">
       <h1>Why one dead bulb does not black out your whole house</h1>
       <p class="idea">Push, flow and squeeze: three quantities, one rule, and every circuit in your home follows from it.</p>
-      <p>Turn up a pump and a battery side by side and watch what flows. Take your own readings and find the rule that ties them. Build circuits with meters you can move, then wire a three-room house, choose its fuse and read its bill.</p>
     </header>
 
     <section id="what" data-label="What it is" class="block what">
       <h2>What this chapter is about</h2>
-      <p><strong>Electricity</strong> here means electric charge moving round a closed path, and what decides how much of it moves.</p>
-      <ul>
-        <li><span class="cV">Potential difference, V</span>: the push a cell or battery gives the charge. Measured in volts.</li>
-        <li><span class="cI">Current, I</span>: how much charge flows past a point each second. Measured in amperes.</li>
-        <li><span class="cR">Resistance, R</span>: how strongly a wire or an appliance holds the current back. Measured in ohms.</li>
-        <li><strong>One rule</strong> ties the three together. From it come series and parallel circuits, why wires get hot, and what your electricity bill counts.</li>
+      <p><strong>Electricity</strong> is charge moving round a closed path. Three things decide how much moves:</p>
+      <ul class="trio">
+        <li><span class="cV">Potential difference, V</span> the push, in volts</li>
+        <li><span class="cI">Current, I</span> the flow, in amperes</li>
+        <li><span class="cR">Resistance, R</span> the squeeze, in ohms</li>
       </ul>
-      <p>These three colours mean the same three things all the way down the page.</p>
       <div id="mode0"></div>
     </section>
 
     <!-- ============ 1 ============ -->
     <section id="seg1" data-label="1 Push and flow" class="block">
       <h2><span class="n">1</span>Push, flow, squeeze</h2>
-      <p class="lead">Start with a picture, not a formula. A pump lifts water up to a tank, and it runs back down through a tap. A battery pushes charge round a wire and through a resistor. Move the sliders.</p>
+      <p class="lead">A tank and a battery, side by side. Move the sliders and watch both.</p>
       <div id="guess1"></div>
       <div class="seg-grid">
         <div class="seg-text">
-          <div class="beat">
-            <h3>Three words first</h3>
-            <p><span class="cV">Push</span> is how high the pump lifts the water, or how hard the battery drives. <span class="cR">Squeeze</span> is how much the half-shut tap, or the resistor, holds back. <span class="cI">Flow</span> is what gets through.</p>
-            <p id="told1">More push, more flow. More squeeze, less flow. Keep that picture; everything else hangs on it.</p>
-          </div>
-          <div class="beat">
-            <h3>Flow has a name: current</h3>
-            <p>Charge is counted in coulombs (C). <span class="cI">Current</span> is the charge that passes a point each second: current = charge ÷ time, written <span class="cI">I</span> = Q ÷ t. One coulomb each second is one ampere (A).</p>
-            <p class="hint">By agreement, current is drawn from the + end of the battery round to the − end. The electrons themselves drift the other way.</p>
-          </div>
-          <div class="beat">
-            <h3>Push has a name: potential difference</h3>
-            <p>A battery does work on every coulomb it moves. <span class="cV">Potential difference</span> = work done ÷ charge moved, written <span class="cV">V</span> = W ÷ Q, with the work W in joules (J). One joule for each coulomb is one volt (V).</p>
-            <p class="hint">A 6 V battery hands 6 J to every coulomb that goes round. In the water picture, a higher tank gives every litre more energy on its way down.</p>
-          </div>
-          <div class="beat">
-            <h3>Squeeze has a name: resistance</h3>
-            <p>How strongly a part of the circuit holds the current back is its <span class="cR">resistance, R</span>, measured in ohms (Ω). Part 2 pins down exactly how V, I and R are tied.</p>
-          </div>
-          <div class="beat">
-            <h3>Where the water picture stops</h3>
-            <p>Tick <em>Open the key</em>. The current stops everywhere at once: charge flows only round a complete, closed path. A cut pipe would spill its water. A cut wire spills nothing. Use the water picture for push, flow and squeeze, and no further.</p>
-          </div>
+          <dl class="names">
+            <dt class="cV">Push: potential difference</dt><dd><code>V = W ÷ Q</code> joules given to each coulomb of charge</dd>
+            <dt class="cI">Flow: current</dt><dd><code>I = Q ÷ t</code> coulombs passing each second</dd>
+            <dt class="cR">Squeeze: resistance</dt><dd><code>R</code> what holds the current back</dd>
+          </dl>
+          <p class="hint">W is work in joules (J), Q is charge in coulombs (C), t is time in seconds.</p>
+          <p id="told1"><strong>More push, more flow. More squeeze, less flow.</strong></p>
+          <details class="more"><summary>Where the water picture stops</summary><p>A cut pipe spills its water. A cut wire spills nothing: the current stops everywhere at once.</p><p>Current is drawn from + to −. The electrons drift the other way.</p></details>
         </div>
         <div class="seg-pic">
           <figure>
             <canvas id="c1" role="img" aria-labelledby="cap1"></canvas>
-            <figcaption id="cap1"></figcaption>
+            <figcaption class="nk-vh" id="cap1"></figcaption>
           </figure>
           <div class="ctl">
             <label><span><span class="cV">Push</span> (voltage) <b id="v1o"></b></span><input id="v1" type="range" min="1.5" max="12" step="1.5" value="6"></label>
@@ -101,38 +83,32 @@
       </div>
 
       <h3 class="sub" id="symbols-h">The same circuit, drawn in symbols</h3>
-      <p>Nobody draws a battery every time. A circuit diagram uses one small symbol for each part. Put each symbol on its name.</p>
+      <p>Put each symbol on its name.</p>
       <div id="symbols"></div>
       <div id="check1"></div>
-      <div id="pp1"></div>
     </section>
 
     <!-- ============ 2 ============ -->
     <section id="seg2" data-label="2 Ohm's law" class="block">
       <h2><span class="n">2</span>Ohm's law, and what a wire is made of</h2>
-      <p class="lead">Take readings the way the textbook's experiment does: add cells one at a time, read the voltmeter and the ammeter, plot the pair.</p>
+      <p class="lead">Add cells one at a time. Each reading drops a point.</p>
       <div id="guess2"></div>
       <div class="seg-grid">
         <div class="seg-text">
-          <div class="beat">
-            <h3>Take the readings</h3>
-            <p>Pick a resistor, then raise the battery one 1.5 V cell at a time. Each reading drops a point: <span class="cI">current</span> along, <span class="cV">potential difference</span> up. What shape are the points making?</p>
-          </div>
+          <p>What shape do the points make?</p>
           <div class="beat" id="told2">
-            <h3>A straight line through zero</h3>
-            <p>Double <span class="cV">V</span> and <span class="cI">I</span> doubles. So <span class="cV">V</span> ÷ <span class="cI">I</span> comes out the same for every reading. That fixed number is the resistor's <span class="cR">resistance R</span>.</p>
-            <p class="hint">Look at the dashed lines from your newest point: up is V, along is I. Divide one by the other.</p>
+            <p><strong>A straight line through zero.</strong> V ÷ I is the same every time. That number is the <span class="cR">resistance</span>.</p>
           </div>
           <div class="beat" id="told2x">
             <h3>Ohm's law</h3>
-            <code class="formula"><span class="cV">V</span> = <span class="cI">I</span>·<span class="cR">R</span><small>Volts across a resistor = amperes through it × its ohms, as long as its temperature stays the same. One ohm is one volt for each ampere.</small></code>
-            <p>Now try resistors Y and Z. A steeper line needs more volts for each ampere: a bigger <span class="cR">R</span>.</p>
+            <code class="formula"><span class="cV">V</span> = <span class="cI">I</span>·<span class="cR">R</span><small>volts = amperes × ohms, at a steady temperature</small></code>
+            <p>Try Y and Z: a steeper line is a bigger <span class="cR">R</span>.</p>
           </div>
         </div>
         <div class="seg-pic">
           <figure>
             <canvas id="c2" role="img" aria-labelledby="cap2"></canvas>
-            <figcaption id="cap2"></figcaption>
+            <figcaption class="nk-vh" id="cap2"></figcaption>
           </figure>
           <div class="ctl">
             <label>Resistor<select id="comp"><option value="X">X</option><option value="Y">Y</option><option value="Z">Z</option></select></label>
@@ -143,33 +119,21 @@
       </div>
 
       <h3 class="sub">Where does a wire get its R?</h3>
-      <p class="lead">Here is a wire on a workbench. Change one thing at a time and watch its resistance.</p>
+      <p class="lead">Change one thing at a time.</p>
       <div id="guess2b"></div>
       <div class="seg-grid">
         <div class="seg-text">
-          <div class="beat">
-            <h3>Stretch it, then fatten it</h3>
-            <p>Make the wire longer: length l, in metres. Then make it thicker: cross-section area A, the size of its cut end. Watch <span class="cR">R</span> each time.</p>
-            <p class="hint">Go from 1 m to 2 m. Then from 1 mm² to 2 mm². What does R do in each case?</p>
-          </div>
+          <p>Longer, fatter, another metal: what does each do to <span class="cR">R</span>?</p>
           <div class="beat" id="told2b">
-            <h3>What you found</h3>
-            <p>Twice the length, twice the <span class="cR">R</span>: the charge has twice as far to push through. Twice the area, half the <span class="cR">R</span>: a wider road. So R goes up with l and down with A.</p>
+            <p><strong>Twice the length, twice the R. Twice the area, half the R.</strong></p>
+            <code class="formula"><span class="cR">R</span> = ρ·l ÷ A<small>ρ (rho) is the resistivity: each material's own number, in Ω·m. l is length in m, A is area in m².</small></code>
           </div>
-          <div class="beat">
-            <h3>Now swap the material</h3>
-            <p>Same size, wildly different <span class="cR">R</span>. Each material has its own number, its resistivity, written ρ (the Greek letter rho), in ohm metres (Ω·m). Tick <em>Show the rule</em>.</p>
-            <code class="formula"><span class="cR">R</span> = ρ·l ÷ A<small>Resistance = resistivity × length ÷ area of cross-section, with l in m and A in m².</small></code>
-          </div>
-          <div class="beat">
-            <h3>Why these four</h3>
-            <p>Copper's tiny ρ suits connecting wires. Nichrome, an alloy, has a far higher ρ and does not burn up easily when red hot: heater coils. Tungsten makes bulb filaments. Hard rubber's ρ is more than 10²⁰ times copper's: an insulator.</p>
-          </div>
+          <details class="more"><summary>Which material for which job?</summary><ul><li><strong>Copper</strong>, tiny ρ: connecting wires.</li><li><strong>Nichrome</strong>, high ρ, does not burn easily when red hot: heater coils.</li><li><strong>Tungsten</strong>: bulb filaments.</li><li><strong>Hard rubber</strong>, more than 10²⁰ times copper: an insulator.</li></ul></details>
         </div>
         <div class="seg-pic">
           <figure>
             <canvas id="c2b" role="img" aria-labelledby="cap2b"></canvas>
-            <figcaption id="cap2b"></figcaption>
+            <figcaption class="nk-vh" id="cap2b"></figcaption>
           </figure>
           <div class="ctl">
             <label><span>Length l <b id="lo"></b></span><input id="len" type="range" min="0.5" max="4" step="0.5" value="1"></label>
@@ -180,43 +144,38 @@
         </div>
       </div>
       <div id="check2"></div>
-      <div id="pp2"></div>
     </section>
 
     <!-- ============ 3 ============ -->
     <section id="seg3" data-label="3 Series, parallel" class="block">
       <h2><span class="n">3</span>Series against parallel</h2>
-      <p class="lead">Three resistors and a 12 V battery, joined two different ways. You hold an ammeter and a voltmeter: put them wherever you like.</p>
+      <p class="lead">Join three resistors two ways, and put the meters where you like.</p>
       <div id="mode3"></div>
       <div id="guess3"></div>
       <div class="seg-grid">
         <div class="seg-text">
-          <div class="beat">
-            <h3>Two ways to join them</h3>
-            <p><strong>Series</strong>: one after another, a single path. <strong>Parallel</strong>: side by side, each on its own branch. Switch between them and move both meters around. Which reading refuses to change, wherever you put the meter?</p>
-            <p class="hint">An ammeter sits in the path. A voltmeter is connected across a part.</p>
-          </div>
+          <p>Which reading never changes?</p>
           <div class="beat" id="told3">
-            <h3>Series: one current, the voltage is shared</h3>
-            <p>The <span class="cI">ammeter</span> reads the same everywhere. The <span class="cV">voltmeter</span> readings across the three add up to the battery's 12 V.</p>
-            <code class="formula"><span class="cR">Rs</span> = R1 + R2 + R3<small>Rs is the one resistor that could replace the series set. R1 means resistor number 1.</small></code>
+            <h3>Series: one path</h3>
+            <p>Same <span class="cI">current</span> everywhere. The <span class="cV">voltage</span> is shared.</p>
+            <code class="formula"><span class="cR">Rs</span> = R1 + R2 + R3</code>
           </div>
           <div class="beat" id="told3x">
-            <h3>Parallel: one voltage, the current is shared</h3>
-            <p>Every branch gets the full <span class="cV">12 V</span>. The branch <span class="cI">currents</span> add up to the current in the main wire.</p>
-            <code class="formula">1 ÷ <span class="cR">Rp</span> = 1 ÷ R1 + 1 ÷ R2 + 1 ÷ R3<small>Rp, the one resistor that could replace the parallel set, is smaller than the smallest branch.</small></code>
+            <h3>Parallel: a path each</h3>
+            <p>Same <span class="cV">voltage</span> everywhere. The <span class="cI">current</span> is shared.</p>
+            <code class="formula">1 ÷ <span class="cR">Rp</span> = 1 ÷ R1 + 1 ÷ R2 + 1 ÷ R3</code>
           </div>
           <div class="beat">
-            <h3>A challenge for the board</h3>
-            <p>Make the ammeter in the main wire read exactly <span class="cI">4 A</span>. Do it once in series and once in parallel.</p>
+            <h3>Challenge</h3>
+            <p>Make the main ammeter read <span class="cI">4 A</span>, both ways.</p>
             <p class="goal" id="goal3" data-local aria-live="polite"></p>
-            <p class="hint">In series you want a small total. In parallel, think about what each branch adds.</p>
           </div>
+          <details class="more"><summary>What are Rs and Rp?</summary><p>The one resistor that could replace all three: Rs in series, Rp in parallel. Rp is always less than the smallest branch.</p><p>An ammeter sits in the path. A voltmeter connects across a part.</p></details>
         </div>
         <div class="seg-pic">
           <figure>
             <canvas id="c3" role="img" aria-labelledby="cap3"></canvas>
-            <figcaption id="cap3"></figcaption>
+            <figcaption class="nk-vh" id="cap3"></figcaption>
           </figure>
           <div class="ctl">
             <label>Joined in<select id="mode3s"><option value="s">Series</option><option value="p">Parallel</option></select></label>
@@ -230,10 +189,10 @@
       </div>
 
       <h3 class="sub">Now with pencil and paper</h3>
-      <p>First read one worked through. Then finish one. Then do one alone. The board above will show any of them: use it to check, not to skip the sum.</p>
+      <p>Read one, finish one, do one alone.</p>
       <div id="faded3"></div>
       <h3 class="sub">Build it from a blank circuit</h3>
-      <p>No drawing to copy this time. You have a 12 V battery, bare wires and three resistors. Decide where each one goes.</p>
+      <p>Pick a resistor, then a place for it.</p>
       <div id="build"></div>
       <div id="pp3"></div>
     </section>
@@ -241,32 +200,24 @@
     <!-- ============ 4 ============ -->
     <section id="seg4" data-label="4 Wire a house" class="block">
       <h2><span class="n">4</span>You are the electrician</h2>
-      <p class="lead">Three rooms on the 220 V mains: a bulb, a ceiling fan and an iron. Somebody has wired them in series. Flip the switches and see what the family has to live with.</p>
+      <p class="lead">Somebody wired this house in series. Flip the switches and see.</p>
       <div id="guess4"></div>
       <div class="seg-grid">
         <div class="seg-text">
-          <div class="beat">
-            <h3>A house wired the wrong way</h3>
-            <p>Switch the fan off. What happens to the bulb? Switch everything on. How much of its 60 W does the bulb get?</p>
-          </div>
-          <div class="beat">
-            <h3>Why series fails at home</h3>
-            <p>One path: break it anywhere and everything stops. And the <span class="cV">220 V</span> is shared out, so nothing gets the voltage it was built for, while every appliance is forced to carry the same <span class="cI">current</span>.</p>
-          </div>
+          <p>Switch the fan off. What else stops?</p>
           <div class="beat" id="told4">
-            <h3>Rewire it in parallel</h3>
-            <p>Change <em>Wired in</em> to parallel. Each room now gets the full <span class="cV">220 V</span>, its own switch, and takes the <span class="cI">current</span> it needs. That is why one dead bulb leaves the rest of your house running.</p>
+            <p><strong>Parallel gives every room the full 220 V and its own switch.</strong> So one dead bulb leaves the rest running.</p>
           </div>
           <div class="beat">
             <h3>Power</h3>
-            <p><span class="cP">Power, P</span>, is how fast an appliance uses electrical energy, in watts (W). One watt is one volt driving one ampere.</p>
-            <code class="formula"><span class="cP">P</span> = <span class="cV">V</span>·<span class="cI">I</span> = <span class="cI">I</span>²·<span class="cR">R</span> = <span class="cV">V</span>² ÷ <span class="cR">R</span><small>The last two come from putting V = I·R into the first.</small></code>
+            <code class="formula"><span class="cP">P</span> = <span class="cV">V</span>·<span class="cI">I</span><small>watts = volts × amperes: how fast it uses energy</small></code>
           </div>
+          <details class="more"><summary>Two more ways to write it</summary><p>Put V = I·R into P = V·I: <span class="cP">P</span> = I²·R, or V² ÷ R.</p></details>
         </div>
         <div class="seg-pic">
           <figure>
             <canvas id="c4" role="img" aria-labelledby="cap4"></canvas>
-            <figcaption id="cap4"></figcaption>
+            <figcaption class="nk-vh" id="cap4"></figcaption>
           </figure>
           <div class="ctl">
             <label>Wired in<select id="wire4"><option value="s">Series</option><option value="p">Parallel</option></select></label>
@@ -278,37 +229,28 @@
       </div>
 
       <h3 class="sub">How much current does the whole house draw?</h3>
-      <p>In parallel, with everything on. Each current comes from P = V·I turned round: I = P ÷ V.</p>
+      <p>In parallel, everything on. I = P ÷ V.</p>
       <div id="faded4"></div>
 
       <h3 class="sub">The fuse and the bill</h3>
-      <p class="lead">This picture follows the switches above, with the house in parallel. Choose a fuse for the main wire.</p>
+      <p class="lead">Find the fuse that protects this house. It follows the switches above.</p>
       <div class="seg-grid">
         <div class="seg-text">
+          <p>A fuse is a thin wire that melts when the <span class="cI">current</span> passes its rating. Try all five.</p>
           <div class="beat">
-            <h3>Current heats the wire</h3>
-            <p>Push current through any resistance and it warms up.</p>
-            <code class="formula"><span class="cP">H</span> = <span class="cI">I</span>²·<span class="cR">R</span>·t<small>Joule's law of heating: heat in joules = current squared × resistance × time in seconds.</small></code>
-            <p>Wanted in an iron's nichrome coil and a bulb's tungsten filament. Not wanted in the house wiring.</p>
+            <h3>Why it melts</h3>
+            <code class="formula"><span class="cP">H</span> = <span class="cI">I</span>²·<span class="cR">R</span>·t<small>heat in joules = current squared × resistance × seconds</small></code>
           </div>
           <div class="beat">
-            <h3>The fuse</h3>
-            <p>A fuse is a short wire that melts easily, placed in series in the main line. If the <span class="cI">current</span> goes above its rating, its own heating melts it and the circuit breaks before anything else is harmed.</p>
+            <h3>The bill</h3>
+            <p>One unit is 1 kW h: 1000 W for one hour.</p>
           </div>
-          <div class="beat">
-            <h3>Too small, too large</h3>
-            <p>With everything on, try 5 A. Then switch the iron off and try 10 A. One fuse melts in normal use. The other would let through far more than the house draws, and the heat goes as <span class="cI">I</span>².</p>
-            <p class="hint">The right fuse is the smallest rating that is not below the normal current.</p>
-          </div>
-          <div class="beat">
-            <h3>What the bill counts</h3>
-            <p>Energy = <span class="cP">power</span> × time. The meter counts it in kilowatt hours (kW h), called "units": 1 kW h is 1000 W running for 1 hour, which is 3.6 × 10⁶ J. Put in your own price per unit.</p>
-          </div>
+          <details class="more"><summary>More on heat and units</summary><p>Heat is wanted in an iron’s nichrome coil and a bulb’s filament, not in the house wiring. A fuse sits in series in the main line.</p><p>1 kW h = 3.6 × 10⁶ J.</p></details>
         </div>
         <div class="seg-pic">
           <figure>
             <canvas id="c4b" role="img" aria-labelledby="cap4b"></canvas>
-            <figcaption id="cap4b"></figcaption>
+            <figcaption class="nk-vh" id="cap4b"></figcaption>
           </figure>
           <div class="ctl">
             <label>Fuse rating<select id="fuse"><option value="1">1 A</option><option value="2">2 A</option><option value="3">3 A</option><option value="5" selected>5 A</option><option value="10">10 A</option></select></label>
@@ -324,7 +266,7 @@
     <!-- ============ 5 ============ -->
     <section id="seg5" data-label="5 Clinic" class="block">
       <h2><span class="n">5</span>The circuit clinic</h2>
-      <p class="lead">Six problems, mixed up, from the whole chapter. Nobody tells you which rule each one needs: choosing it is the skill. Close the page above in your head and work from memory.</p>
+      <p class="lead">Six mixed problems. Choosing the rule is the skill.</p>
       <div id="mode5"></div>
       <div id="clinic"></div>
       <button id="deal" type="button" class="secondary" data-local>Deal six different ones</button>

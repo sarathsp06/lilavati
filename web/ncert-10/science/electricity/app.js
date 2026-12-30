@@ -160,12 +160,12 @@ function say1() {
 for (const id of ['v1', 'r1', 'key1']) $(id).addEventListener('input', () => { say1(); draw1(T); });
 say1(); animate(s1, draw1);
 guessFirst($('guess1'), {
-  prompt: 'The battery stays at 6 V. You double the squeeze, from 3 Ω to 6 Ω. What happens to the flow, now 2 A?',
-  options: ['It doubles', 'It stays the same', 'It halves'],
+  prompt: 'You double the squeeze, from 3 Ω to 6 Ω. The flow…',
+  options: ['Doubles', 'Stays the same', 'Halves'],
   ctl: $('v1').closest('.ctl'), hides: [$('told1')],
-  todo: 'drag Squeeze to 6 Ω and read I on the picture.',
+  todo: 'drag Squeeze to 6 Ω.',
   seen: () => +$('v1').value === 6 && +$('r1').value === 6 && !$('key1').checked,
-  reveal: 'It halves: 2 A has become 1 A. The tap is further shut and the push has not changed, so less gets through.',
+  reveal: 'It halves: 2 A became 1 A.',
 });
 
 // ---- the circuit symbols, drawn as in the textbook's table ----
@@ -217,11 +217,6 @@ lowStakesCheck($('check1'), {
       { label: '23 J', why: 'Volts and coulombs do not add. Each of the 20 C is given 3 J.' },
     ],
   },
-});
-pausePredict($('pp1'), {
-  prompt: 'You double the battery voltage across the same resistor. What do you expect the current to do?',
-  options: ['Stay the same', 'Double', 'Halve'],
-  reveal: 'It doubles. In part 2 you take the readings yourself and find the one number that never changes.',
 });
 
 // =====================================================================================================
@@ -281,12 +276,12 @@ $('v2').addEventListener('input', read2); $('comp').addEventListener('input', re
 $('clear2').addEventListener('click', () => { pts = { X: [], Y: [], Z: [] }; read2(); });
 read2();
 guessFirst($('guess2'), {
-  prompt: 'You add cells one at a time and plot each pair of readings. What shape will the points make?',
+  prompt: 'You add cells and plot V against I. The points make…',
   options: ['A curve that gets steeper', 'A straight line through zero', 'A flat line'],
   ctl: $('v2').closest('.ctl'), hides: [$('told2'), $('told2x')],
-  todo: 'raise the battery cell by cell until you have at least four points.',
+  todo: 'plot four points.',
   seen: () => pts[$('comp').value].length >= 4,
-  reveal: 'They lie on a straight line through zero: each extra 1.5 V adds the same extra current.',
+  reveal: 'It is a straight line through zero.',
 });
 
 // ---- the wire workbench: R = ρ·l ÷ A ----
@@ -324,12 +319,12 @@ function say2b() {
 for (const id of ['len', 'area', 'mat', 'rule']) $(id).addEventListener('input', () => { say2b(); draw2b(); });
 say2b(); draw2b();
 guessFirst($('guess2b'), {
-  prompt: 'You swap the 1 m wire for one twice as long: same metal, same thickness. Its resistance will…',
+  prompt: 'You make the wire twice as long. Its resistance will…',
   options: ['Halve', 'Stay the same', 'Double'],
   ctl: $('len').closest('.ctl'), hides: [$('told2b')],
-  todo: 'drag Length to 2 m, leave Area at 1 mm², and compare R.',
+  todo: 'drag Length to 2 m.',
   seen: () => +$('len').value === 2 && +$('area').value === 1,
-  reveal: 'It doubles: the charge has twice as far to push through. Now try the area.',
+  reveal: 'It doubles. Now try the area.',
 });
 
 lowStakesCheck($('check2'), {
@@ -339,11 +334,6 @@ lowStakesCheck($('check2'), {
     { label: 'It goes up', right: true, why: 'Longer raises R and thinner raises R again. Both changes push the same way.' },
     { label: 'It goes down', why: 'A longer path and a narrower one both make it harder for charge to get through, so R rises.' },
   ],
-});
-pausePredict($('pp2'), {
-  prompt: 'Three resistors are joined one after another across a battery. Compared with just one of them, the current will be…',
-  options: ['Smaller', 'The same', 'Bigger'],
-  reveal: 'Smaller: each one adds to the squeeze on the single path. The board in part 3 lets you measure by how much.',
 });
 
 // =====================================================================================================
@@ -380,6 +370,7 @@ function draw3(t) {
   for (let k = 0; k < 3; k++) { const y = 167 + k * 12; poly(c, [[39, y], [61, y]], VOLT, 1.5); poly(c, [[44, y + 5], [56, y + 5]], VOLT, 4); }
   text(c, '+', 30, 160, VOLT, { s: 13 }); text(c, '−', 30, 202, VOLT, { s: 13 });
   text(c, `${VB} V`, 12, 62, VOLT, { a: 'left' });
+  text(c, `all three act as ${num(par ? R.parallel_total(r) : R.series_total(r))} Ω`, W - 20, 22, OHM, { a: 'right' });
   if (!vm) { lead([[50, 130], [100, 130], [100, 166]]); lead([[50, 230], [100, 230], [100, 194]]); meter(c, 100, 180, 'V', VOLT); text(c, `${num(Vv)} V`, 120, 180, VOLT, { a: 'left' }); }
 }
 const found = { s: false, p: false };
@@ -389,36 +380,36 @@ function say3() {
   const total = par ? R.parallel_total(r) : R.series_total(r);
   $('cap3').textContent = `${par ? 'Parallel' : 'Series'}: ${r.join(' Ω, ')} Ω on ${VB} V. The ammeter ${am ? `beside R${am}` : 'in the main wire'} reads ${num(R.board_current(par, VB, r, am))} A. The voltmeter across ${vm ? `R${vm}` : 'the battery'} reads ${num(R.board_voltage(par, VB, r, vm))} V. All three together act as ${num(total)} Ω.`;
   if (Math.abs(Im - 4) < 1e-9) found[par ? 'p' : 's'] = true;
-  $('goal3').innerHTML = `In series: <b class="${found.s ? 'got' : ''}">${found.s ? 'found ✓' : 'not yet'}</b> · In parallel: <b class="${found.p ? 'got' : ''}">${found.p ? 'found ✓' : 'not yet'}</b>${found.s && found.p ? '. Notice: series needed the smallest resistors, parallel the large ones.' : ''}`;
+  $('goal3').innerHTML = `In series: <b class="${found.s ? 'got' : ''}">${found.s ? 'found ✓' : 'not yet'}</b> · In parallel: <b class="${found.p ? 'got' : ''}">${found.p ? 'found ✓' : 'not yet'}</b>${''}`;
 }
 for (const id of ['mode3s', 'amAt', 'vmAt', 'r31', 'r32', 'r33']) $(id).addEventListener('input', () => { say3(); draw3(T); });
 say3(); animate(s3, draw3);
 guessFirst($('guess3'), {
-  prompt: 'In series, the ammeter in the main wire reads 1 A. You move it along to sit beside R3, after the charge has been through R1 and R2. It will read…',
-  options: ['Less than 1 A: some is used up', 'Exactly 1 A', 'More than 1 A'],
+  prompt: 'The ammeter reads 1 A. You move it to R3, after R1 and R2. It reads…',
+  options: ['Less: some is used up', 'Exactly 1 A', 'More'],
   ctl: $('mode3s').closest('.ctl'), hides: [$('told3'), $('told3x')],
-  todo: 'keep it in series and set the ammeter to "beside R3".',
+  todo: 'set the ammeter to "beside R3".',
   seen: () => $('mode3s').value === 's' && $('amAt').value === '3',
-  reveal: 'It reads the same as in the main wire. Current is not used up on the way round: there is one path, so whatever enters it must come out. What each resistor takes a share of is the voltage.',
+  reveal: 'Still 1 A. Current is not used up on the way round; the voltage is what gets shared.',
 });
 
 // worked → completion → on your own, each computed by the same Rust functions as the board
 const showBtn = (mode, r, what = 'this') => `<button type="button" class="secondary outline" data-board="${mode}:${r.join(',')}">Show ${what} on the board</button>`;
 const r2 = v => +v.toFixed(2);   // answers shown to two decimal places
 fadedProblem($('faded3'), { stages: [
-  { kind: 'worked', title: 'A 12 V battery with 2 Ω, 4 Ω and 6 Ω', intro: `First in series, then the same three in parallel. ${showBtn('s', [2, 4, 6], 'the series one')} ${showBtn('p', [2, 4, 6], 'the parallel one')}`,
+  { kind: 'worked', title: 'A 12 V battery with 2 Ω, 4 Ω and 6 Ω', intro: `${showBtn('s', [2, 4, 6], 'the series one')} ${showBtn('p', [2, 4, 6], 'the parallel one')}`,
     steps: () => {
       const r = [2, 4, 6], Is = R.board_current(false, 12, r, 0), ib = r.map((_, k) => R.board_current(true, 12, r, k + 1)), It = R.board_current(true, 12, r, 0);
       return [
-        { text: `<strong>Series.</strong> One path, so the resistances add: ${R_('Rs')} = 2 Ω + 4 Ω + 6 Ω =`, answer: R.series_total(r), unit: 'Ω' },
-        { text: `The one current everywhere, from Ohm's law: ${I_('I')} = ${V_('V')} ÷ ${R_('Rs')} = 12 V ÷ 12 Ω =`, answer: Is, unit: 'A' },
-        { text: `The voltage splits. Across each resistor ${V_('V')} = ${I_('I')}·${R_('R')}: 1 A × 2 Ω = 2 V, 1 A × 4 Ω = 4 V, and across the 6 Ω`, answer: R.board_voltage(false, 12, r, 3), unit: 'V', explain: 'Check: 2 V + 4 V + 6 V = 12 V, the whole battery. The biggest resistor takes the biggest share.' },
-        { text: `<strong>Parallel.</strong> Each branch gets the full 12 V, so each has its own current ${I_('I')} = ${V_('V')} ÷ ${R_('R')}: 12 V ÷ 2 Ω = ${num(ib[0])} A, 12 V ÷ 4 Ω = ${num(ib[1])} A, and through the 6 Ω`, answer: ib[2], unit: 'A' },
-        { text: `The current splits, so the main wire carries the sum: 6 A + 3 A + 2 A =`, answer: It, unit: 'A', explain: 'The smallest resistor carries the biggest share.' },
-        { text: `The one resistor that would draw the same current: ${R_('Rp')} = ${V_('V')} ÷ ${I_('I')} = 12 V ÷ 11 A =`, answer: r2(R.parallel_total(r)), unit: 'Ω', explain: 'The same as 1 ÷ Rp = 1 ÷ 2 + 1 ÷ 4 + 1 ÷ 6 = 11 ÷ 12. It is less than 2 Ω, the smallest branch: every extra branch is one more road for the current.' },
+        { text: `<strong>Series.</strong> ${R_('Rs')} = 2 Ω + 4 Ω + 6 Ω =`, answer: R.series_total(r), unit: 'Ω' },
+        { text: `One current everywhere: ${I_('I')} = ${V_('V')} ÷ ${R_('Rs')} = 12 V ÷ 12 Ω =`, answer: Is, unit: 'A' },
+        { text: `${V_('V')} = ${I_('I')}·${R_('R')} gives 2 V, 4 V, and across the 6 Ω`, answer: R.board_voltage(false, 12, r, 3), unit: 'V', explain: '2 V + 4 V + 6 V = 12 V, the whole battery.' },
+        { text: `<strong>Parallel.</strong> Each branch gets 12 V: ${num(ib[0])} A, ${num(ib[1])} A, and through the 6 Ω`, answer: ib[2], unit: 'A' },
+        { text: `Main wire: 6 A + 3 A + 2 A =`, answer: It, unit: 'A' },
+        { text: `${R_('Rp')} = ${V_('V')} ÷ ${I_('I')} = 12 V ÷ 11 A =`, answer: r2(R.parallel_total(r)), unit: 'Ω', explain: 'Less than 2 Ω, the smallest branch: each branch is one more road.' },
       ];
     } },
-  { kind: 'completion', title: 'Finish two: one in series, one in parallel', intro: `First 1 Ω, 2 Ω and 3 Ω in series, then 4 Ω, 6 Ω and 12 Ω in parallel, each on 12 V. ${showBtn('s', [1, 2, 3], 'the series one')} ${showBtn('p', [4, 6, 12], 'the parallel one')}`,
+  { kind: 'completion', title: 'Finish two: one in series, one in parallel', intro: `1, 2 and 3 Ω in series; then 4, 6 and 12 Ω in parallel. Both on 12 V. ${showBtn('s', [1, 2, 3], 'the series one')} ${showBtn('p', [4, 6, 12], 'the parallel one')}`,
     steps: () => {
       const q = [1, 2, 3], r = [4, 6, 12], ib = r.map((_, k) => R.board_current(true, 12, r, k + 1)), It = R.board_current(true, 12, r, 0);
       return [
@@ -436,7 +427,7 @@ fadedProblem($('faded3'), { stages: [
           slips: [[22, 'You added them, which is the series rule. In parallel the total is less than the smallest branch.'], [0.5, 'That is 1 ÷ Rp. Turn it over.'], [72, 'You multiplied. R = V ÷ I.']] },
       ];
     } },
-  { kind: 'independent', title: 'A 12 V battery with 2 Ω, 3 Ω and 6 Ω', intro: 'Nothing is filled in. Work each answer out on paper first, then set the board above to check yourself.',
+  { kind: 'independent', title: 'A 12 V battery with 2 Ω, 3 Ω and 6 Ω', intro: 'On paper first. Then check on the board above.',
     steps: () => {
       const r = [2, 3, 6];
       return [
@@ -517,9 +508,9 @@ $('faded3').addEventListener('click', e => {
   drawBuild();
 }
 pausePredict($('pp3'), {
-  prompt: 'A bulb, a fan and an iron are wired in series in a house. The bulb\'s filament breaks. What does the fan do?',
+  prompt: 'A bulb, a fan and an iron are in series. The bulb breaks. The fan…',
   options: ['Keeps running as before', 'Stops', 'Runs faster'],
-  reveal: 'It stops: a series circuit has one path, and the broken filament has cut it. Wire the house in part 4 and see.',
+  reveal: 'It stops: the one path is cut. See it in part 4.',
 });
 
 // =====================================================================================================
@@ -623,7 +614,7 @@ function drawFuse() {
   c.fillStyle = '#f5f3ff'; c.fillRect(20, 146, 520, 14);
   c.fillStyle = WATT; c.fillRect(20, 146, bw(Hn), 14);
   if (big) { c.strokeStyle = WATT; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.strokeRect(20, 146, bw(Hf), 14); c.setLineDash([]); }
-  text(c, `heat in the wiring: ${num(Hn)} J a minute`, 20, 128, WATT, { a: 'left' });
+  text(c, `heat in the wiring (${WIRE_R} Ω): ${num(Hn)} J a minute`, 20, 128, WATT, { a: 'left' });
 }
 const rupees = v => '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function sayFuse() {
@@ -631,26 +622,24 @@ function sayFuse() {
   $('ho').textContent = `${hours} h`;
   const I = h.total, Hn = R.joule_heat(I, WIRE_R, 60), Hf = R.joule_heat(F, WIRE_R, 60);
   const verdict = !I ? 'Nothing is switched on, so no current flows. Switch something on above.'
-    : blown ? `<strong>Not this one.</strong> The house draws ${I_(num(I) + ' A')}, more than ${F} A, so this fuse melts in ordinary use and everything goes off.`
-      : big ? `<strong>It holds, but it is too big.</strong> The house draws only ${I_(num(I) + ' A')}. If a fault pushed the current up, this fuse would let as much as ${F} A through: ${P_(num(Hf) + ' J')} a minute in the wiring instead of ${P_(num(Hn) + ' J')}, ${num(Hf / Hn, 2)} times the heat. ${best} A would protect it.`
-        : `<strong>The right fuse.</strong> ${F} A is the smallest rating that carries the normal ${I_(num(I) + ' A')}, and it melts soon after the current climbs above that.`;
+    : blown ? `<strong>Too small.</strong> The house draws ${I_(num(I) + ' A')}, so it melts in ordinary use.`
+      : big ? `<strong>Too big.</strong> In a fault it would let ${F} A through: ${num(Hf / Hn, 2)} times the heat. Try smaller.`
+        : `<strong>The right fuse:</strong> the smallest that carries ${I_(num(I) + ' A')}.`;
   const kwh = R.energy_kwh(h.watts, hours * 30);
-  const heat = blown || !I ? '' : `<p>${P_('H')} = ${I_('I')}²·${R_('R')}·t = (${num(I)} A)² × ${WIRE_R} Ω × 60 s = ${P_(num(Hn) + ' J')} each minute, taking the house wiring as ${WIRE_R} Ω.</p>`;
-  $('work4').innerHTML = `<p>${verdict}</p>${heat}
-    <p>Bill: ${P_(num(h.watts, 4) + ' W')} × ${hours} h a day × 30 days = ${P_(num(kwh, 4) + ' kW h')} = ${P_(num(R.kwh_to_joules(kwh)) + ' J')}</p>
-    <p class="big">${num(kwh, 4)} units × ${rupees(price)} = ${rupees(kwh * price)} for the month</p>`;
+  $('work4').innerHTML = `<p>${verdict}</p>
+    <p>${P_(num(h.watts, 4) + ' W')} × ${hours} h × 30 days = ${num(kwh, 4)} units</p><p class="big">${num(kwh, 4)} × ${rupees(price)} = ${rupees(kwh * price)} a month</p>`;
   $('cap4b').textContent = `Main wire, house in parallel: ${num(blown ? 0 : I)} A through a ${F} A fuse${blown ? ', which has melted' : ''}.`;
   drawFuse();
 }
 for (const id of ['fuse', 'hours', 'price', 'on1', 'on2', 'on3']) $(id).addEventListener('input', sayFuse);
 say4(); animate(s4, draw4); sayFuse();
 guessFirst($('guess4'), {
-  prompt: 'With all three switched on in series, the main wire carries about 0.15 A. You rewire the same three in parallel. The current in the main wire will be…',
-  options: ['Smaller: it is shared out', 'The same: same appliances', 'Much bigger'],
+  prompt: 'You rewire all three in parallel. The main wire’s 0.15 A becomes…',
+  options: ['Smaller', 'The same', 'Much bigger'],
   ctl: $('wire4').closest('.ctl'), hides: [$('told4')],
-  todo: 'leave everything on and change Wired in to parallel.',
+  todo: 'change Wired in to parallel, everything on.',
   seen: () => $('wire4').value === 'p' && [1, 2, 3].every(k => $(`on${k}`).checked),
-  reveal: () => `Much bigger: ${num(house(true).total)} A. Each appliance now has the full 220 V and its own path, and the main wire carries all three currents added together.`,
+  reveal: () => `Much bigger: ${num(house(true).total)} A. The main wire carries all three currents added together.`,
 });
 
 lowStakesCheck($('check4'), {
@@ -727,7 +716,7 @@ function deal() {
   let six = mix(picked);
   for (let n = 0; n < 20 && six.some((q, i) => i && q.k === six[i - 1].k); n++) six = mix(picked);
   lastDeal = six;
-  fadedProblem($('clinic'), { stages: [{ kind: 'independent', title: 'Six from the whole chapter', intro: 'Type each answer and press Check. The reason comes straight away, and a miss costs nothing.',
+  fadedProblem($('clinic'), { stages: [{ kind: 'independent', title: 'Six from the whole chapter', intro: '',
     steps: six.map(q => ({ text: q.text, answer: q.answer(), unit: q.unit, tol: q.tol, hint: q.hint, explain: q.explain, slips: q.slips, part: q.k === 'rho' ? 'ohm' : q.k })) }],
     onStep: (s, right) => noteStep(BANK, s.part, right) });
 }

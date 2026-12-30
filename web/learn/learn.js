@@ -85,7 +85,7 @@ export function guessFirst(host, spec) {
   spec.ctl.inert = true; spec.ctl.classList.add('nk-wait');
   for (const h of hides) h.hidden = true;
   const free = () => { spec.ctl.inert = false; spec.ctl.classList.remove('nk-wait'); };
-  const end = () => { over = true; free(); skip.remove(); for (const h of hides) h.hidden = false; };
+  const end = () => { over = true; free(); if (guess < 0) host.hidden = true; skip.remove(); for (const h of hides) h.hidden = false; };
   const look = () => {
     if (over || !spec.seen()) return;
     if (guess >= 0) { say.className = 'nk-say shown'; say.innerHTML = `<strong>You said:</strong> ${spec.options[guess]}. ${typeof spec.reveal === 'function' ? spec.reveal(guess) : spec.reveal}`; }

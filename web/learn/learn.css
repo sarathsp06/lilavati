@@ -122,3 +122,7 @@ ol.try li > [hidden] { display: none; }
 .nk-wait { opacity: .45; }
 .nk-guess .nk-skip { margin-top: .6rem; border: 0; padding: .2rem 0; text-decoration: underline; background: none; color: var(--ink-2); }
 .nk-tip { font-size: .92rem; color: var(--ink-2); margin: .2rem 0 .5rem; }
+.nk-guess { padding: .7rem 1rem; }
+.nk-guess .nk-prompt { margin-bottom: .5rem; }
+.nk-guess .nk-say:empty { display: none; }
+.nk-guess .nk-skip { margin-top: 0; }
