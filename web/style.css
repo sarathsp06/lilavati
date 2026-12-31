@@ -206,6 +206,14 @@ a.gh:hover { color: var(--accent); }
 .share-btn { display: inline-flex; align-items: center; gap: .35rem; width: auto; margin: 0 0 0 .6rem; padding: .3rem .75rem; font-size: .85rem; border-radius: 99px; background: transparent; color: var(--ink-1); border: 1px solid var(--line); flex-shrink: 0; }
 .share-btn:hover { border-color: var(--accent); color: var(--accent); background: transparent; }
 @media (max-width: 560px) { .share-btn span { display: none; } .share-btn { padding: .3rem .5rem; } }
+/* phones: the logo alone stands for the name, so the links to the page's sections get the room */
+@media (max-width: 560px) {
+  .topbar { gap: .5rem; }
+  .topbar .brand { font-size: 0; gap: 0; }
+  .topbar .toc { flex: 1; min-width: 0; }
+  .topbar .share-btn { margin-left: 0; }
+  .topbar .together-btn { padding: .3rem .6rem; }
+}
 .topbar a.gh { margin-left: auto; flex-shrink: 0; padding-left: .5rem; }
 
 /* concept name shown under the real-world heading */

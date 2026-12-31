@@ -207,11 +207,14 @@ if (me) {
   const toc = bar.querySelector('.toc'), secs = [...document.querySelectorAll('section[data-label]')];
   for (const s of secs) toc.insertAdjacentHTML('beforeend', `<a href="#${s.id}">${s.dataset.label}</a>`);
   // the current section is the last one whose top has passed a third of the way down the screen
+  let shown = null;
   const mark = () => {
     let cur = secs[0];
     for (const s of secs) if (s.getBoundingClientRect().top < innerHeight / 3) cur = s;
     if (innerHeight + scrollY >= document.body.scrollHeight - 4) cur = secs[secs.length - 1];
     for (const a of toc.children) a.classList.toggle('on', a.getAttribute('href') === '#' + cur.id);
+    // on a narrow bar the links scroll sideways: keep the current one in view
+    if (cur !== shown) { shown = cur; const on = toc.querySelector('a.on'); if (on) toc.scrollLeft = on.offsetLeft - toc.offsetLeft - (toc.clientWidth - on.offsetWidth) / 2; }
   };
   addEventListener('scroll', mark, { passive: true }); mark();
   // Next: the related concepts

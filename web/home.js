@@ -18,7 +18,7 @@ chapterCards(CHAPTERS[0], 'la');
 chapterCards(CHAPTERS[1], 'stats');
 chapterCards(CHAPTERS[2], 'calc');
 chapterCards(CHAPTERS[3], 'ncert');
-{ const soon = CONCEPTS.filter(c => c.status !== 'live'); document.getElementById('soon').innerHTML = soon.map(card).join(''); document.getElementById('coming-next').hidden = !soon.length; }
+{ const soon = CONCEPTS.filter(c => c.status === 'soon'); document.getElementById('soon').innerHTML = soon.map(card).join(''); document.getElementById('coming-next').hidden = !soon.length; }
 
 // The index: one link per section, and each section heading is itself a link to its section, so a section can be shared.
 // Addresses used before the sections were renamed still work.

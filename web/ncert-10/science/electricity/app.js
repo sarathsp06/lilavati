@@ -296,19 +296,23 @@ const rhoNum = m => (m === 1 ? `100 × ${pow10(-6)}` : num(R.wire_resistivity(m)
 const rhoText = m => (m === 3 ? `${pow10(13)} to ${pow10(16)} Ω·m` : `${rhoNum(m)} Ω·m`);
 function draw2b() {
   const { c, W, H } = s2b; c.clearRect(0, 0, W, H);
-  const { l, a, m, rho, r } = bench(), x0 = 40, len = 118 * l, th = 9 * Math.sqrt(a) + 5, y = 118;
+  const { l, a, m, rho, r } = bench(), x0 = 40, len = 118 * l, th = 9 * Math.sqrt(a) + 5, y = 108;
   text(c, `R = ${m === 3 ? 'at least ' : ''}${num(r)} Ω`, x0, 26, OHM, { a: 'left', s: 20, w: 700 });
   // the length, marked above the wire
-  poly(c, [[x0, 76], [x0 + len, 76]], INK2, 1.5); poly(c, [[x0, 70], [x0, 82]], INK2, 1.5); poly(c, [[x0 + len, 70], [x0 + len, 82]], INK2, 1.5);
-  text(c, `l = ${num(l)} m`, x0 + len / 2, 60, INK);
+  poly(c, [[x0, 74], [x0 + len, 74]], INK2, 1.5); poly(c, [[x0, 68], [x0, 80]], INK2, 1.5); poly(c, [[x0 + len, 68], [x0 + len, 80]], INK2, 1.5);
+  text(c, `l = ${num(l)} m`, x0 + len / 2, 58, INK);
+  // a metre rule across the whole bench, so the room left to stretch into is part of the picture
+  poly(c, [[x0, 148], [x0 + 472, 148]], '#a8a29e', 1);
+  for (let k = 0; k <= 8; k++) poly(c, [[x0 + 59 * k, 148], [x0 + 59 * k, k % 2 ? 152 : 156]], '#a8a29e', 1);
+  for (let k = 0; k <= 4; k++) text(c, k ? `${k} m` : '0', x0 + 118 * k, 167, INK2, { s: 12, w: 500 });
   // the wire, and its cut end
   c.fillStyle = TINT[m]; c.strokeStyle = INK; c.lineWidth = 1.5; c.beginPath(); c.rect(x0, y - th / 2, len, th); c.fill(); c.stroke();
   c.beginPath(); c.ellipse(x0 + len, y, th / 4, th / 2, 0, 0, 7); c.fillStyle = '#fff'; c.fill(); c.stroke();
   text(c, `A = ${num(a)} mm²`, x0 + len, y + th / 2 + 16, INK, { a: 'right' });
-  text(c, `${MAT[m]}: ρ = ${rhoText(m)}`, x0, 176, INK, { a: 'left' });
+  text(c, `${MAT[m]}: ρ = ${rhoText(m)}`, x0, 192, INK, { a: 'left' });
   if ($('rule').checked) {
-    text(c, 'R = ρ·l ÷ A', x0, 208, OHM, { a: 'left' });
-    text(c, `= ${rhoNum(m)} Ω·m × ${num(l)} m ÷ (${num(a * 1e-6)} m²)`, x0, 232, INK, { a: 'left', s: 13 });
+    text(c, 'R = ρ·l ÷ A', x0, 214, OHM, { a: 'left' });
+    text(c, `= ${rhoNum(m)} Ω·m × ${num(l)} m ÷ (${num(a * 1e-6)} m²)`, x0, 237, INK, { a: 'left', s: 13 });
   }
 }
 function say2b() {
@@ -622,9 +626,9 @@ function sayFuse() {
   $('ho').textContent = `${hours} h`;
   const I = h.total, Hn = R.joule_heat(I, WIRE_R, 60), Hf = R.joule_heat(F, WIRE_R, 60);
   const verdict = !I ? 'Nothing is switched on, so no current flows. Switch something on above.'
-    : blown ? `<strong>Too small.</strong> The house draws ${I_(num(I) + ' A')}, so it melts in ordinary use.`
+    : blown ? `<strong>Too small.</strong> Wired in parallel, the house draws ${I_(num(I) + ' A')}, so it melts in ordinary use.`
       : big ? `<strong>Too big.</strong> In a fault it would let ${F} A through: ${num(Hf / Hn, 2)} times the heat. Try smaller.`
-        : `<strong>The right fuse:</strong> the smallest that carries ${I_(num(I) + ' A')}.`;
+        : `<strong>The right fuse:</strong> the smallest that carries the ${I_(num(I) + ' A')} this house draws in parallel.`;
   const kwh = R.energy_kwh(h.watts, hours * 30);
   $('work4').innerHTML = `<p>${verdict}</p>
     <p>${P_(num(h.watts, 4) + ' W')} × ${hours} h × 30 days = ${num(kwh, 4)} units</p><p class="big">${num(kwh, 4)} × ${rupees(price)} = ${rupees(kwh * price)} a month</p>`;
